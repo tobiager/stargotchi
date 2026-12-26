@@ -6,11 +6,11 @@ De lo más fácil a lo más profundo. Frená donde ya te guste.
 
 ## Sin código
 
-El aspecto, el carácter, las reacciones y el nombre están en la [página de tu mascota](https://stargotchi.dev/#/studio). La sensibilidad está en la [consola](install.md#ajustalo-a-tu-vida).
+El aspecto, el carácter, las reacciones y el nombre están en la [página de tu mascota](https://stargotchi-six.vercel.app/#/studio). La sensibilidad está en la [consola](install.md#ajustalo-a-tu-vida).
 
 ## El cuerpo
 
-En [la página de la carcasa](https://stargotchi.dev/#/shell) elegís una de seis formas, dibujás la tuya, calcás una foto o usás un emoji. También elegís el tamaño, le grabás un nombre y escribís las medidas de tus piezas. Te da los archivos para imprimir, y un link que le lleva el cuerpo a otra persona.
+En [la página de la carcasa](https://stargotchi-six.vercel.app/#/shell) elegís una de seis formas, dibujás la tuya, calcás una foto o usás un emoji. También elegís el tamaño, le grabás un nombre y escribís las medidas de tus piezas. Te da los archivos para imprimir, y un link que le lleva el cuerpo a otra persona.
 
 Para sumar una forma para todos, abrí [`web/js/bodies.js`](../../web/js/bodies.js). Cada una es una línea hecha con discos, óvalos y cajas, en milímetros, con la pantalla en el medio. Este es un oso, una cabeza y dos orejas:
 

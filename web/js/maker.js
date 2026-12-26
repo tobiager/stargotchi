@@ -3,7 +3,7 @@ import { getStage, fit, calm } from "./stage.js";
 import { FINISHES, explode, ease, lerp } from "./scene.js";
 import { BOARDS, SHAPES } from "./shell.js";
 import { tidy, trace } from "./bodies.js";
-import { SKIN, miniStar, sketchOf, pick } from "./mini.js";
+import { SKIN, skin, miniStar, sketchOf, pick } from "./mini.js";
 import { me, save as remember, ask, build, show, frameOf, toLink } from "./body.js";
 
 let S, on = false, view = "front", open = 0, turn = 0, tilt = 0, W = 0, H = 0, info = null, busy = false, pad = false, mirror = true; const stage = $("#shellStage");
@@ -67,7 +67,7 @@ function words() {
   const names = NAMES(), all = me.path ? [...SHAPES, "own"] : SHAPES;
   const icon = () => { const { d, box: [x0, y0, x1, y1] } = sketchOf({ shape: "own", path: me.path }), m = Math.max(x1 - x0, y1 - y0) + 6, cx = (x0 + x1) / 2, cy = -(y0 + y1) / 2, q = el("div", { className: "mini-star" }); q.innerHTML = `<svg viewBox="${cx - m / 2} ${cy - m / 2} ${m} ${m}"><path fill="#cfd6e4" fill-rule="evenodd" d="${d}M-18.600 0a18.6 18.6 0 0 0 37.2 0a18.6 18.6 0 0 0 -37.2 0Z"/></svg>`; return q; };
   const shapes = el("div", { className: "shapes" }, ...all.map((k) => { const b = el("button", { type: "button", onclick: () => change({ shape: k, eye: undefined }, true) }); b.dataset.shape = k; b.append(k === "own" ? icon() : faced(miniStar({ body: k, finish: S.me.finish, size: 200 })), el("span", { textContent: k === "own" ? t("Yours", "La tuya") : names[k] })); b.setAttribute("aria-pressed", me.shape === k); return b; }));
-  const skins = el("div", { className: "skins" }, ...Object.keys(FINISHES).map((f) => { const b = el("button", { type: "button", onclick: () => { S.me.finish = f; S.setFinish?.(f); S.save(); [...skins.children].forEach((x) => x.setAttribute("aria-pressed", x === b)); } }); b.style.background = SKIN[f][1]; b.setAttribute("aria-label", f); b.setAttribute("aria-pressed", S.me.finish === f); return b; }));
+  const skins = el("div", { className: "skins" }, ...Object.keys(FINISHES).map((f) => { const b = el("button", { type: "button", onclick: () => { S.me.finish = f; S.setFinish?.(f); S.save(); [...skins.children].forEach((x) => x.setAttribute("aria-pressed", x === b)); } }); b.style.background = SKIN[f][1]; b.setAttribute("aria-label", skin(f)); b.setAttribute("aria-pressed", S.me.finish === f); return b; }));
   const dl = (p, a, c) => el("button", { className: "btn " + c, type: "button", textContent: a, onclick: () => save(p, a) });
   const file = el("input", { type: "file", accept: "image/*", hidden: true }); file.onchange = () => picture(file.files[0]);
   const ch = el("input", { type: "text", maxLength: 8, placeholder: "🐙", id: "emoji" }); ch.setAttribute("aria-label", t("An emoji or a letter", "Un emoji o una letra")); ch.onkeydown = (e) => e.key === "Enter" && emoji(ch.value); const stars = ["star", "flower"].includes(me.shape);

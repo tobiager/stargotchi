@@ -6,11 +6,11 @@ From easiest to deepest. Stop wherever you're happy.
 
 ## Without code
 
-Looks, traits, reactions and name all live in the [pet page](https://stargotchi.dev/#/studio). Sensitivity lives in the [console](install.md#tune-him-to-your-life).
+Looks, traits, reactions and name all live in the [pet page](https://stargotchi-six.vercel.app/#/studio). Sensitivity lives in the [console](install.md#tune-him-to-your-life).
 
 ## The body
 
-On [the body page](https://stargotchi.dev/#/shell) you choose one of six shapes, draw your own, trace a picture or use an emoji. You also choose the size, engrave a name and type the measurements of your parts. It gives you the files to print, and a link that carries the body to somebody else.
+On [the body page](https://stargotchi-six.vercel.app/#/shell) you choose one of six shapes, draw your own, trace a picture or use an emoji. You also choose the size, engrave a name and type the measurements of your parts. It gives you the files to print, and a link that carries the body to somebody else.
 
 To add a shape for everybody, open [`web/js/bodies.js`](../../web/js/bodies.js). Each one is a line made of discs, ovals and boxes, in millimetres, with the screen in the middle. This is a bear, a head and two ears:
 

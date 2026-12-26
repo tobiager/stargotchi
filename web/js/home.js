@@ -3,7 +3,7 @@ import { $, $$, el, t, onLang, store, lang } from "./lang.js";
 import { getStage, hands, T, fit, calm, EV } from "./stage.js";
 import { explode, ease, lerp, FINISHES, METALS } from "./scene.js";
 import { Engine } from "./engine.js";
-import { miniStar, seed, SKIN } from "./mini.js";
+import { miniStar, seed, skin, SKIN } from "./mini.js";
 import { SHAPES } from "./shell.js";
 import { OUTLINES } from "./outlines.js";
 import { me as body, save as saveBody, show } from "./body.js";
@@ -17,14 +17,14 @@ import { makeFuel } from "./fuel.js";
 let S, on = false, W = 0, H = 0, wake = 0; const st = { p: 0, back: 0 }, story = $("#story"), stageBox = $("#homeStage"), MINT = "#3df2b0";
 const PIECES = () => [
   ["front", "body", t("The body", "El cuerpo"), t("Blown up like a foil balloon. It prints in two halves, with no supports, in any plastic you like.", "Inflado como un globo metálico. Se imprime en dos mitades, sin soportes, del plástico que quieras."), [0, -29, 9]],
-  ["screen", "screen", t("The face", "La cara"), t("A round touch screen. Tap him, stroke him, poke him in the eye.", "Una pantalla redonda y táctil. Tocalo, acarícialo, metele el dedo en el ojo."), [0, 19, 0]],
+  ["screen", "screen", t("The face", "La cara"), t("A round touch screen. Tap him, stroke him, poke him in the eye.", "Una pantalla redonda y táctil. Tocalo, acaricialo, metele el dedo en el ojo."), [0, 19, 0]],
   ["brain", "brain", t("The brain", "El cerebro"), t("A board the size of a stamp. It clicks onto the back of the screen.", "Una placa del tamaño de una estampilla. Se enchufa atrás de la pantalla."), [0, -10, 0]],
   ["camera", "camera", t("The eye", "El ojo"), t("Finds your face and reads five hand signs. The pictures never leave the chip.", "Encuentra tu cara y lee cinco señas con la mano. Las imágenes nunca salen del chip."), [0, 4, 3]],
   ["battery", "battery", t("The heart", "El corazón"), t("A 400 mAh battery that charges through the USB-C port.", "Una batería de 400 mAh que se carga por el puerto USB-C."), [-4, -12, 0]],
   ["back", null, t("Your name", "Tu nombre"), t("The back closes with four screws, and carries whatever you want to engrave.", "La tapa cierra con cuatro tornillos y lleva grabado lo que quieras."), [33, 11, -4]],
 ];
 const POKES = () => [
-  ["shake", t("Shake him", "Sacudilo"), t("The camera sees the room spin.", "La cámara ve girar todo.")], ["stroke", t("Stroke him", "Acarícialo"), t("Touch screen.", "Pantalla táctil.")], ["loud", t("Shout", "Gritale"), t("The microphone jumps.", "El micrófono pega un salto.")],
+  ["shake", t("Shake him", "Sacudilo"), t("The camera sees the room spin.", "La cámara ve girar todo.")], ["stroke", t("Stroke him", "Acaricialo"), t("Touch screen.", "Pantalla táctil.")], ["loud", t("Shout", "Gritale"), t("The microphone jumps.", "El micrófono pega un salto.")],
   ["face", t("Come closer", "Acercate"), t("The camera found a face.", "La cámara encontró una cara.")], ["like", t("Thumbs up", "Pulgar arriba"), t("The camera reads your hand, and he shows you his battery.", "La cámara te lee la mano, y él te muestra la batería.")], ["plug", t("Plug him in", "Enchufalo"), t("He fills up in front of you. Red is hungry, green is full.", "Se llena delante tuyo. Rojo es hambre, verde es panza llena.")], ["peace", t("Peace", "Dedos en V"), t("The camera reads your hand.", "La cámara te lee la mano.")], ["dislike", t("Thumbs down", "Pulgar abajo"), t("The camera reads your hand. He takes it personally.", "La cámara te lee la mano. Se lo toma personal.")],
   ["walk", t("Go for a walk", "Salí a caminar"), t("With the optional motion sensor he counts your steps, and throws a party every thousand.", "Con el sensor de movimiento, que es opcional, cuenta tus pasos y hace una fiesta cada mil.")], ["sleep", t("Ignore him", "Ignoralo"), t("He dozes off when nobody pays attention.", "Se duerme si nadie le da bola.")],
 ];
@@ -137,7 +137,7 @@ const LOOKS = { star: "chrome", heart: "rose", cat: "prism", ghost: "onyx", bunn
 function makeShelf() {
   $("#rail").replaceChildren(el("header", {}, el("h2", {}), el("p", { className: "lead" })), ...SHAPES.map((name, i) => {
     const c = el("canvas", { width: 760, height: 800 }), card = el("article", { className: "card" }), [x0, y0, x1, y1] = OUTLINES[name].box, me = { name, c, card, finish: LOOKS[name], yaw: 0, spin: 0, pet: new Engine.Pet(Engine.lookCode([256, 9128, 14003, 21777, 5010, 27011][i]), i + 3), at: 0 }; card.dataset.body = name;
-    const skins = el("div", { className: "skins" }, ...METALS.concat("clear", "sun").map((f) => { const b = el("button", { type: "button", onclick: () => { me.finish = f; me.spin = 1; [...skins.children].forEach((x) => x.setAttribute("aria-pressed", x === b)); } }); b.style.background = SKIN[f][1]; b.setAttribute("aria-label", f); b.setAttribute("aria-pressed", f === me.finish); return b; }));
+    const skins = el("div", { className: "skins" }, ...METALS.concat("clear", "sun").map((f) => { const b = el("button", { type: "button", onclick: () => { me.finish = f; me.spin = 1; [...skins.children].forEach((x) => x.setAttribute("aria-pressed", x === b)); } }); b.style.background = SKIN[f][1]; b.setAttribute("aria-label", skin(f)); b.setAttribute("aria-pressed", f === me.finish); return b; }));
     card.append(c, el("h3"), el("p", { className: "mono", textContent: `${Math.round(x1 - x0)} × ${Math.round(y1 - y0)} × 26 mm` }), skins, el("button", { type: "button", className: "btn o", onclick: () => { S.me.finish = me.finish; S.setFinish?.(me.finish); S.save(); Object.assign(body, { shape: name, size: 1, eye: undefined }); saveBody(); location.hash = "#/shell"; } }));
     c.addEventListener("pointermove", (e) => { const b = c.getBoundingClientRect(); me.aim = [(e.clientX - b.left) / b.width * 2 - 1, (e.clientY - b.top) / b.height * 2 - 1]; me.aimT = performance.now(); }); cards.push(me); return card;
   }), el("article", { className: "card own" }, el("a", { href: "#/shell" })));

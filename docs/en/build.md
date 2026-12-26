@@ -2,7 +2,7 @@
 
 This is the one with camera: he sees your face and your hands. [The simpler one, with an AMOLED screen, is here](amoled.md).
 
-The same guide, with drawings that move and turn, is on the website: **[stargotchi.dev/#/build](https://stargotchi.dev/#/build)**
+The same guide, with drawings that move and turn, is on the website: **[stargotchi-six.vercel.app/#/build](https://stargotchi-six.vercel.app/#/build)**
 
 > **Nobody has built one yet.** The software compiles and the pieces fit on the computer. If you go first, print the ring before the rest and [tell us how it went](https://github.com/tobiager/stargotchi/discussions).
 
@@ -38,16 +38,16 @@ You will also need a small Phillips screwdriver, a USB-C cable that carries data
 
 <img src="../steps/print.png" width="720" alt="Print the body">
 
-Three files. Start with the ring: it takes minutes and tells you whether the screen fits before you spend an evening on the rest. These are the star; for a cat, a ghost or one you draw, get all three on [the body page](https://stargotchi.dev/#/shell).
+Three files. Start with the ring: it takes minutes and tells you whether the screen fits before you spend an evening on the rest. These are the star; for a cat, a ghost or one you draw, get all three on [the body page](https://stargotchi-six.vercel.app/#/shell).
 
 Files: [ring](../../hardware/stl/camera_fit.stl) · [front](../../hardware/stl/camera_front.stl) · [back](../../hardware/stl/camera_back.stl)
 
 1. Print **the ring**. The screen has to drop in without force and without rattling.
-2. Too tight or too loose? Change the screen size on [the body page](https://stargotchi.dev/#/shell) and download it again.
+2. Too tight or too loose? Change the screen size on [the body page](https://stargotchi-six.vercel.app/#/shell) and download it again.
 3. Print **the front** and **the back** the way they come: the front stands on its open side, the back lies flat. PLA or PETG, 3 walls, 15% infill, no supports. Use 0.12 mm layers for the front, because all of it shows, and 0.2 for the back.
 
 > [!TIP]
-> Going for chrome? [Paint both halves now](https://stargotchi.dev/#/build/metal), before anything goes inside. For a see-through one use clear PETG, dry it first and print slowly and hot: it comes out frosted, not like glass.
+> Going for chrome? [Paint both halves now](https://stargotchi-six.vercel.app/#/build/metal), before anything goes inside. For a see-through one use clear PETG, dry it first and print slowly and hot: it comes out frosted, not like glass.
 
 [Bambu Lab's settings for clear PETG](https://wiki.bambulab.com/en/knowledge-sharing/transparent-petg)
 
@@ -95,7 +95,7 @@ The board plugs into the two rows of holes on the back of the round screen. It o
 Before closing anything, make sure he is alive. This is the good part.
 
 1. Turn the screen's power switch on and plug him into a computer with the USB-C cable.
-2. Open [the install page](https://stargotchi.dev/#/install) in Chrome or Edge and press the button. It takes a couple of minutes.
+2. Open [the install page](https://stargotchi-six.vercel.app/#/install) in Chrome or Edge and press the button. It takes a couple of minutes.
 3. He opens his eyes with a face of his own. Press **Check the parts** on the same page: it tells you whether the camera, the microphone and the touch screen answer.
 
 > [!TIP]
@@ -144,7 +144,7 @@ The back has a thin lip that finds its place inside the front. If you have to fo
 3. Drive the four M2 × 8 screws in gently. They cut their own thread, so stop as soon as they feel firm.
 
 > [!TIP]
-> It doesn't close by a millimetre or two? Boards and batteries vary. Measure what is inside, set that depth on [the body page](https://stargotchi.dev/#/shell) and reprint only the back and front.
+> It doesn't close by a millimetre or two? Boards and batteries vary. Measure what is inside, set that depth on [the body page](https://stargotchi-six.vercel.app/#/shell) and reprint only the back and front.
 
 ## 8. Say hello
 
@@ -154,12 +154,12 @@ The back has a thin lip that finds its place inside the front. If you have to fo
 
 Hang him from your bag and take him out. These are the finishing touches.
 
-1. Install [the app](https://stargotchi.dev/#/app) on your phone and link him: battery, mood and steps, and a new face whenever you like, without a cable.
-2. Is he looking sideways? Type `set rotate 1` in [the console](https://stargotchi.dev/#/install/console). Or 2, or 3.
+1. Install [the app](https://stargotchi-six.vercel.app/#/app) on your phone and link him: battery, mood and steps, and a new face whenever you like, without a cable.
+2. Is he looking sideways? Type `set rotate 1` in [the console](https://stargotchi-six.vercel.app/#/install/console). Or 2, or 3.
 3. Take a photo and [show him to everybody](https://github.com/tobiager/stargotchi/discussions).
 
 > [!TIP]
-> Want more? A motion sensor, a purr and a sense of cold are [the last step](https://stargotchi.dev/#/build/extras).
+> Want more? A motion sensor, a purr and a sense of cold are [the last step](https://stargotchi-six.vercel.app/#/build/extras).
 
 ## 9. Turn him into metal
 
@@ -180,7 +180,7 @@ Two ways. Paint that looks like a mirror, on the body you printed. Or the same b
 
 ### Real metal
 
-1. On [the body page](https://stargotchi.dev/#/shell) choose **For real metal** and download the front and the back. That version is hollow, with a little more air around the parts, because metal comes back up to 0.3 mm off.
+1. On [the body page](https://stargotchi-six.vercel.app/#/shell) choose **For real metal** and download the front and the back. That version is hollow, with a little more air around the parts, because metal comes back up to 0.3 mm off.
 2. Upload both files to a service that prints metal by laser (SLM or DMLS). Ask for **aluminium AlSi10Mg** if you want him light, about 60 g, or **316L stainless steel** if you want the weight, about 170 g. Prices change a lot between services, so get two or three quotes.
 3. It arrives rough, like fine sandpaper. Ask for polishing, or do it yourself: 220, 400, 800 and 1500 grit, then metal polish.
 4. Cut the thread of the four screw holes with an M2 tap and a drop of oil. Steel won't let the screw do it.
@@ -195,7 +195,7 @@ Services that print metal, as examples: [Craftcloud](https://craftcloud3d.com/en
 
 *optional: half an hour with a soldering iron*
 
-The only part with soldering. He looks for every sensor when he starts, so there is nothing to set up: fit it, switch him on and press **Check the parts** on [the install page](https://stargotchi.dev/#/install).
+The only part with soldering. He looks for every sensor when he starts, so there is nothing to set up: fit it, switch him on and press **Check the parts** on [the install page](https://stargotchi-six.vercel.app/#/install).
 
 > [!WARNING]
 > Unplug the battery and the USB cable before you solder. Every time.

@@ -4,7 +4,7 @@
 
 ## La forma fácil
 
-Abrí [la página de instalación](https://stargotchi.dev/#/install) en Chrome o Edge desde una computadora y apretá el botón. Aparece ahí cuando el proyecto publica una versión. Al actualizar conserva el aspecto, el nombre, los amigos y los pasos.
+Abrí [la página de instalación](https://stargotchi-six.vercel.app/#/install) en Chrome o Edge desde una computadora y apretá el botón. Aparece ahí cuando el proyecto publica una versión. Al actualizar conserva el aspecto, el nombre, los amigos y los pasos.
 
 ## Desde el código
 
@@ -23,13 +23,13 @@ La primera vez baja las bibliotecas de cámara y visión, así que tarda. En Win
 
 La primera vez que despierta sortea el suyo. Para darle el que diseñaste:
 
-- en [su página](https://stargotchi.dev/#/studio), *Llevártelo* → *Mandar por USB*, o
-- vinculalo con [la app](https://stargotchi.dev/?lang=es#/app) y mandáselo por el aire, o
+- en [su página](https://stargotchi-six.vercel.app/#/studio), *Llevártelo* → *Mandar por USB*, o
+- vinculalo con [la app](https://stargotchi-six.vercel.app/?lang=es#/app) y mandáselo por el aire, o
 - abrí cualquier monitor serie a 115200 y escribí `dna` y el código.
 
 ## La app
 
-[La app](https://stargotchi.dev/?lang=es#/app) es la misma web, instalada en el teléfono. Te muestra la batería, el humor y los pasos, y lo viste sin cable.
+[La app](https://stargotchi-six.vercel.app/?lang=es#/app) es la misma web, instalada en el teléfono. Te muestra la batería, el humor y los pasos, y lo viste sin cable.
 
 1. Abrila en Chrome, en un Android o una computadora, apretá **Conectar mi estrella** y elegilo de la lista.
 2. **Tocale la cara.** Nadie puede vincularlo sin tenerlo en la mano.
@@ -39,7 +39,7 @@ En un iPhone podés instalarla y usar todo lo demás, pero Safari no deja que la
 
 ## La consola
 
-Hay una [en la web](https://stargotchi.dev/?lang=es#/install/console), con un botón que revisa las piezas. También sirve cualquier monitor serie a 115200.
+Hay una [en la web](https://stargotchi-six.vercel.app/?lang=es#/install/console), con un botón que revisa las piezas. También sirve cualquier monitor serie a 115200.
 
 | Escribí | Qué hace |
 |---|---|
@@ -47,7 +47,7 @@ Hay una [en la web](https://stargotchi.dev/?lang=es#/install/console), con un bo
 | `dna <código>` | le da el aspecto y el carácter del editor |
 | `roll` | una sorpresa |
 | `name Tito` | hasta 16 letras |
-| `look 1234` | le da esa cara de [la galería](https://stargotchi.dev/?lang=es#/eyes) |
+| `look 1234` | le da esa cara de [la galería](https://stargotchi-six.vercel.app/?lang=es#/eyes) |
 | `do party` | cualquier reacción, por su nombre en inglés |
 | `fx galaxy` | cualquier efecto raro, por su nombre en inglés |
 | `demo` | todo lo que sabe hacer, uno atrás de otro |

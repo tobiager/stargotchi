@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://stargotchi.dev/"><img src="media/banner.gif" width="100%" alt="Stargotchi: build a star that looks back at you. About $55 in parts, no soldering, open source. A star that is half blueprint and half chrome, with big green eyes, while a line of light turns one into the other"></a>
+  <a href="https://stargotchi-six.vercel.app/"><img src="media/banner.gif" width="100%" alt="Stargotchi: build a star that looks back at you. About $55 in parts, no soldering, open source. A star that is half blueprint and half chrome, with big green eyes, while a line of light turns one into the other"></a>
 </p>
 
 <p align="center">
@@ -16,11 +16,11 @@
 </p>
 
 <p align="center">
-  <a href="https://stargotchi.dev/"><b>Website</b></a> ·
-  <a href="https://stargotchi.dev/#/build"><b>Build him</b></a> ·
-  <a href="https://stargotchi.dev/#/eyes"><b>Faces</b></a> ·
-  <a href="https://stargotchi.dev/#/studio"><b>Design yours</b></a> ·
-  <a href="https://stargotchi.dev/#/app"><b>App</b></a> ·
+  <a href="https://stargotchi-six.vercel.app/"><b>Website</b></a> ·
+  <a href="https://stargotchi-six.vercel.app/#/build"><b>Build him</b></a> ·
+  <a href="https://stargotchi-six.vercel.app/#/eyes"><b>Faces</b></a> ·
+  <a href="https://stargotchi-six.vercel.app/#/studio"><b>Design yours</b></a> ·
+  <a href="https://stargotchi-six.vercel.app/#/app"><b>App</b></a> ·
   <a href="#the-family"><b>Add yours</b></a> ·
   <a href="README.es.md">Español</a>
 </p>
@@ -83,7 +83,7 @@ Fifteen of them, and he never jumps from one to the next: every eyelid is on a s
 
 <p align="center"><img src="media/reactions.gif" width="820" alt="Fifteen moods, each on a different face: dizzy, cold, startled, happy, in love, angry, sad, laughing, winking, party, cool, shy, yawning, curious and low battery"></p>
 
-**Which mood comes out is up to him.** Each star has six traits (energy, courage, affection, temper, curiosity and sleepiness) and his own answer to each of twelve things that can happen. A brave one shrugs at a shout. A hot-headed one won't take a second poke. You can leave that to luck, or [write his character yourself](https://stargotchi.dev/#/studio).
+**Which mood comes out is up to him.** Each star has six traits (energy, courage, affection, temper, curiosity and sleepiness) and his own answer to each of twelve things that can happen. A brave one shrugs at a shout. A hot-headed one won't take a second poke. You can leave that to luck, or [write his character yourself](https://stargotchi-six.vercel.app/#/studio).
 
 And once in a while, for no reason, something rare comes over him. There are 22:
 
@@ -93,17 +93,17 @@ And once in a while, for no reason, something rare comes over him. There are 22:
 
 The first time he wakes up, he is born with one of them: 80 palettes, 24 looks from dreamy to grumpy, and 16 things to wear. They come in five rarities, from common to one of a kind, and the rarest turn up once in more than a million births.
 
-<p align="center"><a href="https://stargotchi.dev/#/eyes"><img src="media/eyes.gif" width="100%" alt="Forty-five faces turning over like a station board: cat eyes, swirls, star pupils, sunglasses, crowns, halos and more"></a></p>
+<p align="center"><a href="https://stargotchi-six.vercel.app/#/eyes"><img src="media/eyes.gif" width="100%" alt="Forty-five faces turning over like a station board: cat eyes, swirls, star pupils, sunglasses, crowns, halos and more"></a></p>
 
-Don't like the one you got? Browse [all of them](https://stargotchi.dev/#/eyes), or mix your own: 14 pupils, 16 patterns, 15 things over the eyes, 15 for the head, 15 mouths, eyebrows, cheeks and any colours you want. That's over a trillion before you touch the colours. His looks and his character fit in a 42-character code you can send to a friend.
+Don't like the one you got? Browse [all of them](https://stargotchi-six.vercel.app/#/eyes), or mix your own: 14 pupils, 16 patterns, 15 things over the eyes, 15 for the head, 15 mouths, eyebrows, cheeks and any colours you want. That's over a trillion before you touch the colours. His looks and his character fit in a 42-character code you can send to a friend.
 
 ## The family
 
 Everybody who joins is here, with the face they designed. **The green one is for you.**
 
-<p align="center"><a href="https://stargotchi.dev/#/people"><img src="media/wall.png" width="880" alt="The stars of the people who joined the project, and an empty outline with a plus for the next one"></a></p>
+<p align="center"><a href="https://stargotchi-six.vercel.app/#/people"><img src="media/wall.png" width="880" alt="The stars of the people who joined the project, and an empty outline with a plus for the next one"></a></p>
 
-It takes two minutes and no code: [design yours](https://stargotchi.dev/#/studio), press **Add him on GitHub** on [the family page](https://stargotchi.dev/#/people), and a robot draws him into this picture when he is merged. [How it works](community/README.md). If you build one for real, his photo goes [on the website](https://stargotchi.dev/#/people) too.
+It takes two minutes and no code: [design yours](https://stargotchi-six.vercel.app/#/studio), press **Add him on GitHub** on [the family page](https://stargotchi-six.vercel.app/#/people), and a robot draws him into this picture when he is merged. [How it works](community/README.md). If you build one for real, his photo goes [on the website](https://stargotchi-six.vercel.app/#/people) too.
 
 ## Two of them
 
@@ -121,7 +121,7 @@ Star, heart, cat, ghost, bunny or flower, in chrome, gold, clear plastic or what
 
 Or **draw one with your finger, trace a picture of your cat, or use an emoji**. The website blows the outline up like a foil balloon and finds room for the screen, the camera, the battery and the screws by itself, so what you draw can be built. Choose the size, engrave a name on the back and download files that print without supports.
 
-<p align="center"><a href="https://stargotchi.dev/#/shell"><img src="media/maker.gif" width="880" alt="Somebody draws half a bear in the browser. It becomes a chrome bear with a face, comes apart to show the pieces inside, and turns around to show the name engraved on the back"></a></p>
+<p align="center"><a href="https://stargotchi-six.vercel.app/#/shell"><img src="media/maker.gif" width="880" alt="Somebody draws half a bear in the browser. It becomes a chrome bear with a face, comes apart to show the pieces inside, and turns around to show the name engraved on the back"></a></p>
 
 The star comes ready to print in [`hardware/stl`](hardware/stl).
 
@@ -140,7 +140,7 @@ Both are in [the guide](docs/en/build.md#9-turn-him-into-metal).
 
 <img src="media/app.gif" align="right" width="250" alt="The app on a phone: he is plugged in and fills up with green, then he is told to party and to fall in love, and gets a surprise face">
 
-He doesn't need a phone. But [the website installs as an app](https://stargotchi.dev/#/app), and from there you can:
+He doesn't need a phone. But [the website installs as an app](https://stargotchi-six.vercel.app/#/app), and from there you can:
 
 - see his battery, his mood, his steps and his friends, live
 - change his face without a cable
@@ -152,7 +152,7 @@ He doesn't need a phone. But [the website installs as an app](https://stargotchi
 
 Linking works in Chrome and Edge, on Android and on computers. Apple doesn't let websites use Bluetooth on the iPhone: there the app installs and everything else works, but changing him takes a computer and a cable.
 
-[Try the app without a star](https://stargotchi.dev/#/app).
+[Try the app without a star](https://stargotchi-six.vercel.app/#/app).
 
 <br clear="right">
 
@@ -160,7 +160,7 @@ Linking works in Chrome and Edge, on Android and on computers. Apple doesn't let
 
 Five things to buy. They click into each other.
 
-<p align="center"><a href="https://stargotchi.dev/#/build"><img src="media/blueprint.gif" width="100%" alt="A chrome star turns into his own blueprint, comes apart into body, screen, board, camera, battery and back, and goes back together"></a></p>
+<p align="center"><a href="https://stargotchi-six.vercel.app/#/build"><img src="media/blueprint.gif" width="100%" alt="A chrome star turns into his own blueprint, comes apart into body, screen, board, camera, battery and back, and goes back together"></a></p>
 
 | Part | | About |
 |---|---|---|
@@ -193,7 +193,7 @@ Then eight steps:
 </tr>
 </table>
 
-**[Open the manual](https://stargotchi.dev/#/build)**, where every drawing moves and turns with your finger, or [read it here](docs/en/build.md).
+**[Open the manual](https://stargotchi-six.vercel.app/#/build)**, where every drawing moves and turns with your finger, or [read it here](docs/en/build.md).
 
 > [!IMPORTANT]
 > The battery is the one part that asks for care. Before you connect it, check with a multimeter that red goes to plus: the same plug is sold wired both ways round. [How to check](docs/en/build.md#5-give-him-a-heart).
@@ -218,17 +218,17 @@ One program, two stars. The one with the camera is the main one.
 
 The website runs the same program as the star, compiled for the browser. Freeze him, shout at him, shake him, roll the dice.
 
-<p align="center"><a href="https://stargotchi.dev/#/studio"><img src="media/sandbox.gif" width="840" alt="The sandbox: somebody drags the temperature down and he shivers, shakes him and he gets dizzy, shouts and he jumps, and rolls the dice for new eyes"></a></p>
+<p align="center"><a href="https://stargotchi-six.vercel.app/#/studio"><img src="media/sandbox.gif" width="840" alt="The sandbox: somebody drags the temperature down and he shivers, shakes him and he gets dizzy, shouts and he jumps, and rolls the dice for new eyes"></a></p>
 
 | Page | What for |
 |---|---|
-| [Build it](https://stargotchi.dev/#/build) | the shopping list and the manual of both stars, in 3D |
-| [Eyes](https://stargotchi.dev/#/eyes) | the 30,720 faces, by colour, rarity, number or code |
-| [Your pet](https://stargotchi.dev/#/studio) | sandbox, face, character, friends, and sending him over USB |
-| [Body](https://stargotchi.dev/#/shell) | shapes, drawing, size, engraving and the files to print |
-| [App](https://stargotchi.dev/#/app) | link him to your phone, or play without one |
-| [Family](https://stargotchi.dev/#/people) | the wall, and the ones somebody built |
-| [Install](https://stargotchi.dev/#/install) | put the program in him, check every part, and a live console |
+| [Build it](https://stargotchi-six.vercel.app/#/build) | the shopping list and the manual of both stars, in 3D |
+| [Eyes](https://stargotchi-six.vercel.app/#/eyes) | the 30,720 faces, by colour, rarity, number or code |
+| [Your pet](https://stargotchi-six.vercel.app/#/studio) | sandbox, face, character, friends, and sending him over USB |
+| [Body](https://stargotchi-six.vercel.app/#/shell) | shapes, drawing, size, engraving and the files to print |
+| [App](https://stargotchi-six.vercel.app/#/app) | link him to your phone, or play without one |
+| [Family](https://stargotchi-six.vercel.app/#/people) | the wall, and the ones somebody built |
+| [Install](https://stargotchi-six.vercel.app/#/install) | put the program in him, check every part, and a live console |
 
 To run it on your computer, with [Node](https://nodejs.org) installed. There is nothing to build:
 
@@ -240,7 +240,7 @@ npm start
 
 ## Talk to him
 
-Plug him in, open [the console](https://stargotchi.dev/#/install/console) in Chrome or Edge, and type. Any serial monitor at 115200 works too.
+Plug him in, open [the console](https://stargotchi-six.vercel.app/#/install/console) in Chrome or Edge, and type. Any serial monitor at 115200 works too.
 
 | Type | What it does |
 |---|---|
@@ -340,7 +340,7 @@ Yes. Program, body and website are under the MIT licence. Do what you like, keep
 
 | You have | You could |
 |---|---|
-| **2 minutes** | [put your star on the wall](https://stargotchi.dev/#/people) |
+| **2 minutes** | [put your star on the wall](https://stargotchi-six.vercel.app/#/people) |
 | **15 minutes** | [add a palette](docs/en/change.md#a-new-look-palette-or-thing-to-wear): it's one line |
 | **an hour** | [draw a new body](docs/en/change.md#the-body): it's circles and boxes |
 | **an evening** | make a hat, a pattern or a rare effect |
@@ -353,5 +353,5 @@ And if he made you smile, give him a star. He would do the same.
 <p align="center"><sub>MIT licence. An independent project, inspired by the Tamagotchi and by the current wave of pocket pets, and not affiliated with any brand that sells them.<br>Libraries and fonts: <a href="THIRD_PARTY.md">THIRD_PARTY.md</a>. Made in Argentina.</sub></p>
 
 <p align="center">
-  <a href="https://stargotchi.dev/"><img src="media/lens.gif" width="100%" alt="The word stargotchi with a chrome star in place of the o. A magnifying glass goes over it, and through the glass you see the blueprint and the pieces inside"></a>
+  <a href="https://stargotchi-six.vercel.app/"><img src="media/lens.gif" width="100%" alt="The word stargotchi with a chrome star in place of the o. A magnifying glass goes over it, and through the glass you see the blueprint and the pieces inside"></a>
 </p>

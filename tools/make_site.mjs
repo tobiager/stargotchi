@@ -28,19 +28,22 @@ console.log(`${stars.length} stars on the wall, ${builds.length} built for real`
 if (builds.length) { mkdirSync(join(web, "people"), { recursive: true }); for (const b of builds) copyFileSync(join(root, "community/builds", b.photo), join(web, "people", b.photo)); }
 writeFileSync(join(web, "people.json"), JSON.stringify({ stars, builds }));
 
+let version = null;
 if (how === "firmware") {                                                                 // what the install page puts in the star
   const get = (u, o = {}) => fetch(u, { headers: { "user-agent": "stargotchi", accept: "application/vnd.github+json", ...(process.env.GITHUB_TOKEN ? { authorization: "Bearer " + process.env.GITHUB_TOKEN } : {}), ...o } });
   const r = await get(`https://api.github.com/repos/${process.env.SG_REPO || "tobiager/stargotchi"}/releases/latest`).then((x) => (x.ok ? x.json() : null)).catch(() => null), bins = r?.assets?.filter((a) => a.name.endsWith(".bin")) || [];
   if (bins.length) {
     const dir = join(web, "firmware"); rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true }); for (const a of bins) writeFileSync(join(dir, a.name), Buffer.from(await (await get(a.url, { accept: "application/octet-stream" })).arrayBuffer()));
     for (const b of ["camera", "amoled"]) if (bins.some((a) => a.name === b + ".bin")) writeFileSync(join(dir, b + ".json"), JSON.stringify({ name: "Stargotchi", version: r.tag_name, new_install_prompt_erase: false, builds: [{ chipFamily: "ESP32-S3", parts: [[`${b}-bootloader.bin`, 0], [`${b}-partitions.bin`, 0x8000], [`${b}.bin`, 0x10000]].map(([path, offset]) => ({ path, offset })) }] }));
-    writeFileSync(join(dir, "release.json"), JSON.stringify({ version: r.tag_name })); console.log("firmware", r.tag_name);
+    version = r.tag_name; console.log("firmware", version);
   } else console.log("no release yet: the install page says so");
 }
 
-const home = process.env.VERCEL_PROJECT_PRODUCTION_URL;                                    // on Vercel the sharing tags follow the address it really has
-if (process.env.VERCEL && home) { const f = join(web, "index.html"); let h = readFileSync(f, "utf8").replaceAll("https://stargotchi.dev/", `https://${home}/`); if (home.endsWith(".vercel.app")) h = h.replace("<link rel=\"canonical\"", "<meta name=\"robots\" content=\"noindex\">\n<link rel=\"canonical\""); writeFileSync(f, h); console.log("address", home); }   // a borrowed address stays out of the search engines
+writeFileSync(join(web, "release.json"), JSON.stringify({ version }));
 
-const files = []; (function walk(d) { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) { if (!["firmware", "people", "videos", "installer", "stills"].includes(f)) walk(p); } else if (![".txt", ".map"].includes(extname(f)) && !["files.json", "sw.js", "cover.png", "404.html"].includes(f)) files.push(relative(web, p).replaceAll("\\", "/")); } })(web); files.sort();
+const home = process.env.VERCEL_PROJECT_PRODUCTION_URL;                                    // on Vercel the sharing tags follow the address it really has
+if (process.env.VERCEL && home) { const f = join(web, "index.html"); let h = readFileSync(f, "utf8").replaceAll(JSON.parse(readFileSync(join(root, "package.json"), "utf8")).homepage, `https://${home}/`); if (home.endsWith(".vercel.app")) h = h.replace("<link rel=\"canonical\"", "<meta name=\"robots\" content=\"noindex\">\n<link rel=\"canonical\""); writeFileSync(f, h); console.log("address", home); }   // a borrowed address stays out of the search engines
+
+const files = []; (function walk(d) { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) { if (!["firmware", "people", "videos", "installer", "stills"].includes(f)) walk(p); } else if (![".txt", ".map"].includes(extname(f)) && !["files.json", "sw.js", "cover.png", "404.html", "release.json"].includes(f)) files.push(relative(web, p).replaceAll("\\", "/")); } })(web); files.sort();
 const h = createHash("sha256"); for (const f of files) h.update(f).update(readFileSync(join(web, f)));
 writeFileSync(join(web, "files.json"), JSON.stringify({ version: h.digest("hex").slice(0, 12), files: ["./", ...files.filter((f) => f !== "index.html")] })); console.log(files.length, "files kept for when there is no internet");

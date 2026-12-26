@@ -1,11 +1,11 @@
 # The family
 
-Everybody here shows up on [the wall](https://stargotchi.dev/#/people) and in the picture at the top of the project. *[En español](#en-español)*
+Everybody here shows up on [the wall](https://stargotchi-six.vercel.app/#/people) and in the picture at the top of the project. *[En español](#en-español)*
 
 ## Your star, in two minutes
 
-1. [Design him](https://stargotchi.dev/#/studio): his eyes, his character, his name.
-2. Go to [the family](https://stargotchi.dev/#/people), write your GitHub name and press **Add him on GitHub**.
+1. [Design him](https://stargotchi-six.vercel.app/#/studio): his eyes, his character, his name.
+2. Go to [the family](https://stargotchi-six.vercel.app/#/people), write your GitHub name and press **Add him on GitHub**.
 3. GitHub opens with the file written. Press the green button twice.
 
 That's a pull request. A robot checks that the code has no typos, and when it is merged you are on the wall.
@@ -35,6 +35,6 @@ By hand, it is one file in [`stars/`](stars), called `you-hisname.json`:
 
 ## En español
 
-**Tu estrella:** [diseñala](https://stargotchi.dev/?lang=es#/studio), andá a [la familia](https://stargotchi.dev/?lang=es#/people), escribí tu usuario de GitHub y apretá **Sumarlo en GitHub**. Se abre con el archivo ya escrito: botón verde, dos veces. Un robot revisa que el código no tenga errores, y cuando se acepta aparecés en el muro.
+**Tu estrella:** [diseñala](https://stargotchi-six.vercel.app/?lang=es#/studio), andá a [la familia](https://stargotchi-six.vercel.app/?lang=es#/people), escribí tu usuario de GitHub y apretá **Sumarlo en GitHub**. Se abre con el archivo ya escrito: botón verde, dos veces. Un robot revisa que el código no tenga errores, y cuando se acepta aparecés en el muro.
 
 **Una que armaste:** [abrí "I built one"](https://github.com/tobiager/stargotchi/issues/new?template=build.yml) y soltá una foto. Podés escribir en español.

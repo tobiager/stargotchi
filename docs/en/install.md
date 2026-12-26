@@ -4,7 +4,7 @@
 
 ## The easy way
 
-Open [the install page](https://stargotchi.dev/#/install) in Chrome or Edge on a computer and press the button. It appears there once the project has published a version. Updating keeps his looks, his name, his friends and his steps.
+Open [the install page](https://stargotchi-six.vercel.app/#/install) in Chrome or Edge on a computer and press the button. It appears there once the project has published a version. Updating keeps his looks, his name, his friends and his steps.
 
 ## From the code
 
@@ -23,13 +23,13 @@ The first build downloads the camera and vision libraries, so it takes a while. 
 
 The first time he wakes up he rolls his own. To give him the one you designed:
 
-- on [his page](https://stargotchi.dev/#/studio), *Take him home* → *Send over USB*, or
-- link him to [the app](https://stargotchi.dev/#/app) and send it through the air, or
+- on [his page](https://stargotchi-six.vercel.app/#/studio), *Take him home* → *Send over USB*, or
+- link him to [the app](https://stargotchi-six.vercel.app/#/app) and send it through the air, or
 - open any serial monitor at 115200 and type `dna` and the code.
 
 ## The app
 
-[The app](https://stargotchi.dev/#/app) is the same website, installed on your phone. It shows his battery, his mood and his steps, and dresses him without a cable.
+[The app](https://stargotchi-six.vercel.app/#/app) is the same website, installed on your phone. It shows his battery, his mood and his steps, and dresses him without a cable.
 
 1. Open it in Chrome on an Android phone or a computer, press **Connect my star** and choose him from the list.
 2. **Touch his face.** Nobody can link him without having him in their hand.
@@ -39,7 +39,7 @@ On an iPhone you can install it and use everything else, but Safari doesn't let 
 
 ## The console
 
-There is one [on the website](https://stargotchi.dev/#/install/console), with a button that checks the parts. Any serial monitor at 115200 works too.
+There is one [on the website](https://stargotchi-six.vercel.app/#/install/console), with a button that checks the parts. Any serial monitor at 115200 works too.
 
 | Type | What it does |
 |---|---|
@@ -47,7 +47,7 @@ There is one [on the website](https://stargotchi.dev/#/install/console), with a 
 | `dna <code>` | gives him the looks and character from the editor |
 | `roll` | a surprise |
 | `name Tito` | up to 16 letters |
-| `look 1234` | gives him that face from [the gallery](https://stargotchi.dev/#/eyes) |
+| `look 1234` | gives him that face from [the gallery](https://stargotchi-six.vercel.app/#/eyes) |
 | `do party` | any reaction, by name |
 | `fx galaxy` | any rare effect, by name |
 | `demo` | everything he can do, one after another |

@@ -2,7 +2,7 @@
 
 ← [All guides](README.md)
 
-The same three, with a drawing of the wires, are [the last step of the manual](https://stargotchi.dev/#/build/extras).
+The same three, with a drawing of the wires, are [the last step of the manual](https://stargotchi-six.vercel.app/#/build/extras).
 
 He looks for every sensor when he starts. Add one, restart him, type `status`, and it should be there. No settings to change.
 

@@ -6,12 +6,12 @@ No hace falta saber electrónica ni programar. Elegí un tamaño:
 
 | Tiempo | Qué | Dónde |
 |---|---|---|
-| **2 minutos** | Poner tu estrella en el muro | [La página de la familia](https://stargotchi.dev/?lang=es#/people) te escribe el archivo |
+| **2 minutos** | Poner tu estrella en el muro | [La página de la familia](https://stargotchi-six.vercel.app/?lang=es#/people) te escribe el archivo |
 | **5 minutos** | Corregir un error o una frase que se lee mal | El lápiz de cualquier archivo, acá en GitHub |
 | **15 minutos** | Una paleta nueva para los ojos | [Una línea de una tabla](docs/es/change.md#una-mirada-una-paleta-o-un-accesorio-nuevo) |
 | **Una hora** | Un cuerpo nuevo | [Una línea hecha con círculos y cajas](docs/es/change.md#el-cuerpo) |
 | **Una noche** | Un gorro, un estampado, un efecto raro | [`core/src/render.cpp`](docs/es/change.md#una-mirada-una-paleta-o-un-accesorio-nuevo) |
-| **Un fin de semana** | **Armar uno y contarnos** | [El manual](https://stargotchi.dev/?lang=es#/build). Es lo más útil que se puede hacer hoy |
+| **Un fin de semana** | **Armar uno y contarnos** | [El manual](https://stargotchi-six.vercel.app/?lang=es#/build). Es lo más útil que se puede hacer hoy |
 
 ## Trabajos que esperan a alguien
 

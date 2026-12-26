@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://stargotchi.dev/?lang=es"><img src="media/banner.es.gif" width="100%" alt="Stargotchi: armá una estrella que te devuelve la mirada. Unos USD 55 en piezas, sin soldar, código abierto. Una estrella mitad plano y mitad cromo, con grandes ojos verdes, mientras una línea de luz convierte una en la otra"></a>
+  <a href="https://stargotchi-six.vercel.app/?lang=es"><img src="media/banner.es.gif" width="100%" alt="Stargotchi: armá una estrella que te devuelve la mirada. Unos USD 55 en piezas, sin soldar, código abierto. Una estrella mitad plano y mitad cromo, con grandes ojos verdes, mientras una línea de luz convierte una en la otra"></a>
 </p>
 
 <p align="center">
@@ -16,11 +16,11 @@
 </p>
 
 <p align="center">
-  <a href="https://stargotchi.dev/?lang=es"><b>Web</b></a> ·
-  <a href="https://stargotchi.dev/?lang=es#/build"><b>Armalo</b></a> ·
-  <a href="https://stargotchi.dev/?lang=es#/eyes"><b>Caras</b></a> ·
-  <a href="https://stargotchi.dev/?lang=es#/studio"><b>Diseñá el tuyo</b></a> ·
-  <a href="https://stargotchi.dev/?lang=es#/app"><b>App</b></a> ·
+  <a href="https://stargotchi-six.vercel.app/?lang=es"><b>Web</b></a> ·
+  <a href="https://stargotchi-six.vercel.app/?lang=es#/build"><b>Armalo</b></a> ·
+  <a href="https://stargotchi-six.vercel.app/?lang=es#/eyes"><b>Caras</b></a> ·
+  <a href="https://stargotchi-six.vercel.app/?lang=es#/studio"><b>Diseñá el tuyo</b></a> ·
+  <a href="https://stargotchi-six.vercel.app/?lang=es#/app"><b>App</b></a> ·
   <a href="#la-familia"><b>Sumá el tuyo</b></a> ·
   <a href="README.md">English</a>
 </p>
@@ -83,7 +83,7 @@ Son quince, y nunca salta de uno a otro: cada párpado cuelga de un resorte.
 
 <p align="center"><img src="media/reactions.gif" width="820" alt="Quince humores, cada uno en una cara distinta: mareado, con frío, asustado, contento, enamorado, enojado, triste, riéndose, guiñando, de fiesta, canchero, tímido, bostezando, curioso y sin batería"></p>
 
-**Cuál le sale lo decide él.** Cada estrella tiene seis rasgos (energía, valentía, cariño, mal genio, curiosidad y sueño) y su propia respuesta a cada una de las doce cosas que le pueden pasar. Una valiente ni se inmuta con un grito. Una malhumorada no te aguanta el segundo toque. Lo podés dejar en manos de la suerte, o [escribirle el carácter vos](https://stargotchi.dev/?lang=es#/studio).
+**Cuál le sale lo decide él.** Cada estrella tiene seis rasgos (energía, valentía, cariño, mal genio, curiosidad y sueño) y su propia respuesta a cada una de las doce cosas que le pueden pasar. Una valiente ni se inmuta con un grito. Una malhumorada no te aguanta el segundo toque. Lo podés dejar en manos de la suerte, o [escribirle el carácter vos](https://stargotchi-six.vercel.app/?lang=es#/studio).
 
 Y cada tanto, sin motivo, le agarra algo raro. Hay 22:
 
@@ -93,17 +93,17 @@ Y cada tanto, sin motivo, le agarra algo raro. Hay 22:
 
 La primera vez que se despierta nace con una de ellas: 80 paletas, 24 miradas, de soñadora a gruñona, y 16 accesorios. Hay cinco rarezas, de común a única, y las más raras salen una vez cada más de un millón de nacimientos.
 
-<p align="center"><a href="https://stargotchi.dev/?lang=es#/eyes"><img src="media/eyes.gif" width="100%" alt="Cuarenta y cinco caras que van cambiando como un cartel de estación: ojos de gato, espirales, pupilas de estrella, anteojos de sol, coronas, aureolas y más"></a></p>
+<p align="center"><a href="https://stargotchi-six.vercel.app/?lang=es#/eyes"><img src="media/eyes.gif" width="100%" alt="Cuarenta y cinco caras que van cambiando como un cartel de estación: ojos de gato, espirales, pupilas de estrella, anteojos de sol, coronas, aureolas y más"></a></p>
 
-¿No te gustó la que te tocó? Mirá [todas](https://stargotchi.dev/?lang=es#/eyes), o mezclá la tuya: 14 pupilas, 16 texturas, 15 cosas sobre los ojos, 15 para la cabeza, 15 bocas, cejas, cachetes y los colores que quieras. Da más de un billón antes de tocar los colores. Su aspecto y su carácter entran en un código de 42 caracteres que le podés mandar a un amigo.
+¿No te gustó la que te tocó? Mirá [todas](https://stargotchi-six.vercel.app/?lang=es#/eyes), o mezclá la tuya: 14 pupilas, 16 texturas, 15 cosas sobre los ojos, 15 para la cabeza, 15 bocas, cejas, cachetes y los colores que quieras. Da más de un billón antes de tocar los colores. Su aspecto y su carácter entran en un código de 42 caracteres que le podés mandar a un amigo.
 
 ## La familia
 
 Acá están todos los que se sumaron, con la cara que diseñó cada uno. **La verde es para vos.**
 
-<p align="center"><a href="https://stargotchi.dev/?lang=es#/people"><img src="media/wall.png" width="880" alt="Las estrellas de la gente que se sumó al proyecto, y un contorno vacío con un más para la próxima"></a></p>
+<p align="center"><a href="https://stargotchi-six.vercel.app/?lang=es#/people"><img src="media/wall.png" width="880" alt="Las estrellas de la gente que se sumó al proyecto, y un contorno vacío con un más para la próxima"></a></p>
 
-Son dos minutos y nada de código: [diseñá la tuya](https://stargotchi.dev/?lang=es#/studio), apretá **Sumarlo en GitHub** en [la página de la familia](https://stargotchi.dev/?lang=es#/people), y cuando se acepta un robot la dibuja en esta imagen. [Cómo funciona](community/README.md#en-español). Si armás una de verdad, su foto también va [a la web](https://stargotchi.dev/?lang=es#/people).
+Son dos minutos y nada de código: [diseñá la tuya](https://stargotchi-six.vercel.app/?lang=es#/studio), apretá **Sumarlo en GitHub** en [la página de la familia](https://stargotchi-six.vercel.app/?lang=es#/people), y cuando se acepta un robot la dibuja en esta imagen. [Cómo funciona](community/README.md#en-español). Si armás una de verdad, su foto también va [a la web](https://stargotchi-six.vercel.app/?lang=es#/people).
 
 ## De a dos
 
@@ -121,7 +121,7 @@ Estrella, corazón, gato, fantasma, conejo o flor, en cromo, dorado, plástico t
 
 O **dibujá uno con el dedo, calcá una foto de tu gato o usá un emoji**. La web infla el contorno como un globo metálico y le busca lugar sola a la pantalla, la cámara, la batería y los tornillos, así que lo que dibujes se puede armar. Elegís el tamaño, le grabás un nombre atrás y te bajás los archivos, que se imprimen sin soportes.
 
-<p align="center"><a href="https://stargotchi.dev/?lang=es#/shell"><img src="media/maker.gif" width="880" alt="Alguien dibuja medio oso en el navegador. Se convierte en un oso cromado con cara, se desarma para mostrar las piezas y se da vuelta para mostrar el nombre grabado"></a></p>
+<p align="center"><a href="https://stargotchi-six.vercel.app/?lang=es#/shell"><img src="media/maker.gif" width="880" alt="Alguien dibuja medio oso en el navegador. Se convierte en un oso cromado con cara, se desarma para mostrar las piezas y se da vuelta para mostrar el nombre grabado"></a></p>
 
 La estrella viene lista para imprimir en [`hardware/stl`](hardware/stl).
 
@@ -140,7 +140,7 @@ Las dos están en [la guía](docs/es/build.md#9-pasalo-a-metal).
 
 <img src="media/app.gif" align="right" width="250" alt="La app en un teléfono: lo enchufan y se llena de verde, después le piden una fiesta y un beso, y le toca una cara sorpresa">
 
-No necesita un teléfono. Pero [la web se instala como una app](https://stargotchi.dev/?lang=es#/app), y desde ahí podés:
+No necesita un teléfono. Pero [la web se instala como una app](https://stargotchi-six.vercel.app/?lang=es#/app), y desde ahí podés:
 
 - ver la batería, el humor, los pasos y los amigos, en vivo
 - cambiarle la cara sin cable
@@ -152,7 +152,7 @@ No necesita un teléfono. Pero [la web se instala como una app](https://stargotc
 
 Vincularlo anda en Chrome y Edge, en Android y en computadoras. Apple no deja que las webs usen Bluetooth en el iPhone: ahí la app se instala y todo lo demás anda, pero para cambiarlo hace falta una computadora y un cable.
 
-[Probá la app sin tener una estrella](https://stargotchi.dev/?lang=es#/app).
+[Probá la app sin tener una estrella](https://stargotchi-six.vercel.app/?lang=es#/app).
 
 <br clear="right">
 
@@ -160,7 +160,7 @@ Vincularlo anda en Chrome y Edge, en Android y en computadoras. Apple no deja qu
 
 Cinco cosas para comprar. Se enchufan una con otra.
 
-<p align="center"><a href="https://stargotchi.dev/?lang=es#/build"><img src="media/blueprint.gif" width="100%" alt="Una estrella cromada se convierte en su propio plano, se separa en cuerpo, pantalla, placa, cámara, batería y tapa, y se vuelve a armar"></a></p>
+<p align="center"><a href="https://stargotchi-six.vercel.app/?lang=es#/build"><img src="media/blueprint.gif" width="100%" alt="Una estrella cromada se convierte en su propio plano, se separa en cuerpo, pantalla, placa, cámara, batería y tapa, y se vuelve a armar"></a></p>
 
 | Pieza | | Aprox. |
 |---|---|---|
@@ -193,7 +193,7 @@ Después, ocho pasos:
 </tr>
 </table>
 
-**[Abrí el manual](https://stargotchi.dev/?lang=es#/build)**, donde cada dibujo se mueve y lo girás con el dedo, o [leelo acá](docs/es/build.md).
+**[Abrí el manual](https://stargotchi-six.vercel.app/?lang=es#/build)**, donde cada dibujo se mueve y lo girás con el dedo, o [leelo acá](docs/es/build.md).
 
 > [!IMPORTANT]
 > La batería es lo único que pide cuidado. Antes de conectarla, revisá con un multímetro que el rojo vaya con el más: la misma ficha se vende cableada de las dos formas. [Cómo se revisa](docs/es/build.md#5-ponele-el-corazón).
@@ -218,17 +218,17 @@ Un solo programa, dos estrellas. La principal es la de la cámara.
 
 La web corre el mismo programa que la estrella, compilado para el navegador. Congelalo, gritale, sacudilo, tirá los dados.
 
-<p align="center"><a href="https://stargotchi.dev/?lang=es#/studio"><img src="media/sandbox.gif" width="840" alt="El simulador: alguien baja la temperatura y él tirita, lo sacude y se marea, le grita y salta, y tira los dados para cambiarle los ojos"></a></p>
+<p align="center"><a href="https://stargotchi-six.vercel.app/?lang=es#/studio"><img src="media/sandbox.gif" width="840" alt="El simulador: alguien baja la temperatura y él tirita, lo sacude y se marea, le grita y salta, y tira los dados para cambiarle los ojos"></a></p>
 
 | Página | Para qué |
 |---|---|
-| [Armalo](https://stargotchi.dev/?lang=es#/build) | la lista de compras y el manual de las dos estrellas, en 3D |
-| [Ojos](https://stargotchi.dev/?lang=es#/eyes) | las 30.720 caras, por color, rareza, número o código |
-| [Tu mascota](https://stargotchi.dev/?lang=es#/studio) | pruebas, cara, carácter, amigos y mandársela por USB |
-| [Carcasa](https://stargotchi.dev/?lang=es#/shell) | formas, dibujo, tamaño, grabado y los archivos para imprimir |
-| [App](https://stargotchi.dev/?lang=es#/app) | vincularlo a tu teléfono, o jugar sin tener uno |
-| [Familia](https://stargotchi.dev/?lang=es#/people) | el muro, y los que alguien armó |
-| [Instalar](https://stargotchi.dev/?lang=es#/install) | ponerle el programa, revisar cada pieza y una consola en vivo |
+| [Armalo](https://stargotchi-six.vercel.app/?lang=es#/build) | la lista de compras y el manual de las dos estrellas, en 3D |
+| [Ojos](https://stargotchi-six.vercel.app/?lang=es#/eyes) | las 30.720 caras, por color, rareza, número o código |
+| [Tu mascota](https://stargotchi-six.vercel.app/?lang=es#/studio) | pruebas, cara, carácter, amigos y mandársela por USB |
+| [Carcasa](https://stargotchi-six.vercel.app/?lang=es#/shell) | formas, dibujo, tamaño, grabado y los archivos para imprimir |
+| [App](https://stargotchi-six.vercel.app/?lang=es#/app) | vincularlo a tu teléfono, o jugar sin tener uno |
+| [Familia](https://stargotchi-six.vercel.app/?lang=es#/people) | el muro, y los que alguien armó |
+| [Instalar](https://stargotchi-six.vercel.app/?lang=es#/install) | ponerle el programa, revisar cada pieza y una consola en vivo |
 
 Para correrla en tu computadora, con [Node](https://nodejs.org) instalado. No hay nada que compilar:
 
@@ -240,7 +240,7 @@ npm start
 
 ## Hablale
 
-Enchufalo, abrí [la consola](https://stargotchi.dev/?lang=es#/install/console) en Chrome o Edge, y escribí. También sirve cualquier monitor serie a 115200.
+Enchufalo, abrí [la consola](https://stargotchi-six.vercel.app/?lang=es#/install/console) en Chrome o Edge, y escribí. También sirve cualquier monitor serie a 115200.
 
 | Escribí | Qué hace |
 |---|---|
@@ -340,7 +340,7 @@ Sí. Programa, cuerpo y web tienen licencia MIT. Hacé lo que quieras, dejando l
 
 | Tenés | Podrías |
 |---|---|
-| **2 minutos** | [poner tu estrella en el muro](https://stargotchi.dev/?lang=es#/people) |
+| **2 minutos** | [poner tu estrella en el muro](https://stargotchi-six.vercel.app/?lang=es#/people) |
 | **15 minutos** | [sumar una paleta](docs/es/change.md#una-mirada-una-paleta-o-un-accesorio-nuevo): es una línea |
 | **una hora** | [dibujar un cuerpo nuevo](docs/es/change.md#el-cuerpo): son círculos y cajas |
 | **una noche** | hacer un gorro, una textura o un efecto raro |
@@ -353,5 +353,5 @@ Y si te sacó una sonrisa, dejale una estrella. Él haría lo mismo.
 <p align="center"><sub>Licencia MIT. Un proyecto independiente, inspirado en el Tamagotchi y en la ola actual de mascotas de bolsillo, sin relación con ninguna marca que las venda.<br>Bibliotecas y fuentes: <a href="THIRD_PARTY.md">THIRD_PARTY.md</a>. Hecho en Argentina.</sub></p>
 
 <p align="center">
-  <a href="https://stargotchi.dev/?lang=es"><img src="media/lens.gif" width="100%" alt="La palabra stargotchi con una estrella cromada en lugar de la o. Le pasa por encima una lupa, y a través del vidrio se ven el plano y las piezas de adentro"></a>
+  <a href="https://stargotchi-six.vercel.app/?lang=es"><img src="media/lens.gif" width="100%" alt="La palabra stargotchi con una estrella cromada en lugar de la o. Le pasa por encima una lupa, y a través del vidrio se ven el plano y las piezas de adentro"></a>
 </p>

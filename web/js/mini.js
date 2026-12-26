@@ -1,5 +1,5 @@
 // The small ones used in crowds and buttons: a portrait from snap.js, or a flat drawing for bodies somebody drew.
-import { el } from "./lang.js";
+import { el, t } from "./lang.js";
 import { sketch, SHAPES } from "./shell.js";
 import { still } from "./snap.js";
 import { OUTLINES } from "./outlines.js";
@@ -10,6 +10,8 @@ export function sketchOf(body = "star") {
   if (plain && OUTLINES[o.shape]) return OUTLINES[o.shape];
   const k = JSON.stringify([o.shape, o.size, o.eye, o.board, o.camera, o.loop, o.shape === "own" && [o.path, o.ox, o.oy]]); return (drawn[k] ||= sketch(o));
 }
+/** What each finish is called. */
+export const skin = (f) => ({ chrome: t("Chrome", "Cromado"), gold: t("Gold", "Dorado"), rose: t("Rose gold", "Oro rosa"), onyx: t("Black chrome", "Cromo negro"), prism: t("Pearl", "Nacarado"), steel: t("Brushed steel", "Acero"), clear: t("Clear", "Transparente"), smoke: t("Smoke", "Humo"), grape: t("Grape", "Uva"), sun: t("Yellow", "Amarillo"), coral: t("Coral", "Coral"), cream: t("Cream", "Crema"), night: t("Night blue", "Azul noche") })[f] || f;
 /** A colour for a button that stands for each finish. */
 export const SKIN = {
   chrome: ["#dfe5f0", "linear-gradient(#f8faff 0 30%,#8d97ad 46%,#20242f 52%,#6c7489 74%,#c9d1e0)"], gold: ["#f0c25f", "linear-gradient(#fff0c4 0 28%,#d9a23a 46%,#4a3108 52%,#a87a24 76%,#efcb77)"], rose: ["#eab3a2", "linear-gradient(#ffe9e1 0 28%,#d99a87 46%,#4b2820 52%,#a96d5c 76%,#efbfb0)"],

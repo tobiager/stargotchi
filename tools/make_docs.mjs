@@ -1,8 +1,8 @@
 // Writes docs/<language>/build.md and amoled.md from the same steps the website shows, so the two never disagree.
 //   node tools/make_docs.mjs
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-const SITE = "https://stargotchi.dev/", lang = process.env.SG_LANG;
+const SITE = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).homepage, lang = process.env.SG_LANG;
 if (!lang) { for (const l of ["en", "es"]) execFileSync(process.execPath, [process.argv[1]], { env: { ...process.env, SG_LANG: l }, stdio: "inherit" }); process.exit(); }
 globalThis.location = { search: "?lang=" + lang }; globalThis.document = { documentElement: {} }; globalThis.localStorage = { getItem: () => null, setItem() {} };
 const { STEPS } = await import("../web/js/steps.js"), { partsFor, extrasFor, price, total } = await import("../web/js/parts.js"), { t } = await import("../web/js/lang.js");

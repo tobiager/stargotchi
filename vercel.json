@@ -22,7 +22,7 @@
       ]
     },
     {
-      "source": "/(sw.js|files.json|people.json)",
+      "source": "/(sw.js|files.json|people.json|release.json)",
       "headers": [
         { "key": "Cache-Control", "value": "no-cache" }
       ]

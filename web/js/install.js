@@ -19,7 +19,7 @@ async function check() { try { if (!wire.live()) await wire.open(); const got = 
 const fail = (e) => { if (e?.name === "NotFoundError") return; toast(e?.message === "no serial" ? t("This needs Chrome or Edge on a computer", "Esto necesita Chrome o Edge en una computadora") : t("I couldn't open that port. Is another program using it?", "No pude abrir ese puerto. ¿Lo está usando otro programa?")); };
 
 async function draw() {
-  release ??= await fetch("firmware/release.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  release ??= await fetch("release.json").then((r) => (r.ok ? r.json() : null)).then((r) => (r?.version ? r : false)).catch(() => false);
   if (release && navigator.serial && !customElements.get("esp-web-install-button")) await import("../vendor/installer/install-button.js").catch(() => {});
   const card = ([id, a, b]) => { const w = el("esp-web-install-button"); w.setAttribute("manifest", `firmware/${id}.json`); const go = el("button", { className: "btn m", type: "button", textContent: t("Install", "Instalar"), onclick: () => wire.close() }); go.slot = "activate"; const no = el("span", { textContent: t("This needs Chrome or Edge on a computer.", "Esto necesita Chrome o Edge en una computadora.") }); no.slot = "unsupported"; const not = no.cloneNode(true); not.slot = "not-allowed"; w.append(go, no, not); return el("li", {}, el("span", {}, el("b", { textContent: a }), el("br"), el("small", { textContent: b + ", " + release.version })), w); };
   const out = el("pre", { id: "term", tabIndex: 0 }), cmd = el("input", { type: "text", placeholder: "help", autocapitalize: "off", autocomplete: "off", spellcheck: false }); cmd.setAttribute("aria-label", t("A command", "Un comando")); const past = []; let at = 0;

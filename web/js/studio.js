@@ -2,7 +2,7 @@ import { $, $$, el, t, lang, onLang, store, toast, REPO } from "./lang.js";
 import { getStage, hands, fit, calm, EV } from "./stage.js";
 import { FINISHES, explode } from "./scene.js";
 import { Engine as P } from "./engine.js";
-import { miniStar, SKIN, seed, pick } from "./mini.js";
+import { miniStar, SKIN, skin, seed, pick } from "./mini.js";
 import { say as named, oneIn, count, RARITY } from "./names.js";
 import { FX } from "./fxnames.js";
 import * as wire from "./wire.js";
@@ -84,7 +84,7 @@ const PAGES = {
     el("h2", { textContent: t("His face", "La cara") }), say("p", t("Combine anything with anything. \"Surprise me\" only changes this page.", "Combiná todo con todo. \"Sorprendeme\" cambia solo esta página.")),
     el("div", { className: "rooms" }, el("div", { className: "seg" }, ...ROOMS().map(([id, n]) => { const b = el("button", { type: "button", textContent: n, onclick: () => { room = id; draw(); } }); b.setAttribute("aria-pressed", id === room); return b; })), el("button", { className: "btn o dice", type: "button", id: "roomDice", textContent: t("Surprise me", "Sorprendeme"), onclick: shuffle })),
     ...wardrobe(),
-    el("h3", { textContent: t("Body finish", "Acabado del cuerpo") }), el("div", { className: "skins" }, ...Object.keys(FINISHES).map((f) => { const b = el("button", { type: "button", onclick: () => { S.me.finish = f; S.setFinish?.(f); keep(); $$(".skins button", panel).forEach((n) => n.setAttribute("aria-pressed", n === b)); } }); b.style.background = SKIN[f][1]; b.setAttribute("aria-label", f); b.setAttribute("aria-pressed", S.me.finish === f); return b; })),
+    el("h3", { textContent: t("Body finish", "Acabado del cuerpo") }), el("div", { className: "skins" }, ...Object.keys(FINISHES).map((f) => { const b = el("button", { type: "button", onclick: () => { S.me.finish = f; S.setFinish?.(f); keep(); $$(".skins button", panel).forEach((n) => n.setAttribute("aria-pressed", n === b)); } }); b.style.background = SKIN[f][1]; b.setAttribute("aria-label", skin(f)); b.setAttribute("aria-pressed", S.me.finish === f); return b; })),
     el("p", {}, el("a", { href: "#/shell", textContent: t("Give him another body", "Darle otro cuerpo") })),
   ],
   soul: () => [

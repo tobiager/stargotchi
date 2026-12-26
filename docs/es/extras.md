@@ -2,7 +2,7 @@
 
 ← [Todas las guías](README.md)
 
-Los mismos tres, con un dibujo de los cables, son [el último paso del manual](https://stargotchi.dev/?lang=es#/build/extras).
+Los mismos tres, con un dibujo de los cables, son [el último paso del manual](https://stargotchi-six.vercel.app/?lang=es#/build/extras).
 
 Al arrancar busca todos los sensores. Sumá uno, reinicialo, escribí `status` y tiene que aparecer. No hay que configurar nada.
 

@@ -2,11 +2,13 @@
   "name": "stargotchi",
   "private": true,
   "type": "module",
+  "homepage": "https://stargotchi-six.vercel.app/",
   "description": "Tools for the Stargotchi repo. The website itself needs no build step.",
   "scripts": {
     "shell": "node tools/make_shell.mjs hardware/stl",
     "start": "node tools/make_site.mjs && node tools/serve.mjs",
-    "wall": "node tools/make_wall.mjs"
+    "wall": "node tools/make_wall.mjs",
+    "address": "node tools/address.mjs"
   },
   "devDependencies": { "meshoptimizer": "^0.25.0" }
 }

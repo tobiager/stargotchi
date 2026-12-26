@@ -2,7 +2,7 @@
 
 Una placa y una batería: pantalla más nítida y cuenta pasos de entrada. A cambio no tiene cámara, así que no te ve. [La que tiene cámara está acá](build.md).
 
-La misma guía, con dibujos que se mueven y giran, está en la web: **[stargotchi.dev/#/build/amoled](https://stargotchi.dev/#/build/amoled)**
+La misma guía, con dibujos que se mueven y giran, está en la web: **[stargotchi-six.vercel.app/#/build/amoled](https://stargotchi-six.vercel.app/#/build/amoled)**
 
 > **Todavía nadie armó una.** El programa compila y las piezas encajan en la computadora. Si sos de los primeros, imprimí el anillo antes que el resto y [contanos cómo te fue](https://github.com/tobiager/stargotchi/discussions).
 
@@ -35,16 +35,16 @@ También vas a necesitar un destornillador Phillips chico, un cable USB-C que tr
 
 <img src="../steps/amoled_print.png" width="720" alt="Imprimí el cuerpo">
 
-Tres archivos. Empezá por el anillo: tarda minutos y te dice si la pantalla entra antes de gastar una noche en el resto. Estos son los de la estrella; para un gato, un fantasma o uno que dibujes, bajá los tres en [la página de la carcasa](https://stargotchi.dev/#/shell).
+Tres archivos. Empezá por el anillo: tarda minutos y te dice si la pantalla entra antes de gastar una noche en el resto. Estos son los de la estrella; para un gato, un fantasma o uno que dibujes, bajá los tres en [la página de la carcasa](https://stargotchi-six.vercel.app/#/shell).
 
 Archivos: [anillo](../../hardware/stl/amoled_fit.stl) · [frente](../../hardware/stl/amoled_front.stl) · [tapa](../../hardware/stl/amoled_back.stl)
 
 1. Imprimí **el anillo**. La placa tiene que entrar sin forzar y sin bailar. El hueco es para la versión **con carcasa**, de 51 mm.
-2. ¿Muy justo o muy flojo? Cambiá la medida de la pantalla en [la página de la carcasa](https://stargotchi.dev/#/shell) y bajalo de nuevo.
+2. ¿Muy justo o muy flojo? Cambiá la medida de la pantalla en [la página de la carcasa](https://stargotchi-six.vercel.app/#/shell) y bajalo de nuevo.
 3. Imprimí **el frente** y **la tapa** como vienen: el frente apoyado sobre su lado abierto, la tapa acostada. PLA o PETG, 3 paredes, 15% de relleno, sin soportes. Capas de 0,12 mm para el frente, que es lo que se ve, y de 0,2 para la tapa.
 
 > [!TIP]
-> ¿Lo querés cromado? [Pintá las dos mitades ahora](https://stargotchi.dev/#/build/metal), antes de meterle nada. Si lo querés transparente, usá PETG cristal, secalo antes e imprimí lento y caliente: sale esmerilado, no como vidrio.
+> ¿Lo querés cromado? [Pintá las dos mitades ahora](https://stargotchi-six.vercel.app/#/build/metal), antes de meterle nada. Si lo querés transparente, usá PETG cristal, secalo antes e imprimí lento y caliente: sale esmerilado, no como vidrio.
 
 [Los ajustes de Bambu Lab para PETG cristal (en inglés)](https://wiki.bambulab.com/en/knowledge-sharing/transparent-petg)
 
@@ -57,7 +57,7 @@ Archivos: [anillo](../../hardware/stl/amoled_fit.stl) · [frente](../../hardware
 Hacé esto primero: si la placa se va a quejar, que sea antes de tener el cuerpo puesto.
 
 1. Conectá la placa a una computadora con el cable USB-C.
-2. Abrí [la página de instalación](https://stargotchi.dev/#/install) en Chrome o Edge, elegí **AMOLED** y apretá el botón.
+2. Abrí [la página de instalación](https://stargotchi-six.vercel.app/#/install) en Chrome o Edge, elegí **AMOLED** y apretá el botón.
 3. Abre los ojos. Apretá **Revisar las piezas**: tienen que contestar el movimiento, el táctil y el micrófono. Sacudilo, se lo merece.
 
 > [!TIP]
@@ -104,7 +104,7 @@ La tapa tiene un bordecito fino que encaja dentro del frente. Si hay que forzarl
 2. Poné los cuatro tornillos M2 × 8 con suavidad. Hacen su propia rosca: frená apenas los sientas firmes.
 
 > [!TIP]
-> ¿Le falta un milímetro o dos para cerrar? Las placas y baterías varían. Medí lo que va adentro, poné esa profundidad en [la página de la carcasa](https://stargotchi.dev/#/shell) y volvé a imprimir las dos mitades.
+> ¿Le falta un milímetro o dos para cerrar? Las placas y baterías varían. Medí lo que va adentro, poné esa profundidad en [la página de la carcasa](https://stargotchi-six.vercel.app/#/shell) y volvé a imprimir las dos mitades.
 
 ## 6. Saludalo
 
@@ -114,12 +114,12 @@ La tapa tiene un bordecito fino que encaja dentro del frente. Si hay que forzarl
 
 Colgalo de la mochila y sacalo a pasear. Estos son los últimos retoques.
 
-1. Instalá [la app](https://stargotchi.dev/#/app) en el teléfono y vinculalo: batería, humor y pasos, y una cara nueva cuando quieras, sin cable.
-2. ¿Está cabeza abajo? Escribí `set rotate 2` en [la consola](https://stargotchi.dev/#/install/console). Esta pantalla solo gira media vuelta, así que el puerto va arriba o abajo.
+1. Instalá [la app](https://stargotchi-six.vercel.app/#/app) en el teléfono y vinculalo: batería, humor y pasos, y una cara nueva cuando quieras, sin cable.
+2. ¿Está cabeza abajo? Escribí `set rotate 2` en [la consola](https://stargotchi-six.vercel.app/#/install/console). Esta pantalla solo gira media vuelta, así que el puerto va arriba o abajo.
 3. Sacale una foto y [mostráselo a todo el mundo](https://github.com/tobiager/stargotchi/discussions).
 
 > [!TIP]
-> ¿Querés más? El sensor de movimiento, el ronroneo y el frío están en [el último paso](https://stargotchi.dev/#/build/extras).
+> ¿Querés más? El sensor de movimiento, el ronroneo y el frío están en [el último paso](https://stargotchi-six.vercel.app/#/build/extras).
 
 ## 7. Pasalo a metal
 
@@ -140,7 +140,7 @@ Dos caminos. Pintura que parece un espejo, sobre el cuerpo que imprimiste. O el 
 
 ### Metal de verdad
 
-1. En [la página de la carcasa](https://stargotchi.dev/#/shell) elegí **Para metal de verdad** y bajá el frente y la tapa. Esa versión es hueca y tiene un poco más de aire alrededor de las piezas, porque el metal vuelve con hasta 0,3 mm de diferencia.
+1. En [la página de la carcasa](https://stargotchi-six.vercel.app/#/shell) elegí **Para metal de verdad** y bajá el frente y la tapa. Esa versión es hueca y tiene un poco más de aire alrededor de las piezas, porque el metal vuelve con hasta 0,3 mm de diferencia.
 2. Subí los dos archivos a un servicio que imprima metal por láser (SLM o DMLS). Pedí **aluminio AlSi10Mg** si lo querés liviano, unos 60 g, o **acero inoxidable 316L** si querés que pese, unos 170 g. Los precios cambian mucho de un servicio a otro: pedí dos o tres presupuestos.
 3. Llega áspero, como una lija fina. Pedilo pulido, o hacelo vos: grano 220, 400, 800 y 1500, y después pasta para metales.
 4. Hacé la rosca de los cuatro agujeros con un macho M2 y una gota de aceite. En el acero, el tornillo solo no puede.
@@ -155,7 +155,7 @@ Servicios que imprimen metal, como ejemplo: [Craftcloud](https://craftcloud3d.co
 
 *opcional: media hora con un soldador*
 
-Lo único que lleva soldadura. Al arrancar busca todos los sensores, así que no hay nada que configurar: ponelo, prendelo y apretá **Revisar las piezas** en [la página de instalación](https://stargotchi.dev/#/install).
+Lo único que lleva soldadura. Al arrancar busca todos los sensores, así que no hay nada que configurar: ponelo, prendelo y apretá **Revisar las piezas** en [la página de instalación](https://stargotchi-six.vercel.app/#/install).
 
 > [!WARNING]
 > Desenchufá la batería y el USB antes de soldar. Siempre.
