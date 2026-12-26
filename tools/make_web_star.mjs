@@ -3,14 +3,14 @@
 // Packs the bodies for the website, so the pages don't have to compute them.   node tools/make_web_star.mjs
 import { writeFileSync } from "node:fs";
 import { MeshoptSimplifier as S } from "meshoptimizer";
-import { settings, makeField, mesh, sketch, SHAPES } from "../web/js/shell.js";
+import { settings, makeField, mesh, tidy, edges, sketch, SHAPES } from "../web/js/shell.js";
 await S.ready;
 /** Every number in as few bytes as it needs: positions in 1/400 mm, 16-bit; normals 16-bit, because a mirror shows everything. */
 function pack(shape, step, triangles, slack, more = {}) {
   const s = settings({ shape, trim: 0.9, ...more }), f = makeField(s), out = []; let n = 0;
-  for (const part of ["front", "back"]) {
-    const m = mesh(s, part, step, f), want = 3 * (part === "front" ? triangles : triangles * 0.6);
-    const [idx] = S.simplifyWithAttributes(m.index, m.position, 3, m.normal, 3, [slack * 5, slack * 5, slack * 5], null, 3 * Math.round(want / 3), slack, ["ErrorAbsolute"]);
+  for (const part of ["front", "back", "edge"]) {
+    const m = part === "edge" ? edges(s, f) : tidy(mesh(s, part, step, f), part, f, step), want = 3 * (part === "front" ? triangles : triangles * 0.6);
+    const [idx] = part === "edge" ? [m.index] : S.simplifyWithAttributes(m.index, m.position, 3, m.normal, 3, [slack * 5, slack * 5, slack * 5], null, 3 * Math.round(want / 3), slack, ["ErrorAbsolute"]);
     const map = new Map(), order = []; let index = Uint16Array.from(idx, (i) => { if (!map.has(i)) { map.set(i, order.length); order.push(i); } return map.get(i); });
     if (order.length > 65535) throw new Error("too many points"); if (index.length & 1) index = index.subarray(0, index.length - 3);
     const pos = new Int16Array(order.length * 3), nor = new Int16Array(order.length * 3);

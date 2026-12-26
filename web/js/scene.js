@@ -1,6 +1,6 @@
 // The star in 3D: every piece, two ways of drawing it (as if it were real, and in ink), and how it comes apart.
 import * as T from "../vendor/three.js";
-import { settings, makeField, mesh, SHAPES } from "./shell.js";
+import { settings, makeField, mesh, edges, SHAPES } from "./shell.js";
 
 const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;      // there is none inside a worker
 export const calm = () => reduced;
@@ -10,16 +10,14 @@ export const lerp = (a, b, t) => a + (b - a) * t;
 
 /** A geometry from the formula of the shell. `step` is the detail in millimetres. */
 export function shellGeometry(opts, part, step = 0.7, field) {
-  const m = mesh(opts.R ? opts : settings(opts), part, step, field), g = new T.BufferGeometry();
-  g.setAttribute("position", new T.BufferAttribute(m.position, 3)); g.setAttribute("normal", new T.BufferAttribute(m.normal, 3));
-  g.setIndex(new T.BufferAttribute(m.index, 1));
-  return g;
+  return solid(mesh(opts.R ? opts : settings(opts), part, step, field));
 }
+export function solid(m) { const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(m.position, 3)); g.setAttribute("normal", new T.BufferAttribute(m.normal, 3)); g.setIndex(new T.BufferAttribute(m.index, 1)); return g; }
 
 /** Bodies computed beforehand by tools/make_web_star.mjs, one after the other in a file. */
 export async function unpack(url, names) {
   const b = await (await fetch(new URL("../" + url, import.meta.url))).arrayBuffer(), all = {}; let o = 0;
-  for (const name of names) for (const part of ["front", "back"]) {
+  for (const name of names) for (const part of ["front", "back", "edge"]) {
     const [nv, ni] = new Uint32Array(b, o, 2); o += 8;
     const p = new Int16Array(b, o, nv * 3); o += nv * 6; const i = new Uint16Array(b, o, ni); o += ni * 2; const n = new Int16Array(b, o, nv * 3); o += nv * 6; o = (o + 3) & ~3;
     const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(Float32Array.from(p, (v) => v / 400), 3)); g.setAttribute("normal", new T.BufferAttribute(new Int16Array(n), 3, true)); g.setIndex(new T.BufferAttribute(new Uint16Array(i), 1));
@@ -74,7 +72,7 @@ function parts() {
 
 /** Everything in its real place inside the star. Returns named groups, each with .home. */
 export function buildStar({ shell = {}, finish = "chrome", eyes, step = 0.7, geo } = {}) {
-  const s = settings(shell), f = makeField(s), M = parts(), root = new T.Group(), P = {};
+  const s = settings(shell), f = geo ? null : makeField(s), M = parts(), root = new T.Group(), P = {};
   const m = (geo, mat, x = 0, y = 0, z = 0) => { const o = new T.Mesh(geo, mat); o.position.set(x, y, z); return o; };
   const box = (w, h, d, r = 0.3, seg = 2) => new T.RoundedBoxGeometry(w, h, d, seg, Math.min(r, w / 2, h / 2, d / 2));
   const disc = (r, h, seg = 64) => new T.CylinderGeometry(r, r, h, seg).rotateX(Math.PI / 2);
@@ -83,11 +81,8 @@ export function buildStar({ shell = {}, finish = "chrome", eyes, step = 0.7, geo
   const group = (name, x, y, z, ...kids) => { const g = new T.Group(); g.name = name; g.position.set(x, y, z); g.home = g.position.clone(); g.add(...kids); root.add(g); P[name] = g; return g; };
 
   const skin = shellMaterial(finish);
-  // the window's edge, turned on a lathe: crisper than the mesh, same measurements
-  const lathe = (q, seg = 128) => { const pos = [], nor = [], idx = []; q.forEach(([r, z], i) => { const [a, b] = [q[Math.max(0, i - 1)], q[Math.min(q.length - 1, i + 1)]], n = [a[1] - b[1], b[0] - a[0]], L = Math.hypot(...n) || 1; for (let k = 0; k <= seg; k++) { const w = k / seg * Math.PI * 2, c = Math.cos(w), v = Math.sin(w); pos.push(r * c, r * v, z); nor.push(n[0] / L * c, n[0] / L * v, n[1] / L); if (i && k) { const e = i * (seg + 1) + k, g = e - seg - 1; idx.push(g - 1, g, e, g - 1, e, e - 1); } } }); const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute("normal", new T.BufferAttribute(new Float32Array(nor), 3)); g.setIndex(idx); return g; };
-  const w0 = s.window / 2, h = s.h, rim = m(lathe([[w0 - 0.02, s.zg - 0.6], [w0, h - 0.74], [w0 + 0.08, h - 0.4], [w0 + 0.28, h - 0.1], [w0 + 0.62, h + 0.07], [w0 + 1.05, h + 0.1], [w0 + 1.5, h + 0.04], [w0 + 1.9, h - 0.12], [w0 + 2.2, h - 0.4]]), skin);
-  const eyeRim = s.camera && s.board === "camera" ? m(lathe([[3.1, h - 3.2], [3.2, h - 1.1], [3.45, h - 0.5], [3.8, h - 0.1], [4.3, h + 0.05], [4.75, h - 0.08], [5.2, h - 0.42]], 72), skin, s.lens[0], s.lens[1], 0) : null;
-  group("front", 0, 0, 0, m(geo ? geo.front : shellGeometry(s, "front", step, f), skin), rim, ...(eyeRim ? [eyeRim] : [])); for (const q of [rim, eyeRim]) if (q) { q.userData.inkAs = P.front.children[0]; q.renderOrder = 1; }
+  const edge = m(geo?.edge || solid(edges(s, f)), skin); edge.renderOrder = 1;
+  group("front", 0, 0, 0, m(geo ? geo.front : shellGeometry(s, "front", step, f), skin), edge); edge.userData.inkAs = P.front.children[0];
   group("back", 0, 0, 0, m(geo ? geo.back : shellGeometry(s, "back", step, f), skin));
 
   const k = s.R / 19.9, face = m(new T.CircleGeometry(s.lit / 2, 96), new T.MeshBasicMaterial({ map: eyes || null, color: eyes ? "#fff" : "#000", toneMapped: false }), 0, 0, 0.02);
@@ -110,10 +105,10 @@ export function buildStar({ shell = {}, finish = "chrome", eyes, step = 0.7, geo
   group("battery", 0, 0, -s.h + s.wall + 3.1, ...(s.board === "amoled" ? [m(box(39, 29, 5.6, 1.4, 4), M.batt, 0, -0.6), m(box(39.2, 3.6, 5.7, 1.2, 4), M.tape, 0, 12.6)] : [m(box(34, 24.6, 5.4, 1.4, 4), M.batt, 0, -0.6), m(box(34.2, 3.6, 5.5, 1.2, 4), M.tape, 0, 10.6)]),
     m(tube([[4, 12, 0], [7, 14.6, 1.5], [12, 14, 3.6], [15.6, 9, 4.4], [14, 4, 4.6]], 0.55), M.red), m(tube([[1.6, 12, 0], [4, 15.8, 1], [12.6, 16, 3], [17.4, 9.5, 4], [15.8, 4, 4.6]], 0.55), M.black), m(box(5, 5, 2.6, 0.3), M.white, 14.9, 2, 4.6));
   P.screws = [];
-  for (const [x, y] of f.screws) { const g = new T.Group(); g.add(m(disc(0.95, 8, 16), M.steel, 0, 0, 0.6), m(disc(1.9, 1.4, 24), M.steel, 0, 0, -3.9), m(new T.CylinderGeometry(1, 1, 0.3, 6).rotateX(Math.PI / 2), M.black, 0, 0, -4.6)); g.position.set(x, y, 0.2); g.home = g.position.clone(); root.add(g); P.screws.push(g); }
+  for (const [x, y] of s.screws) { const g = new T.Group(); g.add(m(disc(0.95, 8, 16), M.steel, 0, 0, 0.6), m(disc(1.9, 1.4, 24), M.steel, 0, 0, -3.9), m(new T.CylinderGeometry(1, 1, 0.3, 6).rotateX(Math.PI / 2), M.black, 0, 0, -4.6)); g.position.set(x, y, 0.2); g.home = g.position.clone(); root.add(g); P.screws.push(g); }
   if (s.loop) { const g = group("ring", 0, s.lug + 8.9, 1.2, m(new T.TorusGeometry(8.6, 0.85, 16, 64).rotateY(Math.PI / 2), M.steel)); g.rotation.y = 0.14; }
   if (s.board !== "camera" || !s.camera) for (const n of ["camera", "ribbon", "sense"]) { root.remove(P[n]); delete P[n]; }
-  return Object.assign(P, { root, face, skin, settings: s, field: f });
+  return Object.assign(P, { root, face, skin, settings: s });
 }
 /** u: 0 together, 1 apart. */
 const APART = { front: [92, 0], ring: [92, 0], screen: [40, 0.1], brain: [14, 0.24], camera: [-9, 0.16], ribbon: [-9, 0.16], sense: [-9, 0.2], battery: [-44, 0.1], back: [-78, 0], screws: [-106, 0] };

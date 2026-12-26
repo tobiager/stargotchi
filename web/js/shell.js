@@ -161,14 +161,15 @@ export function makeField(s) {
     if (t >= r * 0.2929) { const a = d + r, b = r - t, A = Math.max(a, 0), B = Math.max(b, 0); return Math.sqrt(A * A + B * B) + Math.min(Math.max(a, b), 0) - r; }
     return Math.max(-t, d, (d - t + 0.5858 * r) * S);
   };
+  const fold = s.trim ? (a, b) => smax(a, b, 2) : Math.max;                          // where the top meets the side. On screen it is a little rounder: a mirror shows every fold
   const balloon = (c, z) => {                           // the front: (z / h) squared = how full it is there
-    const v = z / h, f = v * v - c.w; return Math.max(f / Math.sqrt(c.gw + 4 * v * v / h / h + 1e-5), c.d);
+    const v = z / h, f = v * v - c.w, q = f / Math.sqrt(c.gw + 4 * v * v / h / h + 1e-5); return fold(q, c.d);
   };
   const dome = (c, z) => {
     const t = h - z; let f = balloon(c, z);
     const ring = smax((c.R - wr - 1.9 - t) * S, -t, 0.9);                             // a polished ring around the glass, and a small one around the lens
-    f = smin(f, Math.max(ring, c.d), 2.2);
-    if (s.camera) f = smin(f, Math.max(smax((c.cam - 4.9 - t) * S, -t, 0.7), c.d), 1.6);
+    f = smin(f, fold(ring, c.d), 2.2);
+    if (s.camera) f = smin(f, fold(smax((c.cam - 4.9 - t) * S, -t, 0.7), c.d), 1.6);
     if (s.loop) f = smin(f, Math.hypot(c.loop, z - 1.2) - 1.75, 1.6);                 // the loop for the key ring is all in this half
     return f;
   };
@@ -205,7 +206,12 @@ export function makeField(s) {
   };
   // A ring that takes minutes to print: does the screen drop in, does the cable reach?
   const fit = (c, z) => Math.max(c.R - s.R - 2, z - h, s.zg - 3.4 - z, s.R - c.R > 0 ? -Math.max(c.R - wr - (h - z) + s.face - 0.9, wr - c.R > 0 ? 1 : -1) : -1, wr - c.R);
-  return { column, front, back, fit, wall, screws, P };
+  /** The skin above a point, as if nothing had been cut out of it: [how high, and which way it faces]. */
+  const skin = (x, y) => {
+    const c = column(x, y), e = 0.04; let a = h - 5, b = h + 4; for (let k = 0; k < 14; k++) { const m = (a + b) / 2; dome(c, m) < 0 ? (a = m) : (b = m); }
+    const v = dome(c, a), gx = dome(column(x + e, y), a) - v, gy = dome(column(x, y + e), a) - v, gz = dome(c, a + e) - v, L = Math.hypot(gx, gy, gz) || 1; return [a, gx / L, gy / L, gz / L];
+  };
+  return { column, front, back, fit, wall, skin, outer: { front: dome, back: (c, z) => pill(c.d, z) }, screws, P };
 }
 
 const SAFE = [...Array(256).keys()].map((m) => [m, m ^ 255].every((q) => {       // are the corners on each side joined?
@@ -272,6 +278,32 @@ export function mesh(s, part, step = 0.5, field = makeField(s), exact = true) {
   const n = new Map(); for (const i of idx) n.set(top(i), (n.get(top(i)) || 0) + 1);
   const main = [...n].sort((a, b) => b[1] - a[1])[0][0];                          // one piece only: crumbs are dropped
   return { position: new Float32Array(pos), normal: new Float32Array(nor), index: Uint32Array.from(n.size > 1 ? idx.filter((_, i) => top(idx[i - i % 3]) === main) : idx) };
+}
+/** Only for the screen: the points along the seam go exactly to it and face outwards, so the line where the two halves meet comes out thin and straight. */
+export function tidy(m, part, field, step) {
+  const { position: p, normal: n } = m, fn = field.outer[part], e = 0.04, near = step * 0.75, z0 = part === "front" ? 0.02 : -0.02;
+  for (let i = 0; i < p.length; i += 3) {
+    if (Math.abs(p[i + 2]) > near) continue; let x = p[i], y = p[i + 1], c = field.column(x, y), v = fn(c, z0); if (Math.abs(v) > near) continue; let gx, gy, L;
+    for (let k = 0; k < 3; k++) { gx = (fn(field.column(x + e, y), z0) - v) / e; gy = (fn(field.column(x, y + e), z0) - v) / e; L = Math.hypot(gx, gy); if (L < 0.2) break; if (k < 2) { x -= gx * v / L / L; y -= gy * v / L / L; c = field.column(x, y); v = fn(c, z0); } }
+    if (L < 0.2 || Math.hypot(x - p[i], y - p[i + 1]) > 2 * near) continue; p[i] = x; p[i + 1] = y; p[i + 2] = 0; n[i] = gx / L; n[i + 1] = gy / L; n[i + 2] = 0;
+  }
+  return m;
+}
+/** Also only for the screen: the edges of the window and of the lens, rounder than the mesh can make them. A lip, and then a band that lies on the skin and covers where the mesh was cut. */
+export function edges(s, field) {
+  const pos = [], nor = [], idx = [], w = s.window / 2, h = s.h;
+  const lip = (cx, cy, inner, outer, seg) => {
+    const n = inner.length + outer.length, from = pos.length / 3;
+    for (let k = 0; k < seg; k++) {
+      const c = Math.cos(k / seg * Math.PI * 2), v = Math.sin(k / seg * Math.PI * 2), skin = outer.map((r) => field.skin(cx + r * c, cy + r * v)), z0 = skin[0][0], line = [...inner.map(([r, z]) => [r, z0 + z]), [outer[0], z0]];
+      inner.forEach(([r, z], i) => { const a = line[Math.max(0, i - 1)], b = line[i + 1], x = a[1] - b[1], y = b[0] - a[0], L = Math.hypot(x, y); pos.push(cx + r * c, cy + r * v, z0 + z); nor.push(x / L * c, x / L * v, y / L); });
+      outer.forEach((r, i) => { const [z, ...way] = skin[i]; pos.push(cx + r * c, cy + r * v, z + (i === outer.length - 1 ? -0.05 : 0.03)); nor.push(...way); });
+      for (let i = 1; i < n; i++) { const a = from + k * n + i, b = from + (k + 1) % seg * n + i; idx.push(a - 1, a, b, a - 1, b, b - 1); }
+    }
+  };
+  lip(0, 0, [[w - 0.02, s.zg - 0.6 - h], [w, -0.74], [w + 0.08, -0.4], [w + 0.28, -0.13]], [0.62, 1, 1.4, 1.8, 2.2, 2.6].map((r) => w + r), 144);
+  if (s.camera) lip(...s.lens, [[3.1, -3.2], [3.2, -1.1], [3.45, -0.5], [3.7, -0.17]], [4, 4.4, 4.8, 5.2, 5.6], 72);
+  return { position: new Float32Array(pos), normal: new Float32Array(nor), index: Uint32Array.from(idx) };
 }
 /** Binary STL, turned the way it goes on the printer. */
 export function toSTL(m, part) {
