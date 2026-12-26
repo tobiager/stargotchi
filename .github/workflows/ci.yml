@@ -13,8 +13,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - name: The stars and photos people added
+        run: node tools/make_site.mjs check
       - run: tools/test.sh
       - run: python3 tools/check_site.py
+      - name: The wall and the website put themselves together
+        run: node tools/make_wall.mjs /tmp/wall.png && node tools/make_site.mjs
       - name: Every body closes and the parts go in
         run: node tools/check_bodies.mjs 0.8
       - name: The files to print close
@@ -41,20 +45,16 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: "firmware-${{ matrix.board }}", path: out }
 
-  site:
+  release:                                 # a published version carries both programs, and the website offers them
     needs: [engine, firmware]
-    if: ${{ !github.event.repository.private && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.event_name == 'release') }}   # the website goes up once the project is public
+    if: github.event_name == 'release'
     runs-on: ubuntu-latest
-    permissions: { contents: read, pages: write, id-token: write }
-    environment: { name: github-pages, url: "${{ steps.pages.outputs.page_url }}" }
-    concurrency: { group: pages }
+    permissions: { contents: write }
     steps:
-      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { path: web/firmware, pattern: firmware-*, merge-multiple: true }
-      - run: python3 tools/make_installer.py "${{ github.event.release.tag_name || github.sha }}"
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: web }
-      - id: pages
-        uses: actions/deploy-pages@v4
+        with: { path: out, pattern: firmware-*, merge-multiple: true }
+      - run: gh release upload "$TAG" out/*.bin --clobber --repo "$GITHUB_REPOSITORY"
+        env: { TAG: "${{ github.event.release.tag_name }}", GH_TOKEN: "${{ github.token }}" }
+      - name: Tell Vercel, if there is a hook
+        run: if [ -n "$HOOK" ]; then curl -fsS -X POST "$HOOK" > /dev/null; fi
+        env: { HOOK: "${{ secrets.VERCEL_DEPLOY_HOOK }}" }

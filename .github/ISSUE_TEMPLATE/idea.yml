@@ -1,0 +1,11 @@
+name: An idea
+description: A face, a body, a sense, a trick
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes: { label: What would he do?, description: "Say it as if you were watching him. For example: when it rains he puts on a hat." }
+    validations: { required: true }
+  - type: dropdown
+    id: help
+    attributes: { label: Would you like to make it?, options: [Yes, "Yes, if somebody shows me where to start", "No, but I'd love to see it"] }

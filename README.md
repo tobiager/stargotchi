@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://tobiager.github.io/stargotchi/"><img src="media/banner.gif" width="100%" alt="The word stargotchi with a chrome star in place of the o. He looks left and right, the letters squeeze to make room, and he spins into gold, pearl and black"></a>
+  <a href="https://stargotchi.dev/"><img src="media/banner.gif" width="100%" alt="The word stargotchi with a chrome star in place of the o. He looks left and right, the letters squeeze to make room, and he spins into gold, pearl and black"></a>
 </p>
 
 <h3 align="center">Build a star that looks back at you.</h3>
@@ -18,10 +18,10 @@
 </p>
 
 <p align="center">
-  <a href="https://tobiager.github.io/stargotchi/"><b>Website</b></a> ·
-  <a href="https://tobiager.github.io/stargotchi/#/build"><b>Build him</b></a> ·
-  <a href="https://tobiager.github.io/stargotchi/#/eyes"><b>Faces</b></a> ·
-  <a href="https://tobiager.github.io/stargotchi/#/studio"><b>Design yours</b></a> ·
+  <a href="https://stargotchi.dev/"><b>Website</b></a> ·
+  <a href="https://stargotchi.dev/#/build"><b>Build him</b></a> ·
+  <a href="https://stargotchi.dev/#/eyes"><b>Faces</b></a> ·
+  <a href="https://stargotchi.dev/#/studio"><b>Design yours</b></a> ·
   <a href="https://github.com/tobiager/stargotchi/discussions"><b>Show and tell</b></a> ·
   <a href="README.es.md">Español</a>
 </p>
@@ -70,7 +70,7 @@ Fifteen of them, and he never jumps from one to the next: every eyelid is on a s
 
 <p align="center"><img src="media/reactions.gif" width="820" alt="Fifteen moods, each on a different face: dizzy, cold, startled, happy, in love, angry, sad, laughing, winking, party, cool, shy, yawning, curious and low battery"></p>
 
-**Which mood comes out is up to him.** Each star has six traits (energy, courage, affection, temper, curiosity and sleepiness) and his own answer to each of twelve things that can happen. A brave one shrugs at a shout. A hot-headed one won't take a second poke. You can leave that to luck, or [write his character yourself](https://tobiager.github.io/stargotchi/#/studio).
+**Which mood comes out is up to him.** Each star has six traits (energy, courage, affection, temper, curiosity and sleepiness) and his own answer to each of twelve things that can happen. A brave one shrugs at a shout. A hot-headed one won't take a second poke. You can leave that to luck, or [write his character yourself](https://stargotchi.dev/#/studio).
 
 And once in a while, for no reason, something rare comes over him. There are 22:
 
@@ -80,9 +80,9 @@ And once in a while, for no reason, something rare comes over him. There are 22:
 
 The first time he wakes up, he is born with one of them: 80 palettes, 24 looks from dreamy to grumpy, and 16 things to wear. They come in five rarities, from common to one of a kind, and the rarest turn up once in more than a million births.
 
-<p align="center"><a href="https://tobiager.github.io/stargotchi/#/eyes"><img src="media/eyes.gif" width="100%" alt="Forty-five faces turning over like a station board: cat eyes, swirls, star pupils, sunglasses, crowns, halos and more"></a></p>
+<p align="center"><a href="https://stargotchi.dev/#/eyes"><img src="media/eyes.gif" width="100%" alt="Forty-five faces turning over like a station board: cat eyes, swirls, star pupils, sunglasses, crowns, halos and more"></a></p>
 
-Don't like the one you got? Browse [all of them](https://tobiager.github.io/stargotchi/#/eyes), or mix your own: 14 pupils, 16 patterns, 15 things over the eyes, 15 for the head, 15 mouths, eyebrows, cheeks and any colours you want. That's over a trillion before you touch the colours. His looks and his character fit in a 42-character code you can send to a friend.
+Don't like the one you got? Browse [all of them](https://stargotchi.dev/#/eyes), or mix your own: 14 pupils, 16 patterns, 15 things over the eyes, 15 for the head, 15 mouths, eyebrows, cheeks and any colours you want. That's over a trillion before you touch the colours. His looks and his character fit in a 42-character code you can send to a friend.
 
 ## Two of them
 
@@ -100,7 +100,7 @@ Star, heart, cat, ghost, bunny or flower, in chrome, gold, clear plastic or what
 
 Or **draw one with your finger, trace a picture of your cat, or use an emoji**. The website blows the outline up like a foil balloon and finds room for the screen, the camera, the battery and the screws by itself, so what you draw can be built. Choose the size, engrave a name on the back and download files that print without supports.
 
-<p align="center"><a href="https://tobiager.github.io/stargotchi/#/shell"><img src="media/maker.gif" width="880" alt="Somebody draws half a bear in the browser. It becomes a chrome bear with a face, comes apart to show the pieces inside, and turns around to show the name engraved on the back"></a></p>
+<p align="center"><a href="https://stargotchi.dev/#/shell"><img src="media/maker.gif" width="880" alt="Somebody draws half a bear in the browser. It becomes a chrome bear with a face, comes apart to show the pieces inside, and turns around to show the name engraved on the back"></a></p>
 
 The star comes ready to print in [`hardware/stl`](hardware/stl).
 
@@ -119,7 +119,7 @@ Both are in [the guide](docs/en/build.md#9-turn-him-into-metal).
 
 Five things to buy. They click into each other.
 
-<p align="center"><a href="https://tobiager.github.io/stargotchi/#/build"><img src="media/blueprint.gif" width="100%" alt="A chrome star turns into his own blueprint, comes apart into body, screen, board, camera, battery and back, and goes back together"></a></p>
+<p align="center"><a href="https://stargotchi.dev/#/build"><img src="media/blueprint.gif" width="100%" alt="A chrome star turns into his own blueprint, comes apart into body, screen, board, camera, battery and back, and goes back together"></a></p>
 
 | Part | | About |
 |---|---|---|
@@ -152,7 +152,7 @@ Then eight steps:
 </tr>
 </table>
 
-**[Open the manual](https://tobiager.github.io/stargotchi/#/build)**, where every drawing moves and turns with your finger, or [read it here](docs/en/build.md).
+**[Open the manual](https://stargotchi.dev/#/build)**, where every drawing moves and turns with your finger, or [read it here](docs/en/build.md).
 
 > [!IMPORTANT]
 > The battery is the one part that asks for care. Before you connect it, check with a multimeter that red goes to plus: the same plug is sold wired both ways round. [How to check](docs/en/build.md#5-give-him-a-heart).
@@ -175,15 +175,15 @@ One program, two stars. The one with the camera is the main one.
 
 The website runs the same program as the star, compiled for the browser. Freeze him, shout at him, shake him, roll the dice.
 
-<p align="center"><a href="https://tobiager.github.io/stargotchi/#/studio"><img src="media/sandbox.gif" width="840" alt="The sandbox: somebody drags the temperature down and he shivers, shakes him and he gets dizzy, shouts and he jumps, and rolls the dice for new eyes"></a></p>
+<p align="center"><a href="https://stargotchi.dev/#/studio"><img src="media/sandbox.gif" width="840" alt="The sandbox: somebody drags the temperature down and he shivers, shakes him and he gets dizzy, shouts and he jumps, and rolls the dice for new eyes"></a></p>
 
 | Page | What for |
 |---|---|
-| [Build it](https://tobiager.github.io/stargotchi/#/build) | the shopping list and the manual, in 3D |
-| [Eyes](https://tobiager.github.io/stargotchi/#/eyes) | the 30,720 faces, by colour, rarity, number or code |
-| [Your pet](https://tobiager.github.io/stargotchi/#/studio) | sandbox, face, character, friends, and sending him over USB |
-| [Body](https://tobiager.github.io/stargotchi/#/shell) | shapes, drawing, size, engraving and the files to print |
-| [Install](https://tobiager.github.io/stargotchi/#/install) | put the program in him, check every part, and a live console |
+| [Build it](https://stargotchi.dev/#/build) | the shopping list and the manual, in 3D |
+| [Eyes](https://stargotchi.dev/#/eyes) | the 30,720 faces, by colour, rarity, number or code |
+| [Your pet](https://stargotchi.dev/#/studio) | sandbox, face, character, friends, and sending him over USB |
+| [Body](https://stargotchi.dev/#/shell) | shapes, drawing, size, engraving and the files to print |
+| [Install](https://stargotchi.dev/#/install) | put the program in him, check every part, and a live console |
 
 To run it on your computer, with [Node](https://nodejs.org) installed. There is nothing to build:
 
@@ -195,7 +195,7 @@ npm start
 
 ## Talk to him
 
-Plug him in, open [the console](https://tobiager.github.io/stargotchi/#/install/console) in Chrome or Edge, and type. Any serial monitor at 115200 works too.
+Plug him in, open [the console](https://stargotchi.dev/#/install/console) in Chrome or Edge, and type. Any serial monitor at 115200 works too.
 
 | Type | What it does |
 |---|---|

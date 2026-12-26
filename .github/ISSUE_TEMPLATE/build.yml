@@ -1,0 +1,31 @@
+name: I built one
+description: Show him off. The photo goes to the gallery on the website, with your name.
+title: "Built: "
+labels: [built]
+body:
+  - type: markdown
+    attributes: { value: "You did it. English o español, como te salga mejor." }
+  - type: textarea
+    id: photo
+    attributes: { label: The photo, description: "Drag one or more pictures here. A video is fine too." }
+    validations: { required: true }
+  - type: input
+    id: name
+    attributes: { label: What is he called? }
+    validations: { required: true }
+  - type: dropdown
+    id: version
+    attributes: { label: Which one is he?, options: [With camera, AMOLED, Something of my own] }
+    validations: { required: true }
+  - type: textarea
+    id: fit
+    attributes: { label: What fitted and what didn't, description: "Printer, material, sizes you changed, a part that was different from the list. This is what helps the next person most." }
+  - type: textarea
+    id: status
+    attributes: { label: What the console says, description: "Type status and hw, and paste the answer.", render: text }
+  - type: checkboxes
+    id: ok
+    attributes:
+      label: The gallery
+      options:
+        - label: The photo is mine and it can go on the website with my GitHub name

@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://tobiager.github.io/stargotchi/?lang=es"><img src="media/banner.gif" width="100%" alt="La palabra stargotchi con una estrella cromada en lugar de la o. Mira a un lado y al otro, las letras se aprietan para hacerle lugar, y gira hasta quedar dorada, nacarada y negra"></a>
+  <a href="https://stargotchi.dev/?lang=es"><img src="media/banner.gif" width="100%" alt="La palabra stargotchi con una estrella cromada en lugar de la o. Mira a un lado y al otro, las letras se aprietan para hacerle lugar, y gira hasta quedar dorada, nacarada y negra"></a>
 </p>
 
 <h3 align="center">Armá una estrella que te devuelve la mirada.</h3>
@@ -18,10 +18,10 @@
 </p>
 
 <p align="center">
-  <a href="https://tobiager.github.io/stargotchi/?lang=es"><b>Web</b></a> ·
-  <a href="https://tobiager.github.io/stargotchi/?lang=es#/build"><b>Armalo</b></a> ·
-  <a href="https://tobiager.github.io/stargotchi/?lang=es#/eyes"><b>Caras</b></a> ·
-  <a href="https://tobiager.github.io/stargotchi/?lang=es#/studio"><b>Diseñá el tuyo</b></a> ·
+  <a href="https://stargotchi.dev/?lang=es"><b>Web</b></a> ·
+  <a href="https://stargotchi.dev/?lang=es#/build"><b>Armalo</b></a> ·
+  <a href="https://stargotchi.dev/?lang=es#/eyes"><b>Caras</b></a> ·
+  <a href="https://stargotchi.dev/?lang=es#/studio"><b>Diseñá el tuyo</b></a> ·
   <a href="https://github.com/tobiager/stargotchi/discussions"><b>Mostrá el tuyo</b></a> ·
   <a href="README.md">English</a>
 </p>
@@ -70,7 +70,7 @@ Son quince, y nunca salta de uno a otro: cada párpado cuelga de un resorte.
 
 <p align="center"><img src="media/reactions.gif" width="820" alt="Quince humores, cada uno en una cara distinta: mareado, con frío, asustado, contento, enamorado, enojado, triste, riéndose, guiñando, de fiesta, canchero, tímido, bostezando, curioso y sin batería"></p>
 
-**Cuál le sale lo decide él.** Cada estrella tiene seis rasgos (energía, valentía, cariño, mal genio, curiosidad y sueño) y su propia respuesta a cada una de las doce cosas que le pueden pasar. Una valiente ni se inmuta con un grito. Una malhumorada no te aguanta el segundo toque. Lo podés dejar en manos de la suerte, o [escribirle el carácter vos](https://tobiager.github.io/stargotchi/?lang=es#/studio).
+**Cuál le sale lo decide él.** Cada estrella tiene seis rasgos (energía, valentía, cariño, mal genio, curiosidad y sueño) y su propia respuesta a cada una de las doce cosas que le pueden pasar. Una valiente ni se inmuta con un grito. Una malhumorada no te aguanta el segundo toque. Lo podés dejar en manos de la suerte, o [escribirle el carácter vos](https://stargotchi.dev/?lang=es#/studio).
 
 Y cada tanto, sin motivo, le agarra algo raro. Hay 22:
 
@@ -80,9 +80,9 @@ Y cada tanto, sin motivo, le agarra algo raro. Hay 22:
 
 La primera vez que se despierta nace con una de ellas: 80 paletas, 24 miradas, de soñadora a gruñona, y 16 accesorios. Hay cinco rarezas, de común a única, y las más raras salen una vez cada más de un millón de nacimientos.
 
-<p align="center"><a href="https://tobiager.github.io/stargotchi/?lang=es#/eyes"><img src="media/eyes.gif" width="100%" alt="Cuarenta y cinco caras que van cambiando como un cartel de estación: ojos de gato, espirales, pupilas de estrella, anteojos de sol, coronas, aureolas y más"></a></p>
+<p align="center"><a href="https://stargotchi.dev/?lang=es#/eyes"><img src="media/eyes.gif" width="100%" alt="Cuarenta y cinco caras que van cambiando como un cartel de estación: ojos de gato, espirales, pupilas de estrella, anteojos de sol, coronas, aureolas y más"></a></p>
 
-¿No te gustó la que te tocó? Mirá [todas](https://tobiager.github.io/stargotchi/?lang=es#/eyes), o mezclá la tuya: 14 pupilas, 16 texturas, 15 cosas sobre los ojos, 15 para la cabeza, 15 bocas, cejas, cachetes y los colores que quieras. Da más de un billón antes de tocar los colores. Su aspecto y su carácter entran en un código de 42 caracteres que le podés mandar a un amigo.
+¿No te gustó la que te tocó? Mirá [todas](https://stargotchi.dev/?lang=es#/eyes), o mezclá la tuya: 14 pupilas, 16 texturas, 15 cosas sobre los ojos, 15 para la cabeza, 15 bocas, cejas, cachetes y los colores que quieras. Da más de un billón antes de tocar los colores. Su aspecto y su carácter entran en un código de 42 caracteres que le podés mandar a un amigo.
 
 ## De a dos
 
@@ -100,7 +100,7 @@ Estrella, corazón, gato, fantasma, conejo o flor, en cromo, dorado, plástico t
 
 O **dibujá uno con el dedo, calcá una foto de tu gato o usá un emoji**. La web infla el contorno como un globo metálico y le busca lugar sola a la pantalla, la cámara, la batería y los tornillos, así que lo que dibujes se puede armar. Elegís el tamaño, le grabás un nombre atrás y te bajás los archivos, que se imprimen sin soportes.
 
-<p align="center"><a href="https://tobiager.github.io/stargotchi/?lang=es#/shell"><img src="media/maker.gif" width="880" alt="Alguien dibuja medio oso en el navegador. Se convierte en un oso cromado con cara, se desarma para mostrar las piezas y se da vuelta para mostrar el nombre grabado"></a></p>
+<p align="center"><a href="https://stargotchi.dev/?lang=es#/shell"><img src="media/maker.gif" width="880" alt="Alguien dibuja medio oso en el navegador. Se convierte en un oso cromado con cara, se desarma para mostrar las piezas y se da vuelta para mostrar el nombre grabado"></a></p>
 
 La estrella viene lista para imprimir en [`hardware/stl`](hardware/stl).
 
@@ -119,7 +119,7 @@ Las dos están en [la guía](docs/es/build.md#9-pasalo-a-metal).
 
 Cinco cosas para comprar. Se enchufan una con otra.
 
-<p align="center"><a href="https://tobiager.github.io/stargotchi/?lang=es#/build"><img src="media/blueprint.gif" width="100%" alt="Una estrella cromada se convierte en su propio plano, se separa en cuerpo, pantalla, placa, cámara, batería y tapa, y se vuelve a armar"></a></p>
+<p align="center"><a href="https://stargotchi.dev/?lang=es#/build"><img src="media/blueprint.gif" width="100%" alt="Una estrella cromada se convierte en su propio plano, se separa en cuerpo, pantalla, placa, cámara, batería y tapa, y se vuelve a armar"></a></p>
 
 | Pieza | | Aprox. |
 |---|---|---|
@@ -152,7 +152,7 @@ Después, ocho pasos:
 </tr>
 </table>
 
-**[Abrí el manual](https://tobiager.github.io/stargotchi/?lang=es#/build)**, donde cada dibujo se mueve y lo girás con el dedo, o [leelo acá](docs/es/build.md).
+**[Abrí el manual](https://stargotchi.dev/?lang=es#/build)**, donde cada dibujo se mueve y lo girás con el dedo, o [leelo acá](docs/es/build.md).
 
 > [!IMPORTANT]
 > La batería es lo único que pide cuidado. Antes de conectarla, revisá con un multímetro que el rojo vaya con el más: la misma ficha se vende cableada de las dos formas. [Cómo se revisa](docs/es/build.md#5-ponele-el-corazón).
@@ -175,15 +175,15 @@ Un solo programa, dos estrellas. La principal es la de la cámara.
 
 La web corre el mismo programa que la estrella, compilado para el navegador. Congelalo, gritale, sacudilo, tirá los dados.
 
-<p align="center"><a href="https://tobiager.github.io/stargotchi/?lang=es#/studio"><img src="media/sandbox.gif" width="840" alt="El simulador: alguien baja la temperatura y él tirita, lo sacude y se marea, le grita y salta, y tira los dados para cambiarle los ojos"></a></p>
+<p align="center"><a href="https://stargotchi.dev/?lang=es#/studio"><img src="media/sandbox.gif" width="840" alt="El simulador: alguien baja la temperatura y él tirita, lo sacude y se marea, le grita y salta, y tira los dados para cambiarle los ojos"></a></p>
 
 | Página | Para qué |
 |---|---|
-| [Armalo](https://tobiager.github.io/stargotchi/?lang=es#/build) | la lista de compras y el manual, en 3D |
-| [Ojos](https://tobiager.github.io/stargotchi/?lang=es#/eyes) | las 30.720 caras, por color, rareza, número o código |
-| [Tu mascota](https://tobiager.github.io/stargotchi/?lang=es#/studio) | pruebas, cara, carácter, amigos y mandársela por USB |
-| [Carcasa](https://tobiager.github.io/stargotchi/?lang=es#/shell) | formas, dibujo, tamaño, grabado y los archivos para imprimir |
-| [Instalar](https://tobiager.github.io/stargotchi/?lang=es#/install) | ponerle el programa, revisar cada pieza y una consola en vivo |
+| [Armalo](https://stargotchi.dev/?lang=es#/build) | la lista de compras y el manual, en 3D |
+| [Ojos](https://stargotchi.dev/?lang=es#/eyes) | las 30.720 caras, por color, rareza, número o código |
+| [Tu mascota](https://stargotchi.dev/?lang=es#/studio) | pruebas, cara, carácter, amigos y mandársela por USB |
+| [Carcasa](https://stargotchi.dev/?lang=es#/shell) | formas, dibujo, tamaño, grabado y los archivos para imprimir |
+| [Instalar](https://stargotchi.dev/?lang=es#/install) | ponerle el programa, revisar cada pieza y una consola en vivo |
 
 Para correrla en tu computadora, con [Node](https://nodejs.org) instalado. No hay nada que compilar:
 
@@ -195,7 +195,7 @@ npm start
 
 ## Hablale
 
-Enchufalo, abrí [la consola](https://tobiager.github.io/stargotchi/?lang=es#/install/console) en Chrome o Edge, y escribí. También sirve cualquier monitor serie a 115200.
+Enchufalo, abrí [la consola](https://stargotchi.dev/?lang=es#/install/console) en Chrome o Edge, y escribí. También sirve cualquier monitor serie a 115200.
 
 | Escribí | Qué hace |
 |---|---|

@@ -2,7 +2,7 @@
 
     python3 tools/check_site.py
 """
-import re, subprocess, sys
+import json, re, subprocess, sys
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote
@@ -39,12 +39,13 @@ for u in re.findall(r'(?:href|src)="([^"#:]+)"', html):
     if not (root / "web" / u).exists(): bad.append(f"index.html: missing {u}")
 
 # ── addresses inside the page
-steps = re.findall(r'^    id: "(\w+)"', (root / "web/js/steps.js").read_text(), re.M)
-ok = {"#/", "#/build", "#/eyes", "#/eyes/", "#/studio", "#/shell", "#/install", "#/install/console"} | {"#/build/" + s for s in steps}
+raw = subprocess.run(["node", "-e", "globalThis.location={search:''};globalThis.document={documentElement:{}};globalThis.localStorage={getItem(){},setItem(){}};import('./web/js/steps.js').then(m=>console.log(JSON.stringify(['camera','amoled'].map(v=>m.STEPS(v).map(s=>[s.id,!!s.scene])))))"], cwd=root, check=True, capture_output=True, text=True).stdout
+manuals = dict(zip(("", "amoled_"), json.loads(raw))); steps = {s for m in manuals.values() for s, _ in m}
+ok = {"#/", "#/build", "#/eyes", "#/eyes/", "#/studio", "#/shell", "#/install", "#/install/console", "#/app", "#/people", "#/build/amoled"} | {"#/build/" + s for s in steps}
 for f in [root / "web/index.html", *js]:
     for u in re.findall(r"""["'](#/[a-z/]*)["']""", f.read_text()):
         if u not in ok and u != "#/build/": bad.append(f"{f.name}: no page {u}")
-for s in (s for s in steps if s not in ("buy", "metal")):
+for s in (v + s for v, m in manuals.items() for s, drawn in m if drawn):
     for p in (f"docs/steps/{s}.png", f"web/steps/{s}.webp"):
         if not (root / p).exists(): bad.append(f"missing picture {p}")
 
@@ -62,9 +63,9 @@ for p in docs:
 en, es = ({f.name for f in (root / "docs" / l).glob("*.md")} for l in ("en", "es"))
 bad += [f"only in one language: {f}" for f in en ^ es]
 
-# ── docs/*/build.md must be what the steps say
-before = {l: (root / f"docs/{l}/build.md").read_text() for l in ("en", "es")}
-subprocess.run(["node", str(root / "tools/make_docs.mjs")], check=True, stdout=subprocess.DEVNULL)
-bad += [f"docs/{l}/build.md was out of date: run node tools/make_docs.mjs" for l, s in before.items() if (root / f"docs/{l}/build.md").read_text() != s]
+# ── docs/*/build.md and amoled.md must be what the steps say
+made = [root / f"docs/{l}/{f}.md" for l in ("en", "es") for f in ("build", "amoled")]; before = {p: p.read_text() for p in made}
+subprocess.run(["node", str(root / "tools/make_docs.mjs")], check=True, stdout=subprocess.DEVNULL, cwd=root)
+bad += [f"{p.relative_to(root)} was out of date: run node tools/make_docs.mjs" for p, s in before.items() if p.read_text() != s]
 
 print("\n".join(bad) or f"{n} texts in both languages, {len(docs)} documents, every link leads somewhere"); sys.exit(bool(bad))

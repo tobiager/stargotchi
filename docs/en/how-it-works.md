@@ -6,6 +6,7 @@
 flowchart LR
   A[camera, touch, mic,<br>motion, cold] --> S[Senses]
   B[another star] -->|DNA over Bluetooth| S
+  H[your phone] <-->|signed, over Bluetooth| S
   S --> P[Pet<br>mood, reactions, springs]
   D[DNA<br>26 bytes] --> P
   P --> R[Renderer<br>one row at a time]
@@ -13,7 +14,7 @@ flowchart LR
   R --> L[round screen]
 ```
 
-**One engine.** Everything in `core/` is plain C++17 with no operating system, no hardware and no memory allocation. The site compiles it to WebAssembly, 118 KB, and the boards compile the same files. There is nothing to keep in step by hand.
+**One engine.** Everything in `core/` is plain C++17 with no operating system, no hardware and no memory allocation. The site compiles it to WebAssembly, 132 KB, and the boards compile the same files. There is nothing to keep in step by hand.
 
 **Senses.** `firmware/main/sensors.cpp` fills one small struct thirty times a second. Sound is a number: how many decibels the last instant was above the room. Tilt is measured against how he usually hangs, so a star on a bag still falls asleep.
 
@@ -24,6 +25,12 @@ flowchart LR
 **Drawing.** An eye is an oval, cut by eyelids that are straight lines with a slope, so for each row it's enough to know where it starts and where it ends. Each row is sampled four times for smooth edges. Rows go to the screen in thin strips, so he never needs a full picture in memory, and only the rows he covers are sent.
 
 **Seeing.** Espressif's models find the closest face, then a hand, then what the hand is doing. All on the chip.
+
+**The battery.** The AMOLED board has a chip that measures the charge and says when the cable is in. The camera board only gives a voltage, so he works the rest out: a sudden jump means somebody plugged him in, and a flat line at the top means he is full. Either way he fills up like a glass, from red to green, in [`core/src/render.cpp`](../../core/src/render.cpp).
+
+**Day and night.** The camera picture has an average brightness. When it stays dark his pupils open and he dozes sooner, and he squints when the light comes back.
+
+**Upside down.** He learns which way he usually hangs, and sulks once if you turn him over.
 
 **Feeling a shake with no motion sensor.** The same picture is cut into 64 squares. If nearly all of them change at once, several times in a row, the world isn't moving: he is. Somebody walking past only changes some of them, and a lamp only changes them once. It is 40 lines in [`core/include/stargotchi/shake.h`](../../core/include/stargotchi/shake.h), with tests.
 
@@ -55,6 +62,16 @@ He is born with one of 30,720 looks, from 80 palettes, 24 faces and 16 things to
 
 Each star repeats a 31-byte Bluetooth advertisement, the most that fits: a marker, `S` and its DNA. It listens for others about 6% of the time. If one is within roughly arm's length, they greet, swap faces for a quarter of a minute, and each keeps a touch of the other's colour for ten minutes.
 
-There is no pairing and no connection, and nothing received is ever stored as his own. The only thing kept is a number for each star met, so he can count friends.
+Stars don't pair or connect to each other, and nothing received is ever stored as his own. The only thing kept is a number for each star met, so he can count friends.
 
-**Privacy.** Anyone nearby with a Bluetooth scanner can see that a star is there and read its DNA. The address changes every time he restarts, but the DNA doesn't. Turn it off with `meet off`. Pictures and sound never leave the chip, and he has no Wi-Fi.
+## Your phone
+
+The app sends the same words you would type in the console, over a Bluetooth connection. Anybody can connect, but nobody is listened to until they prove they are yours:
+
+1. You touch his face, and for a minute he agrees to meet a new phone.
+2. The phone and the star agree on a secret (ECDH, on the P-256 curve) that never travels through the air. Both turn it into six digits. He shows his, you type them, and a phone in the middle would get different ones.
+3. From then on each side proves it knows the secret with a fresh random number every time (HMAC-SHA256). The phone keeps its half in a place the website itself can't read back.
+
+The star's side is [`firmware/main/phone.cpp`](../../firmware/main/phone.cpp) and the phone's is [`web/js/air.js`](../../web/js/air.js). What they say after that isn't encrypted: somebody next to you with radio equipment could read his name, his mood and his steps.
+
+**Privacy.** Anyone nearby with a Bluetooth scanner can see that a star is there and read its DNA. Until you link a phone his address changes every time he restarts; after that it stays, so the phone can find him again. `meet off` and `phone off` keep him quiet. Pictures and sound never leave the chip, and he has no Wi-Fi.

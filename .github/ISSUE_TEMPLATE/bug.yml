@@ -1,0 +1,15 @@
+name: Something is broken
+description: On the star, on the website or in the manual
+labels: [bug]
+body:
+  - type: dropdown
+    id: where
+    attributes: { label: Where?, options: [The star with camera, The AMOLED star, The website or the app, The body, The manual] }
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes: { label: What happens, and what you expected, description: "A photo or a video says a lot. English o español." }
+    validations: { required: true }
+  - type: textarea
+    id: status
+    attributes: { label: What the console says, description: "If it is the star: type status and hw, and paste the answer. If it is the website: which browser and which phone or computer.", render: text }

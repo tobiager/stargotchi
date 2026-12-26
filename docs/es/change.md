@@ -6,11 +6,11 @@ De lo más fácil a lo más profundo. Frená donde ya te guste.
 
 ## Sin código
 
-El aspecto, el carácter, las reacciones y el nombre están en la [página de tu mascota](https://tobiager.github.io/stargotchi/#/studio). La sensibilidad está en la [consola](install.md#ajustalo-a-tu-vida).
+El aspecto, el carácter, las reacciones y el nombre están en la [página de tu mascota](https://stargotchi.dev/#/studio). La sensibilidad está en la [consola](install.md#ajustalo-a-tu-vida).
 
 ## El cuerpo
 
-En [la página de la carcasa](https://tobiager.github.io/stargotchi/#/shell) elegís una de seis formas, dibujás la tuya, calcás una foto o usás un emoji. También elegís el tamaño, le grabás un nombre y escribís las medidas de tus piezas. Te da los archivos para imprimir, y un link que le lleva el cuerpo a otra persona.
+En [la página de la carcasa](https://stargotchi.dev/#/shell) elegís una de seis formas, dibujás la tuya, calcás una foto o usás un emoji. También elegís el tamaño, le grabás un nombre y escribís las medidas de tus piezas. Te da los archivos para imprimir, y un link que le lleva el cuerpo a otra persona.
 
 Para sumar una forma para todos, abrí [`web/js/bodies.js`](../../web/js/bodies.js). Cada una es una línea hecha con discos, óvalos y cajas, en milímetros, con la pantalla en el medio. Este es un oso, una cabeza y dos orejas:
 
@@ -68,7 +68,7 @@ Hay dieciséis reacciones, y todos los lugares están ocupados. Los efectos raro
 
 ## Una seña nueva
 
-El modelo de cámara de la estrella también conoce `three`, `four`, `ok` y `call`. La tabla que convierte señas en eventos está al principio de [`firmware/main/vision.cpp`](../../firmware/main/vision.cpp).
+Conoce nueve: pulgar arriba, pulgar abajo, V, palma abierta, un dedo, OK, llamame, tres y cuatro. La tabla que convierte señas en eventos está al principio de [`firmware/main/vision.cpp`](../../firmware/main/vision.cpp). Una seña fuera de esas nueve necesita otro modelo: se empieza por [ESP-DL](https://github.com/espressif/esp-dl).
 
 ## Otra placa
 
@@ -76,6 +76,6 @@ Sumá sus pines en [`firmware/main/board.h`](../../firmware/main/board.h), una o
 
 ## Tu propia versión, publicada
 
-1. Hacé un fork y cambiá `REPO`, en `web/js/lang.js`, por el tuyo.
-2. En GitHub, *Settings → Pages → Source: GitHub Actions*.
-3. Hacé push. El sitio sube solo, y cuando publiques una release aparece el instalador con tu firmware.
+1. Hacé un fork y cambiá `REPO`, en `web/js/lang.js`, por el tuyo, y `SG_REPO` en los ajustes de Vercel por `vos/tu-fork`.
+2. Importalo en [Vercel](https://vercel.com/new) y apretá *Deploy*. [`vercel.json`](../../vercel.json) ya dice todo lo que necesita. Cualquier otro hosting también sirve: corré `node tools/make_site.mjs firmware` y subí la carpeta `web`.
+3. Publicá una release en GitHub. El robot compila los dos programas y los adjunta, y el próximo deploy los pone en la página de instalación.

@@ -6,11 +6,11 @@ From easiest to deepest. Stop wherever you're happy.
 
 ## Without code
 
-Looks, traits, reactions and name all live in the [pet page](https://tobiager.github.io/stargotchi/#/studio). Sensitivity lives in the [console](install.md#tune-him-to-your-life).
+Looks, traits, reactions and name all live in the [pet page](https://stargotchi.dev/#/studio). Sensitivity lives in the [console](install.md#tune-him-to-your-life).
 
 ## The body
 
-On [the body page](https://tobiager.github.io/stargotchi/#/shell) you choose one of six shapes, draw your own, trace a picture or use an emoji. You also choose the size, engrave a name and type the measurements of your parts. It gives you the files to print, and a link that carries the body to somebody else.
+On [the body page](https://stargotchi.dev/#/shell) you choose one of six shapes, draw your own, trace a picture or use an emoji. You also choose the size, engrave a name and type the measurements of your parts. It gives you the files to print, and a link that carries the body to somebody else.
 
 To add a shape for everybody, open [`web/js/bodies.js`](../../web/js/bodies.js). Each one is a line made of discs, ovals and boxes, in millimetres, with the screen in the middle. This is a bear, a head and two ears:
 
@@ -68,7 +68,7 @@ There are sixteen reactions, and all the slots are taken. Rare effects have no s
 
 ## A new hand sign
 
-The camera model on the star also knows `three`, `four`, `ok` and `call`. The table that turns signs into events is at the top of [`firmware/main/vision.cpp`](../../firmware/main/vision.cpp).
+He knows nine: thumbs up, thumbs down, V, open palm, one finger, OK, call me, three and four. The table that turns signs into events is at the top of [`firmware/main/vision.cpp`](../../firmware/main/vision.cpp). A sign outside those nine needs a new model: [ESP-DL](https://github.com/espressif/esp-dl) is where to start.
 
 ## Another board
 
@@ -76,6 +76,6 @@ Add its pins to [`firmware/main/board.h`](../../firmware/main/board.h), a choice
 
 ## Your own version, published
 
-1. Fork the project and change `REPO` in `web/js/lang.js` to yours.
-2. In GitHub, *Settings → Pages → Source: GitHub Actions*.
-3. Push. The site goes up, and when you publish a release the installer appears on it with your firmware.
+1. Fork the project and change `REPO` in `web/js/lang.js` to yours, and `SG_REPO` in Vercel's settings to `you/your-fork`.
+2. Import it in [Vercel](https://vercel.com/new) and press *Deploy*. [`vercel.json`](../../vercel.json) already says everything it needs. Any other host works too: run `node tools/make_site.mjs firmware` and upload the `web` folder.
+3. Publish a release on GitHub. The robot builds both programs and attaches them, and the next deploy puts them on the install page.

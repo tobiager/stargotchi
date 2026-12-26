@@ -1,0 +1,22 @@
+name: wall
+on:
+  push: { branches: [main], paths: ["community/stars/**", "tools/make_wall.mjs"] }
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: wall }
+
+jobs:
+  draw:                                    # somebody's star was merged: draw the picture of the README again
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/make_wall.mjs
+      - run: |
+          git diff --quiet media/wall.png && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "The wall has somebody new" media/wall.png
+          git pull --rebase
+          git push

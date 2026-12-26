@@ -6,6 +6,7 @@
 flowchart LR
   A[cámara, táctil, micrófono,<br>movimiento, frío] --> S[Sentidos]
   B[otra estrella] -->|ADN por Bluetooth| S
+  H[tu teléfono] <-->|firmado, por Bluetooth| S
   S --> P[Mascota<br>humor, reacciones, resortes]
   D[ADN<br>26 bytes] --> P
   P --> R[Dibujo<br>fila por fila]
@@ -13,7 +14,7 @@ flowchart LR
   R --> L[pantalla redonda]
 ```
 
-**Un solo motor.** Todo lo que está en `core/` es C++17 puro, sin sistema operativo, sin hardware y sin pedir memoria. El sitio lo compila a WebAssembly, 118 KB, y las placas compilan los mismos archivos. No hay nada que mantener igual a mano.
+**Un solo motor.** Todo lo que está en `core/` es C++17 puro, sin sistema operativo, sin hardware y sin pedir memoria. El sitio lo compila a WebAssembly, 132 KB, y las placas compilan los mismos archivos. No hay nada que mantener igual a mano.
 
 **Sentidos.** `firmware/main/sensors.cpp` llena una estructura chiquita treinta veces por segundo. El sonido es un número: cuántos decibeles estuvo el último instante por encima del ambiente. La inclinación se mide contra cómo cuelga normalmente, así una estrella en una mochila igual se duerme.
 
@@ -24,6 +25,12 @@ flowchart LR
 **Dibujo.** Un ojo es un óvalo cortado por párpados, que son rectas con pendiente, así que en cada fila alcanza con saber dónde empieza y dónde termina. Cada fila se muestrea cuatro veces para que los bordes sean suaves. Las filas van a la pantalla en tiras finas, así nunca necesita la imagen entera en memoria, y solo se mandan las filas que ocupa.
 
 **Vista.** Los modelos de Espressif buscan la cara más cercana, después una mano, y después qué está haciendo la mano. Todo en el chip.
+
+**La batería.** La placa AMOLED tiene un chip que mide la carga y avisa cuando está el cable. La de la cámara solo da un voltaje, así que el resto lo deduce: un salto de golpe es que lo enchufaron, y una línea quieta arriba de todo es que está lleno. En las dos se llena como un vaso, del rojo al verde, en [`core/src/render.cpp`](../../core/src/render.cpp).
+
+**Día y noche.** La imagen de la cámara tiene un brillo promedio. Si sigue oscuro se le agrandan las pupilas y se duerme antes, y entrecierra los ojos cuando vuelve la luz.
+
+**Cabeza abajo.** Aprende cómo cuelga normalmente, y si lo das vuelta se ofende una vez.
 
 **Notar una sacudida sin sensor de movimiento.** La misma imagen se corta en 64 cuadrados. Si casi todos cambian a la vez, varias veces seguidas, no se mueve el mundo: se mueve él. Alguien que pasa solo cambia algunos, y una lámpara los cambia una sola vez. Son 40 líneas en [`core/include/stargotchi/shake.h`](../../core/include/stargotchi/shake.h), con tests.
 
@@ -55,6 +62,16 @@ Nace con una de 30.720 caras, de 80 paletas, 24 miradas y 16 accesorios, y a vec
 
 Cada estrella repite un aviso Bluetooth de 31 bytes, lo máximo que entra: una marca, `S` y su ADN. Escucha a las demás más o menos el 6% del tiempo. Si hay una más o menos al alcance del brazo, se saludan, se cambian la cara por un cuarto de minuto, y cada una se queda con un toque del color de la otra por diez minutos.
 
-No hay emparejamiento ni conexión, y nada de lo que recibe se guarda como propio. Lo único que queda es un número por cada estrella conocida, para contar amigos.
+Las estrellas no se emparejan ni se conectan entre ellas, y nada de lo que recibe se guarda como propio. Lo único que queda es un número por cada estrella conocida, para contar amigos.
 
-**Privacidad.** Cualquiera que esté cerca con un escáner Bluetooth puede ver que hay una estrella y leer su ADN. La dirección cambia cada vez que se reinicia, pero el ADN no. Se apaga con `meet off`. Las imágenes y el sonido nunca salen del chip, y no usa Wi-Fi.
+## Tu teléfono
+
+La app manda las mismas palabras que escribirías en la consola, por una conexión Bluetooth. Cualquiera se puede conectar, pero no le hace caso a nadie que no demuestre ser suyo:
+
+1. Le tocás la cara, y por un minuto acepta conocer un teléfono nuevo.
+2. El teléfono y la estrella acuerdan un secreto (ECDH, con la curva P-256) que nunca viaja por el aire. Los dos lo convierten en seis números. Él muestra los suyos, vos los escribís, y a un teléfono metido en el medio le darían otros.
+3. Desde ahí, cada lado demuestra que sabe el secreto con un número al azar distinto cada vez (HMAC-SHA256). El teléfono guarda su mitad en un lugar que ni la propia web puede leer.
+
+El lado de la estrella es [`firmware/main/phone.cpp`](../../firmware/main/phone.cpp) y el del teléfono, [`web/js/air.js`](../../web/js/air.js). Lo que se dicen después no va cifrado: alguien al lado tuyo con un equipo de radio podría leer su nombre, su humor y sus pasos.
+
+**Privacidad.** Cualquiera que esté cerca con un escáner Bluetooth puede ver que hay una estrella y leer su ADN. Hasta que vincules un teléfono, la dirección cambia cada vez que se reinicia; después queda fija, para que el teléfono lo encuentre. Con `meet off` y `phone off` se queda callado. Las imágenes y el sonido nunca salen del chip, y no usa Wi-Fi.

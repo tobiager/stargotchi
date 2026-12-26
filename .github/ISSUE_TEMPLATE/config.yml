@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Put your star on the wall
+    url: https://stargotchi.dev/#/people
+    about: No code needed. Design him, press a button, and he is in the project.
+  - name: Ask something, or show what you're making
+    url: https://github.com/tobiager/stargotchi/discussions
+    about: Questions, photos, half-finished ideas. En español también.

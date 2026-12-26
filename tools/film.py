@@ -97,7 +97,7 @@ with sync_playwright() as p:
     elif what in ("sandbox", "maker"): tour(b, what, out)
     else:
         pg = b.new_page(viewport={"width": 800, "height": 600}); pg.goto(URL + "icon.svg"); pg.goto(URL + "#/build"); pg.wait_for_timeout(3000)
-        ids = pg.evaluate("""(async()=>{const D=await (await import('./js/drawing.js')).makeDrawing(),S=(await import('./js/steps.js')).STEPS().filter(s=>s.scene);window.shot=(id,u)=>{const s=S.find(x=>x.id===id);if(s.scene.eyes)for(let i=0;i<17;i++)D.live(i*33);D.draw(s,u,900,800,1);return D.canvas.toDataURL('image/png')};return S.map(s=>s.id)})()""")
+        ids = pg.evaluate("""(async()=>{const D=await (await import('./js/drawing.js')).makeDrawing(),M=await import('./js/steps.js'),S=[];for(const v of ['camera','amoled'])S.push(...M.STEPS(v).filter(s=>s.scene).map(s=>({...s,v,key:(v==='amoled'?'amoled_':'')+s.id})));window.shot=async(id,u)=>{const s=S.find(x=>x.key===id);await D.version(s.v);if(s.scene.eyes)for(let i=0;i<17;i++)D.live(i*33);D.draw(s,u,900,800,1);return D.canvas.toDataURL('image/png')};return S.map(s=>s.key)})()""")
         for i in ids:
             for u in (0, 1): (out / f"{i}_{u * 100:03d}.png").write_bytes(base64.b64decode(pg.evaluate("([i,u])=>shot(i,u)", [i, u]).split(",")[1]))
         print(*ids)
