@@ -97,7 +97,7 @@ function frame(now) {
   if (star) Object.assign(S.extra, { battery: star.battery < 0 ? 0.8 : star.battery / 100, power: star.power ? 1 : 0, fill: false }); S.live(now); if (!S.ok) return;
   if (stage.clientWidth !== W || stage.clientHeight !== H || S.fresh) { W = stage.clientWidth; H = stage.clientHeight; S.fresh = false; S.size(W, H); S.paper(W, H); }
   if (stage.getBoundingClientRect().bottom < 0) return; const r = S.now.root, q = frameOf(S.now.settings), k = calm() ? 0 : 1, m = S.extra.look && now - S.extra.lookT < 1800 ? S.extra.look[0] : 0; lookX += (m - lookX) * 0.07; fit(S.camera, W, H, q.w, q.h, q.cx, q.cy);
-  r.rotation.set(0.06, -0.14 + lookX * 0.18 * k + turnY * k, -0.02); r.position.set(0, Math.sin(now / 1100) * 0.9 * k, 0); r.scale.setScalar(1); turnY *= 0.95; S.r.setScissorTest(false); S.r.setViewport(0, 0, W, H); S.r.render(S.scene, S.camera);
+  r.rotation.set(0.06, -0.14 + lookX * 0.18 * k + turnY * k, -0.02); r.position.set(0, Math.sin(now / 1100) * 0.9 * k, 0); r.scale.setScalar(1); turnY *= 0.95; S.shoot();
 }
 let ready;
 async function setup() {

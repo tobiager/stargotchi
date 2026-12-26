@@ -3,7 +3,7 @@
 const BOX = "stargotchi";
 self.addEventListener("install", (e) => e.waitUntil((async () => {
   self.skipWaiting(); const c = await caches.open(BOX), list = await fetch("files.json", { cache: "no-store" }).then((r) => r.json()).catch(() => null);
-  await Promise.all((list?.files || ["./"]).map((f) => c.add(new Request(f, { cache: "reload" })).catch(() => {})));
+  await Promise.all((list?.files || ["./"]).map((f) => c.add(new Request(f, { cache: "no-cache" })).catch(() => {})));
 })()));
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", (e) => {

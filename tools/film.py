@@ -5,7 +5,8 @@
 banner banner.es lens blueprint eyes reactions effects battery bodies metal meet sandbox maker app    media/<what>.gif
 name family wall plan apart sheet liquid shine open swap pour rise     more banners, see media/brand
 social                                                                 0000.png is the picture GitHub shows when somebody shares the link
-stills                                                                 web/stills: every body in every finish, for browsers without 3D
+stills                                                                 web/stills: every body in every finish, and the five coats of paint
+light                                                                  web/light.bin: the reflections of the photo studio, worked out beforehand
 cover steps                                                                web/cover.png, and the drawings for tools/make_steps.py
 
 The frames land in the folder. With gifski installed they also become <folder>/<what>.gif.
@@ -90,7 +91,7 @@ HIDE = "#top,.hero,.scrollcue,.alive,#toast{display:none!important}.pieces{displ
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"), args=["--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
     if what in ("blueprint", "cover"):
-        W, H = (1280, 560) if what == "blueprint" else (1200, 630); pg = b.new_page(viewport={"width": W, "height": H}); pg.goto(URL); pg.wait_for_function("window.sgHome && sgHome.S && sgHome.S.ok"); pg.wait_for_timeout(6000)
+        W, H = (1280, 560) if what == "blueprint" else (1200, 630); pg = b.new_page(viewport={"width": W, "height": H}); pg.goto(URL + "?level=0"); pg.wait_for_function("window.sgHome && sgHome.S && sgHome.S.ok"); pg.wait_for_timeout(6000)
         pg.evaluate("sgHome.hold()"); pg.wait_for_timeout(300)
         if what == "cover":
             pg.add_style_tag(content="#top,.scrollcue,.side{display:none!important}.hero h1{font-size:4.1rem!important;visibility:visible!important}"); pg.evaluate("(()=>{for(let i=0;i<40;i++)sgHome.shot(20000+i*33,0)})()"); pg.screenshot(path=str(out / "cover.png"))
@@ -102,20 +103,40 @@ with sync_playwright() as p:
                 pg.evaluate("([t,p,b])=>sgHome.shot(t,p,b)", [2000 + s * 1000, story(s), ease((s - 8.9) / 1.4)]); pg.screenshot(path=str(out / f"{i:04d}.png"))
     elif what == "stills":
         import io, json; from PIL import Image
-        pg = b.new_page(); pg.goto(URL + "icon.svg"); pg.goto(URL + "#/install"); pg.wait_for_timeout(2000); (root / "web/stills").mkdir(exist_ok=True)
+        pg = b.new_page(); pg.goto(URL + "icon.svg"); pg.goto(URL + "?level=0#/install"); pg.wait_for_timeout(2000); (root / "web/stills").mkdir(exist_ok=True); png = lambda u: Image.open(io.BytesIO(base64.b64decode(u.split(",")[1])))
         every, finishes = pg.evaluate("(async()=>[(await import('./js/shell.js')).SHAPES,Object.keys((await import('./js/scene.js')).FINISHES)])()"); at = {}
         for n in every:
             for f in finishes:
-                r = pg.evaluate("([n,f])=>import('./js/snap.js').then(m=>m.still(n,f,520)).then(s=>({x:s.x,y:s.y,r:s.r,u:s.canvas.toDataURL('image/png')}))", [n, f]); at[n] = {k: round(r[k], 5) for k in "xyr"}
-                Image.open(io.BytesIO(base64.b64decode(r["u"].split(",")[1]))).save(root / f"web/stills/{n}-{f}.webp", quality=80, method=6)
+                r = pg.evaluate("([n,f])=>import('./js/snap.js').then(m=>m.still(n,f,720)).then(s=>({x:s.x,y:s.y,r:s.r,u:s.canvas.toDataURL('image/png')}))", [n, f]); at[n] = {k: round(r[k], 5) for k in "xyr"}
+                png(r["u"]).save(root / f"web/stills/{n}-{f}.webp", quality=80, method=6)
+        for i in range(5):                                                                                     # printed, sanded, primed, black, chrome
+            r = pg.evaluate("i=>import('./js/snap.js').then(m=>m.studio()).then(D=>{const c=Object.assign(document.createElement('canvas'),{width:1600,height:865}),q=D.layers(c,[],{yaw:-.16,only:i});return {...q,u:c.toDataURL('image/png')}})", i)
+            png(r["u"]).save(root / f"web/stills/metal-{i}.webp", quality=82, method=6); at["metal"] = {"eyes": [round(v, 5) for v in r["eyes"]], "span": round(r["span"], 4)}
         (root / "web/stills/at.json").write_text(json.dumps(at)); print(len(every) * len(finishes), "pictures")
+    elif what == "light":
+        import gzip                                                                                            # the reflections of the photo studio, so nobody's computer has to work them out: 9 bits a colour, one exponent
+        pg = b.new_page(); pg.goto(URL + "icon.svg"); pg.goto(URL + "?level=0#/install"); pg.wait_for_timeout(2000)
+        d = pg.evaluate("""async()=>{const {T,room}=await import('./js/scene.js'),r=new T.WebGLRenderer(),q=room(r),out=[];
+          const f=x=>{const e=x>>10&31,m=x&1023;return e?2**(e-15)*(1+m/1024):2**-14*m/1024},M=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:{m:{value:q.texture},n:{value:1},f:{value:0},l:{value:0}},depthTest:false,vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',
+            fragmentShader:'uniform samplerCube m;uniform float n,l;uniform int f;void main(){vec2 p=gl_FragCoord.xy/n*2.-1.;vec3 d=f==0?vec3(1.,-p.y,-p.x):f==1?vec3(-1.,-p.y,p.x):f==2?vec3(p.x,1.,p.y):f==3?vec3(p.x,-1.,-p.y):f==4?vec3(p.x,-p.y,1.):vec3(-p.x,-p.y,-1.);gl_FragColor=vec4(textureLod(m,vec3(-d.x,d.yz),l).rgb,1.);}'})),S=new T.Scene(),u=M.material.uniforms;M.frustumCulled=false;S.add(M);
+          for(let l=0;l<7;l++){const n=q.width>>l,t=new T.WebGLRenderTarget(n,n,{type:T.HalfFloatType,depthBuffer:false,minFilter:T.NearestFilter,magFilter:T.NearestFilter});u.n.value=n;u.l.value=Math.min(l,5);
+            for(let k=0;k<6;k++){u.f.value=k;const a=new Uint16Array(n*n*4);r.setRenderTarget(t);r.render(S,new T.PerspectiveCamera());r.readRenderTargetPixels(t,0,0,n,n,a);r.setRenderTarget(null);
+              for(let i=0;i<n*n;i++){const c=[0,1,2].map(j=>Math.min(65408,f(a[i*4+j]))),m=Math.max(...c);let e=Math.max(-16,Math.floor(Math.log2(m||1e-9)))+16,z=2**(e-24);if(Math.round(m/z)>511){e++;z*=2}const [x,y,w]=c.map(v=>Math.round(v/z));out.push((e<<27|w<<18|y<<9|x)>>>0)}}}
+          let s='';const b=new Uint8Array(Uint32Array.from(out).buffer);for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return [q.width,btoa(s)]}"""); 
+        import numpy as np                                                                                     # four sheets (red, green, blue, exponent), each dot told by how it differs from its neighbours: that packs four times smaller
+        v = np.frombuffer(base64.b64decode(d[1]), "<u4"); sheets = [np.minimum(255, ((v >> k & 511) + 1) >> 1) for k in (0, 9, 18)] + [v >> 27]; packed = b""
+        for p in sheets:
+            at = 0
+            for n in (d[0] >> l for l in range(7)):
+                f = p[at:at + 6 * n * n].reshape(6, n, n).astype(int); at += 6 * n * n; g = f.copy(); g[:, 0, 1:] -= f[:, 0, :-1]; g[:, 1:, 0] -= f[:, :-1, 0]; g[:, 1:, 1:] -= f[:, :-1, 1:] + f[:, 1:, :-1] - f[:, :-1, :-1]; packed += (g & 255).astype(np.uint8).tobytes()
+        z = gzip.compress(packed, 9, mtime=0); (root / "web/light.bin").write_bytes(z); print(d[0], len(z), "bytes")
     elif what in REEL:
-        scene, W, H, fps, *_ = REEL[what]; pg = b.new_page(viewport={"width": W, "height": H}); pg.goto(URL + "icon.svg"); pg.goto(URL + "#/install"); pg.wait_for_timeout(2000)
+        scene, W, H, fps, *_ = REEL[what]; pg = b.new_page(viewport={"width": W, "height": H}); pg.goto(URL + "icon.svg"); pg.goto(URL + "?level=0#/install"); pg.wait_for_timeout(2000)
         pg.add_script_tag(content=(root / "tools/reel.js").read_text(), type="module"); pg.wait_for_function("window.reelReady"); pg.evaluate("w => { window.WORDMARK = w }", (root / "media/brand/logos/wordmark.svg").read_text())
         for i in range(round(pg.evaluate("([n,w,h]) => reel(n,w,h)", [scene, W, H]) * fps)): pg.evaluate("([i,f]) => shot(i,f)", [i, fps]); pg.screenshot(path=str(out / f"{i:04d}.png"))
     elif what in ("sandbox", "maker", "app"): tour(b, what, out)
     else:
-        pg = b.new_page(viewport={"width": 800, "height": 600}); pg.goto(URL + "icon.svg"); pg.goto(URL + "#/build"); pg.wait_for_timeout(3000)
+        pg = b.new_page(viewport={"width": 800, "height": 600}); pg.goto(URL + "icon.svg"); pg.goto(URL + "?level=0#/build"); pg.wait_for_timeout(3000)
         ids = pg.evaluate("""(async()=>{const D=await (await import('./js/drawing.js')).makeDrawing(),M=await import('./js/steps.js'),S=[];for(const v of ['camera','amoled'])S.push(...M.STEPS(v).filter(s=>s.scene).map(s=>({...s,v,key:(v==='amoled'?'amoled_':'')+s.id})));window.shot=async(id,u)=>{const s=S.find(x=>x.key===id);await D.version(s.v);if(s.scene.eyes)for(let i=0;i<17;i++)D.live(i*33);D.draw(s,u,900,800,1);return D.canvas.toDataURL('image/png')};return S.map(s=>s.key)})()""")
         for i in ids:
             for u in (0, 1): (out / f"{i}_{u * 100:03d}.png").write_bytes(base64.b64decode(pg.evaluate("([i,u])=>shot(i,u)", [i, u]).split(",")[1]))

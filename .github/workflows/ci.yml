@@ -24,6 +24,16 @@ jobs:
       - name: The files to print close
         run: node tools/make_shell.mjs /tmp/body step=0.4 | tee /tmp/body.txt && ! grep -q "NOT CLOSED" /tmp/body.txt
 
+  page:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install --break-system-packages playwright
+      - name: The first page works while somebody moves the mouse
+        run: python3 tools/check_page.py
+
   firmware:
     runs-on: ubuntu-latest
     container: espressif/idf:v5.5.1

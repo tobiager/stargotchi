@@ -1,5 +1,6 @@
 // The thin layer between the web page and the engine. Not used on the boards.
 #ifdef __wasm__
+#include <math.h>
 #include "stargotchi/pet.h"
 #include <new>
 #include <stdlib.h>
@@ -77,6 +78,21 @@ API void sense_light(float v) { S.light = v; }
 API void pet_code(Pet *p, uint32_t n, float seconds) { p->showCode(n, seconds); }
 API void pet_update(Pet *p, uint32_t ms) { p->update(S, ms); }
 API void pet_draw(Pet *p, int size) { p->prepare(size); p->renderRGBA(frame, 0, size > MAX_W ? MAX_W : size); }
+/** The same, cut to a circle with a soft edge: what's outside is transparent. */
+API void pet_draw_round(Pet *p, int size) {
+  if (size > MAX_W) size = MAX_W;
+  pet_draw(p, size);
+  const float c = size * 0.5f, r = c - 0.5f;
+  for (int y = 0; y < size; y++) {
+    const float dy = y + 0.5f - c; uint32_t *row = frame + y * size;
+    for (int x = 0; x < size / 2 + 1; x++) {
+      const float dx = c - x - 0.5f, a = r + 0.5f - sqrtf(dx * dx + dy * dy);
+      if (a >= 1) break;
+      const uint32_t k = (uint32_t)((a <= 0 ? 0 : a) * 255) << 24;
+      row[x] = (row[x] & 0xFFFFFF) | k; row[size - 1 - x] = (row[size - 1 - x] & 0xFFFFFF) | k;
+    }
+  }
+}
 API void pet_trigger(Pet *p, int e) { p->trigger((Event)e); }
 API void pet_react(Pet *p, int r) { p->react((Reaction)r); }
 API void pet_meet(Pet *p, Pet *other) { p->meet(other->dna()); }

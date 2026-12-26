@@ -213,7 +213,7 @@ function frame(now) {
   if (!on) return; requestAnimationFrame(frame); const ms = S.live(now), b = stage.getBoundingClientRect(); if (friend) { friend.pet.update(ms, { motion: [0, 0, 1], temp: 21, battery: 0.6 }); friend.pet.draw(friend.b.screen); }
   watch(); const z = pet.asleep, r = pet.reaction, m = z === 2 ? t("asleep", "durmiendo") : r ? R()[P.REACTIONS[r]] : z ? t("dozing off", "cabeceando") : pet.walking ? t("out for a walk", "caminando") : t("looking around", "mirando por ahí"), s = `${S.me.name}: ${m}`; if (s !== moodText) $("#mood").textContent = moodText = s;
   if (!S.ok) return; if (stage.clientWidth !== W || stage.clientHeight !== H || S.fresh) { W = stage.clientWidth; H = stage.clientHeight; S.fresh = false; S.size(W, H); S.paper(W, H); }
-  if (b.bottom < 0) return; place(now, W, H); S.r.setScissorTest(false); S.r.setViewport(0, 0, W, H); S.r.render(S.scene, S.camera);
+  if (b.bottom < 0) return; place(now, W, H); S.shoot();
 }
 let ready;
 async function setup() {

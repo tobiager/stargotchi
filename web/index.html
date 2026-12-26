@@ -36,12 +36,14 @@
 <link rel="modulepreload" href="js/bodies.js">
 <link rel="modulepreload" href="js/engine.js">
 <link rel="modulepreload" href="js/mini.js">
-<link rel="modulepreload" href="js/snap.js">
+<link rel="modulepreload" href="js/quality.js">
+<link rel="modulepreload" href="js/home.js">
 <link rel="modulepreload" href="js/outlines.js">
 <link rel="modulepreload" href="js/body.js">
 <link rel="modulepreload" href="js/parts.js">
 <link rel="preload" href="stargotchi.wasm" as="fetch" crossorigin>
 <link rel="preload" href="star.bin" as="fetch" crossorigin>
+<link rel="preload" href="light.bin" as="fetch" crossorigin>
 </head>
 <body class="busy">
 <div id="wait" aria-hidden="true"><svg viewBox="-47 -47 94 94"><path d="M-8.12 -26.61A9.5 9.5 0 0 1 8.12 -26.61L11.27 -21.43A9 9 0 0 0 16.90 -17.34L22.80 -15.95A9.5 9.5 0 0 1 27.82 -0.50L23.86 4.09A9 9 0 0 0 21.71 10.71L22.21 16.76A9.5 9.5 0 0 1 9.07 26.30L3.48 23.96A9 9 0 0 0 -3.48 23.96L-9.07 26.30A9.5 9.5 0 0 1 -22.21 16.76L-21.71 10.71A9 9 0 0 0 -23.86 4.09L-27.82 -0.50A9.5 9.5 0 0 1 -22.80 -15.95L-16.90 -17.34A9 9 0 0 0 -11.27 -21.43Z" fill="#3df2b0"/><circle cy="1" r="19.4" fill="#07080c"/><g class="e"><ellipse cx="-8" cy="1" rx="7.4" ry="10" fill="#fff"/><circle cx="-5.4" cy="0" r="4.7" fill="#07080c"/><circle cx="-3.8" cy="-2" r="1.8" fill="#fff"/></g><g class="e"><ellipse cx="8" cy="1" rx="7.4" ry="10" fill="#fff"/><circle cx="10.6" cy="0" r="4.7" fill="#07080c"/><circle cx="12.2" cy="-2" r="1.8" fill="#fff"/></g></svg></div>
@@ -109,7 +111,7 @@
   <section class="metal" id="metal">
     <div class="wrap">
       <h2 data-air data-es="De plástico a metal">From plastic to metal</h2>
-      <div class="bands"><canvas id="bands" width="1400" height="760" role="img" aria-label="The same star printed, sanded, primed, painted gloss black and chromed" data-es-label="La misma estrella impresa, lijada, con imprimación, pintada de negro brillante y cromada"></canvas><ol id="bandNames"></ol></div>
+      <div class="bands"><div id="bands" role="img" aria-label="The same star printed, sanded, primed, painted gloss black and chromed" data-es-label="La misma estrella impresa, lijada, con imprimación, pintada de negro brillante y cromada"></div><ol id="bandNames"></ol></div>
       <div class="ways" data-up="kids">
         <article><h3 data-es="Pintalo">Paint it</h3><p data-es="Lija, imprimación, negro brillante y cromo en aerosol sobre tu propia impresión. Una tarde de trabajo, un día de secado y parece un espejo.">Sandpaper, primer, gloss black and chrome from a can, on your own print. An afternoon of work, a day to dry, and he looks like a mirror.</p><a href="#/build/metal" data-es="El paso a paso">Step by step</a></article>
         <article><h3 data-es="Pedilo de metal">Have him made</h3><p data-es="Los mismos archivos sirven para un servicio que imprime en acero inoxidable o aluminio. Pesa como corresponde, se siente frío en la mano y dura para siempre.">The same files work for a service that prints stainless steel or aluminium. He gets the right weight, feels cold in the hand and lasts for ever.</p><a href="#/build/metal" data-es="Qué pedir, y qué cuidar">What to ask for, and what to watch</a></article>

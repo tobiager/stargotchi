@@ -27,4 +27,4 @@ onLang(() => ($("#docsLink").href = `https://github.com/tobiager/stargotchi/blob
 for (const a of document.querySelectorAll("[data-doc]")) { const en = a.href; onLang(() => (a.href = lang === "es" ? new URL(a.dataset.doc, "https://github.com/tobiager/stargotchi/blob/main/docs/es/").href : en)); }                    // guides open in the language of the page
 translate(); addEventListener("hashchange", route); route();
 import("./peek.js").then((m) => m.start());
-if ("serviceWorker" in navigator && isSecureContext) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+if ("serviceWorker" in navigator && isSecureContext) addEventListener("load", () => setTimeout(() => navigator.serviceWorker.register("sw.js").catch(() => {}), 8000));      // the copy for when there is no internet waits until he has come in

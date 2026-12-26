@@ -25,7 +25,7 @@ node tools/check_bodies.mjs 0.8 bear      # cerrado, de una pieza, y las partes 
 node tools/make_web_star.mjs              # lo calcula para la web (antes, npm install)
 ```
 
-Poné su nombre en `NAMES`, en [`web/js/maker.js`](../../web/js/maker.js) y en [`web/js/home.js`](../../web/js/home.js). Para generar los archivos desde una terminal:
+Poné su nombre en `NAMES`, en [`web/js/maker.js`](../../web/js/maker.js) y en [`web/js/shelf.js`](../../web/js/shelf.js). Para generar los archivos desde una terminal:
 
 ```bash
 npm install                                             # una sola vez

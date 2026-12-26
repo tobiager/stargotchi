@@ -99,7 +99,7 @@ function frame(now) {
   if (stage.clientWidth !== W || stage.clientHeight !== H || S.fresh) { W = stage.clientWidth; H = stage.clientHeight; S.fresh = false; S.size(W, H); S.paper(W, H); }
   const b = stage.getBoundingClientRect(); if (b.bottom < 0) return; const k = calm() ? 1 : 0.1; open += ((view === "open" ? 1 : 0) - open) * k; const goal = view === "back" ? Math.PI - 0.35 : view === "open" ? -0.86 : -0.3; yaw += (goal - yaw) * k;
   const q = frameOf(star.settings), L = Math.max(q.w / 92, q.h / 112), c = Math.cos(yaw + turn); explode(star, ease(open), 0.92); star.root.rotation.set(lerp(0.12, 0.36, open) + tilt, yaw + turn, -0.04); star.root.position.set(0, 0, 0);
-  fit(S.camera, W, H, lerp(q.w * 1.07, 210 + 40 * L, open), lerp(q.h, 105 + 25 * L, open), q.cx * c, q.cy); S.r.setScissorTest(false); S.r.setViewport(0, 0, W, H); S.r.render(S.scene, S.camera);
+  fit(S.camera, W, H, lerp(q.w * 1.07, 210 + 40 * L, open), lerp(q.h, 105 + 25 * L, open), q.cx * c, q.cy); S.shoot();
 }
 let ready;
 async function setup() {

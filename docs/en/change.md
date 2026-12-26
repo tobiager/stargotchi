@@ -25,7 +25,7 @@ node tools/check_bodies.mjs 0.8 bear      # closed, in one piece, and the parts 
 node tools/make_web_star.mjs              # computes it for the website (npm install first)
 ```
 
-Put its name in `NAMES`, in [`web/js/maker.js`](../../web/js/maker.js) and [`web/js/home.js`](../../web/js/home.js). To write the files from a terminal:
+Put its name in `NAMES`, in [`web/js/maker.js`](../../web/js/maker.js) and [`web/js/shelf.js`](../../web/js/shelf.js). To write the files from a terminal:
 
 ```bash
 npm install                                             # once

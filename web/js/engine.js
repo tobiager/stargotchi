@@ -25,9 +25,10 @@ class Pet {
     X.sense_battery(s.battery == null ? -1 : s.battery); X.sense_power(s.power || 0); if (s.light != null) X.sense_light(s.light);
     X.pet_update(this.p, ms);
   }
-  draw(canvas) {
+  /** round: only the circle of the screen, with nothing around it. */
+  draw(canvas, round = false) {
     const n = canvas.width, c = canvas.ctx || (canvas.ctx = canvas.getContext("2d"));
-    X.pet_draw(this.p, n); views();
+    round ? X.pet_draw_round(this.p, n) : X.pet_draw(this.p, n); views();
     if (!canvas.img) canvas.img = c.createImageData(n, n);
     const at = X.frame_buffer();
     canvas.img.data.set(mem32.subarray(at, at + n * n * 4));
@@ -89,7 +90,7 @@ export const Engine = {
   /** Loads once, however many parts of the page ask: every pet lives in the same memory. */
   load(bytes) {
     return (loading ||= (async () => {
-      const buf = bytes || await (await fetch("stargotchi.wasm")).arrayBuffer();
+      const buf = bytes || await (await fetch(new URL("../stargotchi.wasm", import.meta.url))).arrayBuffer();
       X = (await WebAssembly.instantiate(buf, {})).instance.exports;
       if (X._initialize) X._initialize();
       return Engine;
