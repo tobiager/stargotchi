@@ -20,7 +20,7 @@ static const float REST[P_COUNT] = {0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0,
 //                                  none dizzy shiver start happy love angry sad laugh wink party cool shy yawn curious batt
 // How much of his resting look he keeps while something is going on: a sleepy one still jumps with his eyes wide open.
 static const float KEEP[RE_COUNT] = {1, .3f, .5f, 0, .1f, .3f, 0, 0, 0, .3f, .2f, .7f, .3f, .6f, .2f, .5f};
-static const float LENGTH[RE_COUNT] = {0, 3.4f, 3.0f, 1.5f, 2.6f, 3.4f, 3.0f, 3.8f, 2.4f, 1.0f, 4.4f, 4.0f, 3.0f, 2.8f, 2.4f, 3.2f};
+static const float LENGTH[RE_COUNT] = {0, 3.4f, 3.0f, 1.5f, 2.6f, 3.4f, 3.0f, 3.8f, 2.4f, 1.0f, 4.4f, 4.0f, 3.0f, 2.8f, 2.4f, 4.6f};
 
 void Pet::begin(const Dna &d, uint32_t seed) {
   *this = Pet();
@@ -92,6 +92,7 @@ void Pet::meet(const Dna &other) {
 
 void Pet::update(const Senses &s, uint32_t dtMs) {
   if (dtMs > 200) dtMs = 200;
+  now_ = s;
   const float dt = dtMs * 0.001f;
   time_ += dt; idleS_ += dt; battery_ = s.battery;
   if (time_ > 3600) time_ -= 3600;
@@ -104,7 +105,8 @@ void Pet::update(const Senses &s, uint32_t dtMs) {
   anger_ = clampf(anger_ - dt * 0.12f, 0, 99);
   stress_ = clampf(stress_ - dt * (0.02f + dna_.trait[TR_COURAGE] * 0.004f), 0, 1);
   joy_ += (0.55f - joy_) * dt * 0.01f;
-  if (battery_ >= 0 && battery_ < 0.15f && cur_ == RE_NOTHING && !fx_ && !dozing() && (lowIn_ -= dt) <= 0) {   // hungry: he says so once a minute, and still goes to sleep on time
+  feelPower(s, dt);
+  if (!power_ && battery_ >= 0 && battery_ < 0.15f && cur_ == RE_NOTHING && !fx_ && !dozing() && (lowIn_ -= dt) <= 0) {   // hungry: he says so once a minute, and still goes to sleep on time
     const float idle = idleS_; lowIn_ = 60; react(RE_BATTERY); idleS_ = idle;
   }
 
@@ -126,20 +128,36 @@ void Pet::update(const Senses &s, uint32_t dtMs) {
     restX_ += (lpx_ - restX_) * r; restY_ += (lpy_ - restY_) * r;
     leanX_ = clampf(lpx_ - restX_, -1, 1); leanY_ = clampf(lpy_ - restY_, -1, 1);
     if (fabsf(leanX_) + fabsf(leanY_) > 0.35f) idleS_ = 0;
+    // Hanging by his feet, compared with how he usually hangs: he puts up with it for a second, then sulks. Once.
+    if (fabsf(homeY_) < 0.4f && fabsf(lpy_) > 0.75f && !homed_) { homeY_ = lpy_; homed_ = true; }
+    homeY_ += (lpy_ - homeY_) * clampf(dt / 90, 0, 1);
+    if (lpy_ * homeY_ < -0.3f && fabsf(lpy_) > 0.75f && fabsf(lpz_) < 0.6f) { if (upside_ < 1.2f && (upside_ += dt) >= 1.2f) react(RE_SAD); } else upside_ = 0;
   } else leanX_ = leanY_ = 0;
 
-  // ── touch: a quick press is a poke, moving your finger is petting ──
+  // ── touch: a quick press is a poke, moving your finger is petting, holding it still asks how his battery is ──
+  touchAgo_ = s.touch ? 0 : touchAgo_ + dt;
   if (s.touch) {
-    if (!touch_) { touch_ = true; touchS_ = travel_ = 0; stroked_ = false; }
+    if (!touch_) { touch_ = true; touchS_ = travel_ = 0; stroked_ = held_ = false; }
     else travel_ += fabsf(s.tx - ltx_) + fabsf(s.ty - lty_);
     ltx_ = s.tx; lty_ = s.ty; touchS_ += dt; idleS_ = 0;
     if (travel_ > 0.7f) { trigger(EV_STROKE); stroked_ = true; travel_ = 0; }
+    if (!stroked_ && !held_ && touchS_ > 1.1f && travel_ < 0.35f) { held_ = true; react(RE_BATTERY); }
   } else if (touch_) {
     touch_ = false;
     if (!stroked_ && touchS_ < 0.6f) { v_[P_SQUASH] += 3.5f; trigger(EV_TAP); }
   }
 
   if (s.loud > tune.loud) { idleS_ = 0; trigger(EV_LOUD); }
+  // A loud place, and not just a bang: it gets on his nerves, unless parties are his thing.
+  noise_ += (s.loud - noise_) * clampf(dt / 4, 0, 1);
+  if (noise_ > tune.loud * 0.55f) { if (dna_.react[EV_LOUD] == RE_PARTY) joy_ = clampf(joy_ + dt * 0.03f, 0, 1); else stress_ = clampf(stress_ + dt * (0.16f - dna_.trait[TR_COURAGE] * 0.005f), 0, 1); }
+
+  // ── light: in the dark his pupils open and he gets sleepy, and he squints when it comes back ──
+  if (s.light >= 0) {
+    if (s.light < 0.10f) dark_ = clampf(dark_ + dt, 0, 3); else if (s.light > 0.22f) { if (inDark_) { glare_ = 1.6f; idleS_ = 0; } dark_ = 0; }
+    inDark_ = dark_ > 2.5f; if (inDark_) idleS_ += dt;
+  } else { dark_ = 0; inDark_ = false; }
+  if (glare_ > 0) glare_ -= dt;
 
   if (s.hasTemp) {
     if (s.tempC < tune.coldC) cold_ = true; else if (s.tempC > tune.coldC + 1.5f) cold_ = false;
@@ -154,10 +172,19 @@ void Pet::update(const Senses &s, uint32_t dtMs) {
   if (s.gesture < EV_COUNT) {
     gestS_ = s.gesture == gest_ ? gestS_ + dt : 0; gest_ = s.gesture; idleS_ = 0;
     if (gestS_ > 0.15f) trigger((Event)s.gesture);        // held for a moment, not a passing hand
+  } else if (s.gesture >= SIGN_OK && s.gesture <= SIGN_FOUR) {
+    gestS_ = s.gesture == gest_ ? gestS_ + dt : 0; gest_ = s.gesture; idleS_ = 0;
+    if (gestS_ > 0.15f && gestS_ - dt <= 0.15f) switch (s.gesture) {
+      case SIGN_OK:    react(RE_WINK); break;
+      case SIGN_CALL:  react(RE_PARTY); break;
+      case SIGN_THREE: playFx((Fx)(1 + rng_.below(FX_COUNT - 1))); break;             // surprise me
+      default:         react(RE_YAWN); napS_ = 25; break;                              // good night
+    }
   } else { gest_ = EV_COUNT; gestS_ = 0; }
 
   // ── falling asleep ──
   const float lazy = 1.7f - dna_.trait[TR_SLEEPY] * 0.09f;   // 1.7x .. 0.35x
+  if (napS_ > 0 && cur_ == RE_NOTHING) { napS_ -= dt; if (idleS_ > 0.3f) idleS_ = fmaxf(idleS_, tune.sleepS * lazy + 1); }
   const float want = idleS_ > tune.sleepS * lazy ? 1 : idleS_ > tune.dozeS * lazy ? 0.5f : 0;
   sleep_ += clampf(want - sleep_, -dt * 3, dt * 0.35f);
 
@@ -170,6 +197,7 @@ void Pet::update(const Senses &s, uint32_t dtMs) {
   idle(dtMs);
   if (s.face && cur_ != RE_DIZZY) { gazeX_ = clampf(s.fx, -1, 1); gazeY_ = clampf(s.fy, -1, 1); gazeIn_ = 0.8f; }
   pose(curT_);
+  if (glare_ > 0) { t_[P_OPENL] = t_[P_OPENR] = 0.28f; t_[P_PUPIL] = 0.6f; t_[P_LID] = 0.3f; }
   blink(dtMs);
 
   // ── springs ──
@@ -182,6 +210,26 @@ void Pet::update(const Senses &s, uint32_t dtMs) {
       p_[i] += v_[i] * h;
     }
   particles(dt);
+}
+
+// Being plugged in, being full, being unplugged. The number stays a moment, the liquid as long as the cable.
+void Pet::feelPower(const Senses &s, float dt) {
+  if (!powerInit_) { powerInit_ = true; power_ = s.power; if (power_) sayS_ = 4; }
+  if (s.power != power_) {
+    const uint8_t was = power_; power_ = s.power; slosh_ = 1; sayS_ = 4.5f;
+    if (!was) { v_[P_SCALE] += 2.4f; const float idle = idleS_; react(power_ == 2 ? RE_HAPPY : RE_WINK); idleS_ = idle; }
+    else if (power_ == 2) react(RE_PARTY);
+    else if (!power_) react(RE_BATTERY);
+  }
+  if (sayS_ > 0) sayS_ -= dt;
+  if (codeS_ > 0) { codeS_ -= dt; idleS_ = 0; }
+  const bool on = power_ || cur_ == RE_BATTERY || sayS_ > 0;
+  if (on && !tankOn_) { slosh_ = 1; if (tank_ < 0.02f) tankV_ = 0; }
+  tankOn_ = on;
+  const float want = on ? (battery_ < 0 ? 0 : power_ == 2 ? 1 : fmaxf(battery_, 0.04f)) : -0.03f;
+  for (int i = 0; i < 4; i++) { const float h = dt / 4; tankV_ += ((want - tank_) * 14 - tankV_ * 6.2f) * h; tank_ += tankV_ * h; }
+  if (tank_ < -0.02f) tank_ = -0.02f;
+  slosh_ = clampf(slosh_ - dt * 0.45f + shake_ * dt * 2, 0, 1.6f);
 }
 
 // What he does when nobody is bothering him.
@@ -207,6 +255,8 @@ void Pet::idle(uint32_t dtMs) {
   }
 }
 
+void Pet::showCode(uint32_t n, float seconds) { code_ = n % 1000000; codeS_ = seconds; wakeUp(); fx_ = FX_NONE; }
+
 void Pet::pose(float t) {
   for (int i = 0; i < P_COUNT; i++) t_[i] = REST[i];
   const float T = time_;
@@ -217,6 +267,8 @@ void Pet::pose(float t) {
   t_[P_SCALE] = 1 + sinf(T * 1.7f + 0.6f) * 0.008f;
   if (joy_ > 0.7f) t_[P_SMILE] = (joy_ - 0.7f) * 1.1f;
   if (joy_ < 0.35f) t_[P_LID] = -(0.35f - joy_) * 1.4f;
+  if (inDark_) t_[P_PUPIL] = 1.45f;
+  if (tank_ > 0.05f && !asleep()) { t_[P_Y] = -13 + sinf(T * 1.9f) * 3; t_[P_ROLL] = sinf(T * 1.3f) * 0.035f; }                          // he floats
   if (stress_ > 0.3f) { t_[P_PUPIL] = 1 - stress_ * 0.35f; t_[P_X] += sinf(T * 23) * stress_ * 1.4f; }
   if (cold_) { tint_ = 0x4FA8FF; t_[P_TINT] = 0.62f; t_[P_OPENL] = t_[P_OPENR] = 0.72f; }
 
@@ -328,10 +380,10 @@ void Pet::pose(float t) {
     case RE_CURIOUS:
       t_[P_ROLL] = 0.17f; t_[P_PUPIL] = 1.3f; t_[P_OPENL] = 1.08f; t_[P_OPENR] = 0.9f; t_[P_SCALE] = 1.06f; t_[P_LOOKX] = sinf(t * 3) * 0.6f; t_[P_LOOKY] = -0.2f;
       break;
-    case RE_BATTERY:
-      t_[P_LOOKX] = cosf(t * 3 - 1.57f) * 0.8f; t_[P_LOOKY] = sinf(t * 3 - 1.57f) * 0.8f; t_[P_SCALE] = 0.86f;
-      if (battery_ >= 0 && battery_ < 0.2f) t_[P_OPENL] = t_[P_OPENR] = 0.5f;
-      break;
+    case RE_BATTERY: {                                             // he looks down at it, then at you, and has an opinion
+      t_[P_LOOKY] = q < 0.45f ? 0.75f : 0; t_[P_LOOKX] = 0;
+      if (battery_ >= 0 && q > 0.45f) { if (battery_ > 0.6f) t_[P_SMILE] = 0.55f; else if (battery_ < 0.2f) { t_[P_LID] = -0.75f; t_[P_OPENL] = t_[P_OPENR] = 0.75f; } }
+      break; }
     default: break;
   }
 }

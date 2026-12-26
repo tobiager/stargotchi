@@ -1,6 +1,6 @@
 // Pets that pass each other say hello. Each one whispers its DNA in a Bluetooth advertisement
-// (31 bytes, no connection, no pairing) and listens for others. Nothing can be written to him
-// from outside: a stranger can make him blush, never change who he is.
+// (31 bytes, no pairing) and listens for others. A stranger can make him blush, never change who he is:
+// only the phones he trusts can do that, and those come in through phone.cpp.
 #include "app.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
@@ -22,19 +22,29 @@ constexpr int64_t AGAIN_US = 10LL * 60 * 1000000;
 static struct { uint32_t id; int64_t at; } recent[8];
 
 // company 0xFFFF (reserved for tests and hobby projects), "S", then the DNA
+static int called(ble_gap_event *e, void *);
 static void advertise() {
   uint8_t mfg[3 + sg::DNA_BYTES] = {0xFF, 0xFF, 'S'};
   static_assert(2 + sizeof mfg <= 31, "a Bluetooth advertisement holds 31 bytes");
   petLock(); sg::packDna(cfg.dna, mfg + 3); petUnlock();
+  const bool door = cfg.phone && !phone::connected();                    // one phone at a time; the others see him, and that's all
   ble_hs_adv_fields f = {};
-  f.mfg_data = mfg; f.mfg_data_len = sizeof mfg;
+  if (cfg.meet) { f.mfg_data = mfg; f.mfg_data_len = sizeof mfg; }        // no flags: he needs all 31 bytes
+  else f.flags = BLE_HS_ADV_F_DISC_GEN | BLE_HS_ADV_F_BREDR_UNSUP;
   if (ble_gap_adv_set_fields(&f) != 0) return;
+  if (door) {                                                             // a phone that asks gets his name and what he understands
+    ble_hs_adv_fields r = {}; r.uuids128 = (const ble_uuid128_t *)phone::service(); r.num_uuids128 = 1; r.uuids128_is_complete = 1;
+    r.name = (const uint8_t *)cfg.name; r.name_len = strnlen(cfg.name, 11); r.name_is_complete = strlen(cfg.name) <= 11;
+    ble_gap_adv_rsp_set_fields(&r);
+  }
   ble_gap_adv_params p = {};
-  p.conn_mode = BLE_GAP_CONN_MODE_NON; p.disc_mode = BLE_GAP_DISC_MODE_NON;        // no flags: nobody can connect, and he needs all 31 bytes
+  p.conn_mode = door ? BLE_GAP_CONN_MODE_UND : BLE_GAP_CONN_MODE_NON; p.disc_mode = door ? BLE_GAP_DISC_MODE_GEN : BLE_GAP_DISC_MODE_NON;
   p.itvl_min = BLE_GAP_ADV_ITVL_MS(400); p.itvl_max = BLE_GAP_ADV_ITVL_MS(600);
-  const int rc = ble_gap_adv_start(addrType, nullptr, BLE_HS_FOREVER, &p, nullptr, nullptr);
+  const int rc = ble_gap_adv_start(addrType, nullptr, BLE_HS_FOREVER, &p, called, nullptr);
   if (rc && rc != BLE_HS_EALREADY) ESP_LOGW(TAG, "advertise %d", rc);
 }
+
+static int called(ble_gap_event *e, void *) { if (phone::event(e)) advertise(); return 0; }
 
 static int heard(ble_gap_event *e, void *) {
   if (e->type != BLE_GAP_EVENT_DISC || e->disc.rssi < NEAR_DBM) return 0;
@@ -65,23 +75,29 @@ static void listen() {
 }
 
 static void onSync() {
-  ble_addr_t a;                                                          // a new random address every time he boots
-  if (ble_hs_id_gen_rnd(1, &a) == 0 && ble_hs_id_set_rnd(a.val) == 0) addrType = BLE_OWN_ADDR_RANDOM;
+  // A new random address every time he boots, so he can't be followed by it. Once somebody links a phone
+  // it stays the same: that is how the phone finds him again.
+  ble_addr_t a; const bool gen = ble_hs_id_gen_rnd(1, &a) == 0;
+  if (store::owners() && cfg.addr[5]) memcpy(a.val, cfg.addr, 6); else memcpy(cfg.addr, a.val, 6);
+  if (gen && ble_hs_id_set_rnd(a.val) == 0) addrType = BLE_OWN_ADDR_RANDOM;
   else ble_hs_id_infer_auto(0, &addrType);
   ready = true;
-  if (cfg.meet) { advertise(); listen(); }
+  if (cfg.meet || cfg.phone) advertise();
+  if (cfg.meet) listen();
 }
 
 void meet::begin() {
   inbox = xQueueCreate(2, sizeof(sg::Dna));
   if (nimble_port_init() != ESP_OK) { ESP_LOGE(TAG, "no Bluetooth"); return; }
   ble_hs_cfg.sync_cb = onSync;
+  phone::begin();
   nimble_port_freertos_init([](void *) { nimble_port_run(); nimble_port_freertos_deinit(); });
 }
 void meet::refresh() {
   if (!ready) return;
   ble_gap_adv_stop(); ble_gap_disc_cancel();
-  if (cfg.meet) { advertise(); listen(); }
+  if (cfg.meet || cfg.phone) advertise();
+  if (cfg.meet) listen();
 }
 bool meet::take(sg::Dna &d) { return inbox && xQueueReceive(inbox, &d, 0) == pdTRUE; }
 #else

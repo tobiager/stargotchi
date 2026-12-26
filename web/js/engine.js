@@ -13,7 +13,7 @@ class Pet {
   set code(c) { writeText(c); if (!X.pet_set_code(this.p)) throw new Error("bad code"); }
   get(i) { return X.pet_get(this.p, i); }
   set(i, v) { X.pet_set(this.p, i, v); }
-  // s: { motion:[x,y,z], temp, loud, touch:[x,y], face:[x,y], gesture, battery }
+  // s: { motion:[x,y,z], temp, loud, touch:[x,y], face:[x,y], gesture, battery, power (0 no cable, 1 charging, 2 full), light }
   update(ms, s = {}) {
     X.sense_reset();
     if (s.motion) X.sense_motion(...s.motion);
@@ -22,7 +22,7 @@ class Pet {
     if (s.touch) X.sense_touch(...s.touch);
     if (s.face) X.sense_face(...s.face);
     X.sense_gesture(s.gesture == null ? NONE : s.gesture);
-    X.sense_battery(s.battery == null ? -1 : s.battery);
+    X.sense_battery(s.battery == null ? -1 : s.battery); X.sense_power(s.power || 0); if (s.light != null) X.sense_light(s.light);
     X.pet_update(this.p, ms);
   }
   draw(canvas) {
@@ -35,6 +35,8 @@ class Pet {
   }
   react(r) { X.pet_react(this.p, r); }
   trigger(e) { X.pet_trigger(this.p, e); }
+  /** Six digits, as big as they go: what a phone types to be let in. */
+  code6(n, seconds = 20) { X.pet_code(this.p, n, seconds); }
   meet(o) { X.pet_meet(this.p, o.p); }
   get reaction() { return X.pet_reaction(this.p); }
   get asleep() { return X.pet_asleep(this.p); }
@@ -77,6 +79,7 @@ export const Engine = {
   lookCode(i) { X.code_look(i); return readText(); },
   lookOdds: (i) => X.look_odds(i) >>> 0,
   REACTIONS: "nothing dizzy shiver startled happy love angry sad laugh wink party cool shy yawn curious battery".split(" "),
+  SIGNS: { ok: 20, call: 21, three: 22, four: 23 },
   EVENTS: "shake tap stroke loud cold face like dislike palm peace one peer".split(" "),
   TRAITS: "energy courage affection temper curiosity sleepy".split(" "),
   defaultCode() { X.code_default(); return readText(); },

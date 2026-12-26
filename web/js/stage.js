@@ -14,7 +14,7 @@ async function make() {
     pet: new Engine.Pet(Engine.valid(q.get("p") || "") || Engine.valid(store.get("code") || "") || Engine.defaultCode()),
     name: (q.get("n") || store.get("name") || "stargotchi").slice(0, 16), finish: [q.get("f"), store.get("finish")].find((f) => FINISHES[f]) || "chrome",
   };
-  const extra = { temp: 21, noise: 0, tilt: [0, 0], walk: false, battery: 0.8, speed: 1, shake: 0, loudT: 0, cold: 0, loud: 0, touch: null, face: null, gesture: null, gestureT: 0, motion: null, look: null, lookT: 0 };
+  const extra = { temp: 21, noise: 0, tilt: [0, 0], walk: false, battery: 0.8, power: 0, light: null, upside: null, speed: 1, shake: 0, loudT: 0, cold: 0, loud: 0, touch: null, face: null, gesture: null, gestureT: 0, motion: null, look: null, lookT: 0 };
   const eyes = document.createElement("canvas"); eyes.width = eyes.height = 360;
   const S = { ...me, me, extra, eyes, ok: false, save() { store.set("code", me.pet.code); store.set("name", me.name); store.set("finish", me.finish); } };
 
@@ -22,8 +22,9 @@ async function make() {
   S.kick = (v) => (drag = v);
   /** Lets time pass for him. Every page that shows him calls this once per frame. */
   S.live = (now) => {
-    const ms = Math.min(60, now - last || 16); last = now; const e = extra, s = { temp: e.temp, battery: e.battery, motion: [e.tilt[0], e.tilt[1], 1] };
-    if (e.motion) s.motion = [...e.motion];
+    const ms = Math.min(60, now - last || 16); last = now; const e = extra, s = { temp: e.temp, battery: e.battery, power: e.power ? (e.battery >= 0.995 ? 2 : 1) : 0, light: e.light, motion: [e.tilt[0], e.tilt[1], 1] };
+    if (e.power && e.fill) e.battery = Math.min(1, e.battery + ms * e.speed / 90000);                          // a minute and a half from empty to full
+    if (e.motion) s.motion = [...e.motion]; else if (e.upside != null) s.motion = [0, e.upside ? -1 : 1, 0];
     if (e.shake > 0) { e.shake -= ms; s.motion = [Math.sin(now / 22) * 2.6, Math.cos(now / 31) * 1.6, 1]; }
     else if (Math.abs(drag) > 0.05) { s.motion = [drag * (Math.sin(now / 20) > 0 ? 1 : -1), 0, 1]; drag *= 0.93; }
     if (e.cold > 0) { e.cold -= ms; s.temp = -6; }

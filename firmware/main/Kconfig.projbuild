@@ -15,7 +15,7 @@ config SG_CAMERA
     default y
 
 config SG_MEET
-    bool "Meet other pets over Bluetooth"
+    bool "Bluetooth: meet other pets, and let your phone in"
     default y
 
 config SG_MOTOR_PIN

@@ -7,12 +7,14 @@
 #include "driver/i2s_pdm.h"
 #include "driver/i2s_std.h"
 #include "driver/ledc.h"
+#include "driver/usb_serial_jtag.h"
 #include "esp_adc/adc_oneshot.h"
 #include "esp_log.h"
 #include "esp_rom_sys.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "stargotchi/power.h"
 #include <initializer_list>
 #include <math.h>
 #include <string.h>
@@ -24,6 +26,8 @@ static enum { NO_IMU, QMI8658, MPU6050 } imuKind = NO_IMU;
 static bool haveDs18, haveMic;
 static float tempNow = NAN, battNow = -1, loudNow, micFloor = 0;
 static float lastMicLevel;
+static uint8_t powerNow;
+static sg::PowerGuess guess;
 
 static i2c_master_dev_handle_t find(uint8_t addr, uint32_t hz = 400000) {
   if (i2c_master_probe(bus, addr, 30) != ESP_OK) return nullptr;
@@ -220,14 +224,21 @@ static bool shtRead(float &t) {
 }
 
 static float battery() {
-  if (pmu) { uint8_t v; if (get(pmu, 0xA4, &v, 1) && v <= 100) return v / 100.0f; return -1; }
+  if (pmu) {                                                              // AXP2101: it knows about the cable by itself
+    uint8_t v, st[2] = {0, 0};
+    if (get(pmu, 0x00, &st[0], 1) && get(pmu, 0x01, &st[1], 1)) powerNow = !(st[0] & 0x20) ? 0 : (st[1] & 7) == 4 ? 2 : 1;
+    return get(pmu, 0xA4, &v, 1) && v <= 100 ? v / 100.0f : -1;
+  }
   if (haveBatAdc) {
     int sum = 0, v;
     for (int i = 0; i < 8; i++) if (adc_oneshot_read(adc1, batCh, &v) == ESP_OK) sum += v;
     const float volts = sum / 8.0f / 4095 * 3.1f * 2;                    // the Round Display halves it
-    if (volts < 2.8f) return -1;                                         // switch off, or no battery
-    const float p = (volts - 3.4f) / 0.75f;
-    return p < 0 ? 0 : p > 1 ? 1 : p;
+    static int64_t last; const int64_t now = esp_timer_get_time(); const float dt = last ? (now - last) / 1e6f : 1; last = now;
+    powerNow = guess.feed(volts, dt, usb_serial_jtag_is_connected());
+    static float smooth = -1;
+    if (volts < 2.8f) return smooth = -1;                                // switch off, or no battery
+    const float p = powerNow == 2 ? 1 : sg::PowerGuess::level(volts, powerNow == 1);
+    return smooth = smooth < 0 ? p : smooth + (p - smooth) * 0.05f;      // one reading a second, so the number doesn't dance
   }
   return -1;
 }
@@ -278,8 +289,13 @@ void sensors::read(sg::Senses &s, uint32_t ms) {
     if (haveDs18 ? ds18Read(t) : sht ? shtRead(t) : false) tempNow = t + cfg.tempOffset;
     battNow = battery();
   }
-  s.hasTemp = !isnan(tempNow); s.tempC = tempNow; s.battery = battNow;
+  s.hasTemp = !isnan(tempNow); s.tempC = tempNow; s.battery = battNow; s.power = powerNow;
 }
+bool sensors::hasMotion() { return imu; }
+bool sensors::hasTemp() { return haveDs18 || sht; }
+bool sensors::hasTouch() { return touchDev; }
+bool sensors::hasMic() { return haveMic; }
+float sensors::temp() { return tempNow; }
 
 void sensors::buzz(float v) {
   if (CONFIG_SG_MOTOR_PIN < 0) return;
@@ -295,7 +311,7 @@ void sensors::parts() {
   printf("part touch %s\n", touchDev ? "ok" : board::TOUCH_INT < 0 ? "none" : "missing");
   printf("part camera %s\n", vision::state());
   printf("part microphone %s level %.4f\n", !haveMic ? "missing" : lastMicLevel > 0 ? "ok" : "silent", lastMicLevel);
-  if (battNow >= 0) printf("part battery ok %d%%\n", (int)(battNow * 100)); else printf("part battery none\n");
+  if (battNow >= 0) printf("part battery ok %d%%%s\n", (int)(battNow * 100 + 0.5f), powerNow == 2 ? " full" : powerNow ? " charging" : ""); else printf("part battery none\n");
   if (m) printf("part motion ok x %.2f y %.2f z %.2f g\n", x, y, z); else printf("part motion none\n");
   if (haveDs18 || sht) printf("part temperature ok %.1f C\n", tempNow); else printf("part temperature none\n");
   printf("part motor %s\n", CONFIG_SG_MOTOR_PIN >= 0 ? "ok" : "none");
@@ -313,6 +329,6 @@ void sensors::report() {
   printf("\ntemp     %s", haveDs18 ? "DS18B20" : sht ? "SHT4x" : "not found");
   if (!isnan(tempNow)) printf("  %.1f C", tempNow);
   printf("\nbattery  ");
-  if (battNow >= 0) printf("%d%%\n", (int)(battNow * 100)); else printf("unknown\n");
+  if (battNow >= 0) printf("%d%%%s\n", (int)(battNow * 100 + 0.5f), powerNow == 2 ? "  full, unplug him when you like" : powerNow ? "  charging" : ""); else printf("unknown\n");
   ESP_LOGI(TAG, "done");
 }

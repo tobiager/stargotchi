@@ -16,7 +16,12 @@ struct Senses {                 // what the board (or the web page) knows right 
   bool  face = false;       float fx = 0, fy = 0;           // where the face is, -1..1
   uint8_t gesture = EV_COUNT;                               // EV_LIKE..EV_ONE, or EV_COUNT for none
   float battery = -1;                                       // 0..1, or -1 if unknown
+  uint8_t power = 0;                                        // 0 on his battery, 1 charging, 2 plugged in and full
+  float light = -1;                                         // 0 dark .. 1 bright, or -1 without a camera
 };
+
+// Hand signs that don't live in his DNA: everybody answers these the same way.
+enum Sign : uint8_t { SIGN_OK = 20, SIGN_CALL, SIGN_THREE, SIGN_FOUR };
 
 struct Tuning {
   float shakeG = 0.75f, loud = 0.55f, coldC = 10.0f;
@@ -42,6 +47,11 @@ class Pet {
   void react(Reaction r, float strength = 1);
   void meet(const Dna &other);           // another pet is close by
   void playFx(Fx f, float seconds = 5.5f);
+  void showCode(uint32_t sixDigits, float seconds);   // the number a phone has to type to be let in
+  void hideCode() { codeS_ = 0; }
+  uint8_t power() const { return power_; }
+  const Senses &senses() const { return now_; }       // what he knew the last time he was updated
+  float touchedAgo() const { return touchAgo_; }      // seconds since somebody touched his face
   Fx   fx() const { return fx_; }
   void wakeUp();
 
@@ -93,6 +103,10 @@ class Pet {
   void addHead(float mid, float top, float u);
   void addMouth(float mid, float y, float u);
   uint32_t trim(uint32_t own) const { return dna_.trim ? rgb12to24(dna_.trim) : own; }
+  void addNumber(uint32_t n, int digits, bool percent, float cx, float cy, float h, uint32_t color, uint32_t edge);
+  void addTank(float u);
+  void rowTank(int y);
+  void feelPower(const Senses &s, float dt);
   void buildFrame();
   void rowRGB(int y);
   void rowLayer(int which, int y);
@@ -100,6 +114,7 @@ class Pet {
   void rowScreen(int y);
 
   static constexpr int32_t FRIEND_MS = 600000, LEND_FROM = FRIEND_MS - 2600, LEND_TO = FRIEND_MS - 17000;
+  Senses now_{};
   Dna   dna_{};
   Dna   friend_{};
   Rng   rng_{1};
@@ -124,8 +139,13 @@ class Pet {
   int   size_ = 240;
   EyeQ  eq_[2];
   Blob  blob_[128]; int blobs_ = 0;
-  float pt_[420][2]; int pts_ = 0;
+  float pt_[900][2]; int pts_ = 0;
   uint32_t cBody_ = 0, cAcc_ = 0, cInk_ = 0, cInk2_ = 0, cBack_ = 0;
+  // The liquid that shows his battery: how high it is, how much it splashes, how long the number stays
+  float tank_ = 0, tankV_ = 0, slosh_ = 0, sayS_ = 0, codeS_ = 0; uint32_t code_ = 0, cTank_ = 0;
+  uint8_t power_ = 0; bool powerInit_ = false, tankOn_ = false;
+  float tankY_ = 0, tankM_ = 0, tankA_ = 0;          // this frame's surface, slope and waves, in pixels
+  float upside_ = 0, dark_ = 0, glare_ = 0, noise_ = 0, napS_ = 0, touchAgo_ = 9999; bool held_ = false, inDark_ = false, homed_ = false; float homeY_ = 0;
   Fx    fx_ = FX_NONE; float fxT_ = 0, fxLen_ = 0, rareIn_ = 90;
   uint16_t covA_[MAX_W], covB_[MAX_W];
   int16_t  lay_[6][MAX_W + 2];

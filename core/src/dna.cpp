@@ -22,7 +22,7 @@ Dna defaultDna() {
   const uint8_t t[TR_COUNT] = {9, 9, 11, 6, 11, 6};
   memcpy(d.trait, t, sizeof t);
   const uint8_t r[EV_COUNT] = {RE_DIZZY, RE_WINK, RE_LOVE, RE_STARTLED, RE_SHIVER, RE_HAPPY,
-                               RE_PARTY, RE_SAD, RE_LAUGH, RE_COOL, RE_CURIOUS, RE_LOVE};
+                               RE_BATTERY, RE_SAD, RE_LAUGH, RE_COOL, RE_CURIOUS, RE_LOVE};     // a thumbs up shows how much battery he has
   memcpy(d.react, r, sizeof r);
   return d;
 }

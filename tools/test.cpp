@@ -1,5 +1,6 @@
 // Tests for the engine. Run them with tools/test.sh
 #include "stargotchi/pet.h"
+#include "stargotchi/power.h"
 #include "stargotchi/shake.h"
 #include <cmath>
 #include <cstdio>
@@ -135,6 +136,24 @@ int main() {
   { P.begin(defaultDna(), 3); Senses low = calm; low.battery = 0.5f; run(P, low, 5); CHECK(P.reaction() == RE_NOTHING, "half a battery is nothing to complain about");
     low.battery = 0.1f; run(P, low, 3.2f); CHECK(P.reaction() == RE_BATTERY, "a low battery gives '%s'", reactionName(P.reaction())); run(P, low, 200); CHECK(P.asleep(), "a hungry star should still fall asleep"); }
 
+  // ── the cable, the dark, the noise, being hung by the feet ──
+  { P.begin(defaultDna(), 3); Senses s = calm; s.battery = 0.42f; run(P, s, 3); CHECK(P.reaction() == RE_NOTHING, "calm");
+    int top, end; P.prepare(240); P.rows(top, end); CHECK(end < 239, "no liquid while nobody asks");
+    s.power = 1; run(P, s, 3); P.prepare(240); P.rows(top, end); CHECK(end == 240 && top < 140, "plugged in, the liquid stays");
+    run(P, s, 240); CHECK(P.asleep(), "he falls asleep while he charges"); P.prepare(240); P.rows(top, end); CHECK(end == 240, "and the liquid is still there");
+    s.power = 2; s.battery = 1; run(P, s, 0.2f); CHECK(P.reaction() == RE_PARTY, "a full battery gives '%s'", reactionName(P.reaction()));
+    s.power = 0; run(P, s, 0.2f); CHECK(P.reaction() == RE_BATTERY, "unplugged he shows what he has"); run(P, s, 9); P.prepare(240); P.rows(top, end); CHECK(end < 239, "and it drains away"); }
+  { P.begin(defaultDna(), 3); Senses s = calm; run(P, s, 1); s.touch = true; run(P, s, 1.3f); CHECK(P.reaction() == RE_BATTERY, "a finger held still gives '%s'", reactionName(P.reaction())); CHECK(P.touchedAgo() == 0, "he knows he's being touched"); }
+  { P.begin(defaultDna(), 3); Senses s = calm; s.hasMotion = true; s.ay = 1; s.az = 0; run(P, s, 2); s.ay = -1; run(P, s, 2.0f); CHECK(P.reaction() == RE_SAD, "upside down gives '%s'", reactionName(P.reaction())); }
+  { P.begin(defaultDna(), 3); Senses s = calm; s.light = 0.02f; run(P, s, 27); CHECK(P.dozing(), "in the dark he dozes off sooner"); s.light = 0.8f; run(P, s, 3); CHECK(!P.dozing(), "and the light wakes him"); }
+  for (int g = SIGN_OK; g <= SIGN_FOUR; g++) { P.begin(defaultDna(), 3); run(P, calm, 1); Senses s = calm; s.gesture = g; run(P, s, 0.4f); CHECK(P.reaction() != RE_NOTHING || P.fx(), "sign %d does nothing", g); if (g == SIGN_FOUR) { run(P, calm, 9); CHECK(P.dozing(), "good night means good night"); } }
+  { P.begin(defaultDna(), 3); P.showCode(123456, 2); run(P, calm, 0.1f); int top, end; P.prepare(466); P.rows(top, end); CHECK(top == 0 && end == 466, "the code takes the whole screen"); run(P, calm, 3); P.prepare(466); P.rows(top, end); CHECK(end < 465, "and goes away"); }
+
+  { PowerGuess g; Rng r(5); auto feed = [&](float from, float to, float secs, bool usb) { uint8_t st = 0; for (float t = 0; t < secs; t += 0.5f) st = g.feed(from + (to - from) * t / secs + r.range(-0.008f, 0.008f), 0.5f, usb); return st; };
+    CHECK(feed(4.0f, 3.7f, 3600, false) == 0, "an hour of use is not a cable"); CHECK(feed(3.79f, 3.79f, 12, false) == 1, "a wall charger lifts the voltage at once"); CHECK(feed(3.79f, 4.19f, 5400, false) == 1, "he's still charging");
+    CHECK(feed(4.20f, 4.20f, 900, false) == 2, "and then he's full"); CHECK(feed(4.10f, 4.09f, 20, false) == 0, "unplugged"); CHECK(feed(4.09f, 4.09f, 20, true) == 1, "a computer on the cable is enough");
+    CHECK(feed(1, 1, 5, false) == 0, "no battery"); CHECK(PowerGuess::level(3.3f, false) == 0 && PowerGuess::level(4.2f, false) == 1 && PowerGuess::level(3.8f, false) > 0.4f && PowerGuess::level(3.8f, true) < PowerGuess::level(3.8f, false), "how full"); }
+
   Senses cold = calm; cold.hasTemp = true; cold.tempC = 3; P.begin(defaultDna(), 3); run(P, cold, 0.2f);
   CHECK(P.reaction() == RE_SHIVER, "cold gives '%s'", reactionName(P.reaction()));
 
@@ -153,7 +172,7 @@ int main() {
   for (int i = 0; i < 60000; i++) {
     Senses s; s.hasMotion = r.below(9); s.ax = r.range(-8, 8); s.ay = r.range(-8, 8); s.az = r.range(-8, 8); s.loud = r.unit();
     s.hasTemp = r.below(2); s.tempC = r.range(-40, 80); s.touch = r.below(2); s.tx = r.range(-1, 1); s.ty = r.range(-1, 1);
-    s.face = r.below(2); s.fx = r.range(-1, 1); s.fy = r.range(-1, 1); s.gesture = r.below(14); s.battery = r.range(-1, 1);
+    s.face = r.below(2); s.fx = r.range(-1, 1); s.fy = r.range(-1, 1); s.gesture = r.below(28); s.battery = r.range(-1, 1); s.power = r.below(3); s.light = r.range(-1, 1);
     if (r.below(200) == 0) P.setDna(rollDna(r.next()));
     if (r.below(60) == 0) P.playFx((Fx)r.below(FX_COUNT), 3);
     if (r.below(50) == 0) P.react((Reaction)r.below(RE_COUNT), r.range(0, 2));

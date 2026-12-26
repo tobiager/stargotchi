@@ -72,6 +72,9 @@ API void sense_touch(float x, float y) { S.touch = true; S.tx = x; S.ty = y; }
 API void sense_face(float x, float y) { S.face = true; S.fx = x; S.fy = y; }
 API void sense_gesture(int e) { S.gesture = e; }
 API void sense_battery(float v) { S.battery = v; }
+API void sense_power(int v) { S.power = (uint8_t)v; }
+API void sense_light(float v) { S.light = v; }
+API void pet_code(Pet *p, uint32_t n, float seconds) { p->showCode(n, seconds); }
 API void pet_update(Pet *p, uint32_t ms) { p->update(S, ms); }
 API void pet_draw(Pet *p, int size) { p->prepare(size); p->renderRGBA(frame, 0, size > MAX_W ? MAX_W : size); }
 API void pet_trigger(Pet *p, int e) { p->trigger((Event)e); }

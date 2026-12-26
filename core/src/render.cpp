@@ -6,6 +6,7 @@
 // the left, to the right, and how wide the hole in the middle is. To add a shape
 // you only describe its outline: see profileAt().
 #include "stargotchi/pet.h"
+#include "digits.h"
 #include <math.h>
 #include <string.h>
 
@@ -454,9 +455,64 @@ void Pet::addFx(const Eye &e, float u) {
   }
 }
 
+// A number in big round figures, centred, with a dark edge so it reads over any liquid.
+void Pet::addNumber(uint32_t n, int digits, bool percent, float cx, float cy, float h, uint32_t color, uint32_t edge) {
+  uint8_t g[8]; int k = 0;
+  do { g[k++] = n % 10; n /= 10; } while (k < 7 && (n || k < digits));
+  float w = 0; for (int i = 0; i < k; i++) w += DIGITS[g[i]].width + 0.10f;
+  const float small = 0.62f; w += percent ? DIGITS[10].width * small + 0.04f : -0.10f;
+  for (int pass = 0; pass < 2; pass++) {
+    float x = cx - w * h / 2; const float off = pass ? 0 : h * 0.075f;
+    auto put = [&](const Digit &d, float s, float y) { for (int j = 0; j < d.polys; j++) addPoly(L_FRONT, DIGIT_PTS + d.p[j].at, d.p[j].n, x, y + off, s, s, 0, pass ? color : edge, pass ? 1 : 0.55f); x += d.width * s; };
+    for (int i = k - 1; i >= 0; i--) { put(DIGITS[g[i]], h, cy); x += 0.10f * h; }
+    if (percent) put(DIGITS[10], h * small, cy + h * (1 - small) * 0.5f);
+  }
+}
+
+// Red when he's hungry, yellow half way, green when he's full.
+static uint32_t tankColor(float v) {
+  static const struct { float at; uint32_t c; } K[] = {{0, 0xFF2D2D}, {0.20f, 0xFF3A2C}, {0.35f, 0xFF8A1F}, {0.50f, 0xFFC928}, {0.70f, 0xB6DC33}, {0.90f, 0x2FD96B}, {1, 0x1FD675}};
+  for (int i = 1; i < 7; i++) if (v <= K[i].at) return mixc(K[i - 1].c, K[i].c, (int)((v - K[i - 1].at) / (K[i].at - K[i - 1].at) * 256));
+  return K[6].c;
+}
+void Pet::addTank(float u) {
+  const float v = clampf(tank_, 0, 1); cTank_ = tankColor(v);
+  tankM_ = clampf(-leanX_, -0.6f, 0.6f) + sinf(time_ * 5.3f) * 0.16f * slosh_;                        // it stays level when he leans
+  tankA_ = (1.6f + 5.5f * slosh_) * u; tankY_ = size_ - v * (size_ + 10 * u) + (1 - v) * 2 * u;
+  const float top = tankY_ + 6 * u;
+  if (power_ == 1) for (int i = 0; i < 9; i++) {                                                     // bubbles: he's drinking
+    const float t = fmodf(time_ * (0.22f + 0.05f * (i % 4)) + i * 0.371f, 1), y = size_ - t * (size_ - top), r = (2.2f + (i * 7 % 5)) * u * unit(t * 5) * unit((1 - t) * 8);
+    const float x = size_ * (0.14f + 0.09f * i) + sinf(time_ * 2 + i * 2.1f) * 4 * u;
+    if (y - r > top) addBlob(L_BACK, PF_ORB, x, y, r, r, mixc(cTank_, 0xFFFFFF, 120), 0.75f);
+  }
+}
+
+// The liquid: two waves, a bright line where it meets the air, darker towards the bottom.
+void Pet::rowTank(int y) {
+  const float reach = fabsf(tankM_) * size_ * 0.5f + tankA_ * 2, u = size_ / 240.0f, line = 2.6f * u;
+  if (y + 1 < tankY_ - reach - 4 * u) return;
+  const float deep = clampf((y - tankY_) / (size_ * 1.1f), 0, 1);
+  const uint32_t col = mixc(cTank_, 0x001018, (int)(deep * 120)), far = mixc(cTank_, 0x000814, 120), foam = mixc(cTank_, 0xFFFFFF, 140);
+  if (y > tankY_ + reach + line) { for (int x = 0; x < size_; x++) row_[x] = col; return; }
+  const float a = 0.030f / u, t = time_, half = size_ * 0.5f;
+  // the waves are sines, and neighbours on a row are stepped by turning, not by calling sinf 466 times
+  float s1 = sinf(t * 2.3f - half * a), c1 = cosf(t * 2.3f - half * a), s2 = sinf(-t * 1.6f - half * a * 1.7f), c2 = cosf(-t * 1.6f - half * a * 1.7f);
+  const float ca = cosf(a), sa = sinf(a), cb = cosf(a * 1.7f), sb = sinf(a * 1.7f);
+  for (int x = 0; x < size_; x++) {
+    const float base = tankY_ + tankM_ * (x - half), near = base + (s1 + 0.6f * s2) * tankA_, back = base - 3.5f * u + (0.6f * s1 - s2) * tankA_ * 0.8f, d = y + 0.5f - near, e = y + 0.5f - back;
+    if (e > -0.5f) row_[x] = mixc(row_[x], far, (int)(clampf(e + 0.5f, 0, 1) * 256));
+    if (d > -0.5f) row_[x] = mixc(row_[x], d < line ? foam : col, (int)(clampf(d + 0.5f, 0, 1) * 256));
+    float q = s1 * ca + c1 * sa; c1 = c1 * ca - s1 * sa; s1 = q; q = s2 * cb + c2 * sb; c2 = c2 * cb - s2 * sb; s2 = q;
+  }
+}
+
 void Pet::buildFrame() {
   const float u = size_ / 240.0f;
   blobs_ = pts_ = 0;
+  if (codeS_ > 0) {                                                                                   // two rows of three, as big as they go
+    addNumber(code_ / 1000, 3, false, size_ * 0.5f, size_ * 0.5f - 37 * u, 62 * u, 0xFFFFFF, 0x1646D6); addNumber(code_ % 1000, 3, false, size_ * 0.5f, size_ * 0.5f + 37 * u, 62 * u, 0x3DF2B0, 0x1646D6);
+    return;
+  }
   phase_ = (int)(time_ * 220);
   const Palette *pal = dna_.palette ? &PALETTES[dna_.palette - 1] : nullptr;
   cBody_ = pal ? pal->body : rgb12to24(dna_.body); cAcc_ = pal ? pal->hi : rgb12to24(dna_.hi);
@@ -466,6 +522,10 @@ void Pet::buildFrame() {
   const int tint = (int)(unit(p_[P_TINT]) * 256);
   if (tint > 0) { cBody_ = mixc(cBody_, tint_, tint); cAcc_ = mixc(cAcc_, tint_, tint * 3 / 4); if (tint > 120 && fin == FI_HOLO) fin = FI_SOLID; }
   if (cur_ == RE_PARTY) { const int k = (int)(unit((curLen_ - curT_) * 2) * 256); cBody_ = mixc(cBody_, mixc(hue(phase_ * 4), 0xFFFFFF, 60), k); }
+  if (tank_ > 0.005f) {                                               // over the liquid his eyes turn white, whatever colour they are
+    addTank(u); const int k = (int)(unit(tank_ * 14) * 226);
+    cBody_ = mixc(cBody_, 0xFFFFFF, k); cAcc_ = mixc(cAcc_, 0xF2F6FF, k); cInk_ = mixc(cInk_, 0x0A0E18, k); cInk2_ = mixc(cInk2_, 0x0A0E18, k);
+  }
   if (fx_ == FX_GALAXY) { cBody_ = mixc(cBody_, 0x00004A, 205); fin = FI_SOLID; }
   if (fx_ == FX_DISCO) fin = FI_CHECKER;
 
@@ -550,7 +610,8 @@ void Pet::buildFrame() {
   addHead(mid, topY, hu);
   if (fx_) for (auto &x : e) addFx(x, u);
   addWear(e[0], e[1], u);
-  addMouth(mid + p_[P_LOOKX] * 3 * u, (e[0].cy + e[1].cy) * 0.5f + e[0].ry + 14 * u, u);
+  const bool telling = tank_ > 0.005f && battery_ >= 0 && (cur_ == RE_BATTERY || sayS_ > 0);        // the number goes where his mouth is
+  if (!telling) addMouth(mid + p_[P_LOOKX] * 3 * u, (e[0].cy + e[1].cy) * 0.5f + e[0].ry + 14 * u, u);
 
   // ── things floating around him ──
   const float c = size_ * 0.5f;
@@ -569,15 +630,7 @@ void Pet::buildFrame() {
       default: addBlob(L_FRONT, PF_SPARK, x, y, s, s, q.color, a); break;
     }
   }
-  if (cur_ == RE_BATTERY) {                                           // twelve dots around the edge
-    const float lvl = battery_ < 0 ? 1 : battery_, k = unit(curT_ * 2) * unit((curLen_ - curT_) * 3);
-    for (int i = 0; i < 12; i++) {
-      const float a = i * 0.5236f - 1.5708f;
-      const bool lit = i < lvl * 12 - 0.01f && i < curT_ * 9;
-      addBlob(L_FRONT, PF_ORB, c + cosf(a) * 104 * u, c + sinf(a) * 104 * u, 6.5f * u, 6.5f * u,
-              !lit ? 0x2A2D38 : lvl < 0.2f ? 0xFF4B3E : lvl < 0.5f ? 0xFFC93D : 0x44E58C, k);
-    }
-  }
+  if (telling) addNumber((uint32_t)(clampf(battery_ < clampf(tank_, 0, 1) || power_ == 2 ? battery_ : tank_, 0, 1) * 100 + 0.5f), 1, true, c, c + 74 * u, 40 * u, 0xFFFFFF, 0x04060C);
 }
 
 // Paints one row of every blob that belongs to a layer.
@@ -830,15 +883,26 @@ void Pet::rowRGB(int y) {
   for (int x = 0; x < size_; x++) row_[x] = whole ? 0 : cBack_;
   if (fx_ == FX_MATRIX) { rowScreen(y); return; }
   memset(covA_, 0, size_ * sizeof(uint16_t));
+  if (codeS_ > 0) { rowLayer(L_FRONT, y); return; }
+  const bool wet = tank_ > 0.005f && !whole; if (wet) rowTank(y);
   if (whole) { rowLayer(L_FRONT, y); return; }
   rowLayer(L_BACK, y);
   for (const EyeQ &q : eq_) if (y >= q.y0 && y <= q.y1) rowEye(q, y);
+  if (wet && y > tankY_) {                                            // what's under the surface takes its colour
+    const uint32_t col = mixc(cTank_, 0xFFFFFF, 60);
+    for (int x = 0; x < size_; x++) if (covA_[x]) { const float d = y - tankY_ - tankM_ * (x - size_ * 0.5f); if (d > 0) row_[x] = mixc(row_[x], col, (int)(clampf(d, 0, 1) * covA_[x]) * 64 >> 8); }
+  }
   rowLayer(L_PUPIL, y); rowLayer(L_GLINT, y); rowLayer(L_FRONT, y);
 }
 
 void Pet::rows(int &top, int &end) const {
   if (fx_ == FX_MATRIX || fx_ == FX_WARP) { top = 0; end = size_; return; }
   int a = size_, b = 0;
+  if (codeS_ > 0 || tank_ > 0.005f) {                                 // the liquid goes all the way down
+    top = codeS_ > 0 ? 0 : (int)clampf(tankY_ - fabsf(tankM_) * size_ * 0.5f - tankA_ * 2 - 6, 0, (float)size_); end = size_;
+    if (codeS_ > 0) return;
+    a = top; b = size_;
+  }
   for (const EyeQ &q : eq_) { if (q.y0 < a) a = q.y0; if (q.y1 + 1 > b) b = q.y1 + 1; }
   for (int i = 0; i < blobs_; i++) { if (blob_[i].y0 < a) a = blob_[i].y0; if (blob_[i].y1 + 1 > b) b = blob_[i].y1 + 1; }
   top = a < 0 ? 0 : a; end = b > size_ ? size_ : b;

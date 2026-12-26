@@ -22,7 +22,8 @@ static volatile bool shaken;
 
 static uint8_t eventFor(const char *name) {
   static const struct { const char *n; uint8_t e; } M[] = {
-    {"like", sg::EV_LIKE}, {"dislike", sg::EV_DISLIKE}, {"five", sg::EV_PALM}, {"two", sg::EV_PEACE}, {"one", sg::EV_ONE}};
+    {"like", sg::EV_LIKE}, {"dislike", sg::EV_DISLIKE}, {"five", sg::EV_PALM}, {"two", sg::EV_PEACE}, {"one", sg::EV_ONE},
+    {"ok", sg::SIGN_OK}, {"call", sg::SIGN_CALL}, {"three", sg::SIGN_THREE}, {"four", sg::SIGN_FOUR}};
   for (auto &m : M) if (!strcmp(m.n, name)) return m.e;
   return sg::EV_COUNT;
 }
@@ -59,6 +60,8 @@ static void look(void *) {
     if (relaxed || now - before > 600000) eye.forget();                   // too far apart to compare
     if (eye.feed(sq, (now - before) / 1000)) shaken = true;
     before = now;
+    uint32_t sum = 0; for (uint8_t v : sq) sum += v;
+    s.light = sum / (64 * 255.0f);
 
     int best = 0;
     for (const auto &r : faces->run(img)) {                               // the biggest face is the closest one
@@ -71,7 +74,7 @@ static void look(void *) {
     if (n & 1 && !relaxed) {                                              // hands take longer, so every other picture
       for (const auto &r : hands->run(img)) {
         const auto res = signs->run_crop(img, {r.box[0], r.box[1], r.box[2], r.box[3]});
-        if (!res.empty() && res[0].score > 0.75f && eventFor(res[0].cat_name) < sg::EV_COUNT) { s.gesture = eventFor(res[0].cat_name); handAt = now; break; }
+        if (!res.empty() && res[0].score > 0.75f && eventFor(res[0].cat_name) != sg::EV_COUNT) { s.gesture = eventFor(res[0].cat_name); handAt = now; break; }
       }
     }
     esp_camera_fb_return(fb);

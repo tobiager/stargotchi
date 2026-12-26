@@ -11,7 +11,7 @@
 #include <math.h>
 
 sg::Pet pet;
-Rehearsal pretend = {NAN, -1, 0, 0};
+Rehearsal pretend = {NAN, -1, 0, 0, -1, -1};
 static SemaphoreHandle_t lock;
 void petLock()   { xSemaphoreTake(lock, portMAX_DELAY); }
 void petUnlock() { xSemaphoreGive(lock); }
@@ -40,10 +40,12 @@ static void live(void *) {
     last = now;
     sensors::read(s, ms);
     const Seen v = vision::latest();
-    s.face = v.face; s.fx = v.x; s.fy = v.y; s.gesture = v.gesture;
+    s.face = v.face; s.fx = v.x; s.fy = v.y; s.gesture = v.gesture; s.light = v.light;
 
     if (!isnan(pretend.temp)) { s.hasTemp = true; s.tempC = pretend.temp; }
     if (pretend.loud >= 0) s.loud = pretend.loud;
+    if (pretend.battery >= 0) s.battery = pretend.battery;
+    if (pretend.power >= 0) s.power = pretend.power;
     if (pretend.walkMs) {
       static float t = 0; t += ms * 0.001f; s.hasMotion = true; s.ax = 0; s.ay = 1 + 0.32f * sinf(6.2832f * 1.85f * t); s.az = 0;
       pretend.walkMs = pretend.walkMs > ms ? pretend.walkMs - ms : 0;
