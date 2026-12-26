@@ -4,7 +4,7 @@
 
 ## La forma fácil
 
-Abrí [la página de instalación](https://tobiager.github.io/stargotchi/#/install) en Chrome o Edge desde una computadora y apretá el botón. Aparece ahí cuando el proyecto publica una versión. Al actualizar conserva el aspecto, el nombre y los amigos.
+Abrí [la página de instalación](https://tobiager.github.io/stargotchi/#/install) en Chrome o Edge desde una computadora y apretá el botón. Aparece ahí cuando el proyecto publica una versión. Al actualizar conserva el aspecto, el nombre, los amigos y los pasos.
 
 ## Desde el código
 
@@ -28,13 +28,21 @@ La primera vez que despierta sortea el suyo. Para darle el que diseñaste:
 
 ## La consola
 
+Hay una [en la web](https://tobiager.github.io/stargotchi/?lang=es#/install/console), con un botón que revisa las piezas. También sirve cualquier monitor serie a 115200.
+
 | Escribí | Qué hace |
 |---|---|
 | `status` | humor, código y lo que lee cada sensor |
 | `dna <código>` | le da el aspecto y el carácter del editor |
 | `roll` | una sorpresa |
 | `name Tito` | hasta 16 letras |
+| `look 1234` | le da esa cara de [la galería](https://tobiager.github.io/stargotchi/?lang=es#/eyes) |
 | `do party` | cualquier reacción, por su nombre en inglés |
+| `fx galaxy` | cualquier efecto raro, por su nombre en inglés |
+| `demo` | todo lo que sabe hacer, uno atrás de otro |
+| `hw` | revisa cada pieza y dice cuáles contestan |
+| `pretend temp -5` / `sound 0.9` / `walk 20` / `off` | inventa un sentido, para ver qué hace |
+| `steps` | cuánto caminó con vos |
 | `camera off` / `meet off` / `motor off` | apaga un sentido hasta que lo vuelvas a prender |
 | `defaults` | se olvida de todo y empieza de cero |
 

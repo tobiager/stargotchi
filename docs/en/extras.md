@@ -8,7 +8,7 @@ He looks for every sensor when he starts. Add one, restart him, type `status`, a
 
 ## Movement
 
-*For the camera star; the AMOLED one already has it.* He already gets dizzy without this: when you shake him, he sees the whole room move. A **QMI8658** or **MPU6050** module, about $4, adds tilting and makes shaking work in the dark.
+*For the camera star; the AMOLED one already has it.* He already gets dizzy without this: when you shake him, he sees the whole room move. A **QMI8658** or **MPU6050** module, about $4, adds tilting, counts your steps and makes shaking work in the dark.
 
 | Module | XIAO |
 |---|---|

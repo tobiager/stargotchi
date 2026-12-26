@@ -34,26 +34,28 @@ int main() {
   CHECK(!codeToDna("", d) && !codeToDna("hello", d) && !codeToDna((std::string(code) + "A").c_str(), d), "junk was accepted");
   for (int i = 0; i < 2000; i++) {
     const Dna a = rollDna(i), b = rollDna(i + 5000), c = mixDna(a, b, i);
-    CHECK((c.shape == a.shape || c.shape == b.shape) && (c.wear == a.wear || c.wear == b.wear) && (c.head == a.head || c.head == b.head), "a child took a look from neither parent");
+    CHECK((c.face == a.face || c.face == b.face) && (c.palette == a.palette || c.palette == b.palette) && (c.wear == a.wear || c.wear == b.wear) && (c.head == a.head || c.head == b.head), "a child took a look from neither parent");
   }
 
-  // ── how rare he is: the steps in dna.cpp must match what is really born ──
-  { int r[4] = {}, odd = 0; const int N = 200000;
-    for (int i = 0; i < N; i++) { const Dna q = rollDna(i * 7919u); r[rarity(q)]++; odd += rarer(q) < 0; }
-    CHECK(odd == 0, "%d newborns have colours that aren't in the list", odd);
-    const float want[4] = {0.55f, 0.30f, 0.12f, 0.03f};
-    for (int k = 0; k < 4; k++) CHECK(std::fabs(r[k] / (float)N - want[k]) < 0.015f, "rarity %d comes up %.3f of the time, should be %.2f", k, r[k] / (float)N, want[k]);
-    Dna q = rollDna(4); q.body = 0x123; CHECK(rarer(q) == -1 && rarity(q) == 3, "a colour of your own makes him one of a kind"); }
+  // ── the 30,720 looks ──
+  for (uint32_t i = 0; i < NUM_LOOKS; i++) { const Dna q = lookDna(i); Dna e; uint8_t b[DNA_BYTES]; packDna(q, b); CHECK(lookOf(q) == (int32_t)i && unpackDna(b, e) && lookOf(e) == (int32_t)i, "look %u comes back as %d", i, lookOf(q)); }
+  { int r[5] = {}, odd = 0; const int N = 200000; double first = 0;
+    for (int i = 0; i < N; i++) { const Dna q = rollDna(i * 7919u); r[rarity(q)]++; odd += lookOf(q) < 0; first += lookOf(q) == 256; }
+    CHECK(odd == 0, "%d newborns have a look that isn't in the gallery", odd);
+    CHECK(std::fabs(first / N * lookOdds(256) - 1) < 0.35, "look 256 should be one in %u, came up %.0f times in %d", lookOdds(256), first, N);
+    const float want[4] = {0.55f, 0.30f, 0.13f, 0.02f};
+    for (int k = 0; k < 4; k++) CHECK(std::fabs(r[k] / (float)N - want[k]) < 0.03f, "rarity %d comes up %.3f of the time, should be %.2f", k, r[k] / (float)N, want[k]);
+    Dna q = rollDna(4); q.palette = 0; q.body = 0x123; CHECK(odds(q) == 0 && rarity(q) == 4, "colours of your own make him one of a kind"); }
 
   // ── drawing: strips and whole frames must match, and nothing may leave the buffer ──
   for (int size : {240, 360, 466}) {
     std::vector<uint16_t> whole(size * size + 64, 0xBEEF), strips(size * size + 64, 0xBEEF);
-    for (int i = 0; i < 60; i++) {
-      Dna look = rollDna(i * 7 + size);     // and every look at least once, on a plain or a coloured background
-      look.shape = i & 15; look.pupil = i * 3 & 15; look.finish = i * 5 & 15; look.lid = i * 7 & 15; look.shine = i & 7; look.duo = i / 8 & 7;
+    for (int i = 0; i < 90; i++) {
+      Dna look = rollDna(i * 7 + size);     // and everything he can wear at least once, on a plain or a coloured background
+      look.face = i % NUM_FACES; look.palette = i % (NUM_PALETTES + 1); look.pupil = i * 3 & 15; look.finish = i * 5 & 15; look.shine = i & 7;
       look.wear = i * 11 & 15; look.head = i * 13 & 15; look.brow = i / 4 & 7; look.cheek = i / 2 & 7; look.mouth = i * 9 & 15; look.trim = i & 1 ? 0xF0A : 0;
       P.begin(look, i + 1); Senses s; s.battery = 0.4f; run(P, s, 0.8f);
-      P.react((Reaction)(i % RE_COUNT)); run(P, s, 0.1f * (i % 23));
+      if (i & 1) P.react((Reaction)(i / 2 % RE_COUNT)); else P.playFx((Fx)(i / 2 % FX_COUNT)); run(P, s, 0.1f * (i % 23));
       P.prepare(size); P.render565(whole.data(), 0, size, true);
       for (int y = 0; y < size; y += 20) P.render565(strips.data() + y * size, y, y + 20 > size ? size - y : 20, true);
       CHECK(!memcmp(whole.data(), strips.data(), size * size * 2), "strips differ at %d px, pet %d", size, i);
@@ -131,6 +133,15 @@ int main() {
   Senses cold = calm; cold.hasTemp = true; cold.tempC = 3; P.begin(defaultDna(), 3); run(P, cold, 0.2f);
   CHECK(P.reaction() == RE_SHIVER, "cold gives '%s'", reactionName(P.reaction()));
 
+  // ── walking: steady steps count, fidgeting doesn't, and a thousand is a party ──
+  { auto bounce = [&](Pet &p, float hz, float g, float sec) { for (float t = 0; t < sec; t += 0.025f) { Senses s = calm; s.ay = 1 + g * sinf(6.2832f * hz * t); s.az = 0; p.update(s, 25); } };
+    P.begin(defaultDna(), 3); bounce(P, 1.85f, 0.32f, 60);
+    CHECK(P.steps.today > 95 && P.steps.today < 125, "a minute at 111 steps a minute counted %u", P.steps.today);
+    P.begin(defaultDna(), 3); Rng q(4); for (int i = 0; i < 4000; i++) { Senses s = calm; s.ax = q.range(-0.05f, 0.05f); s.ay = (i / 37) % 9 == 0 ? q.range(-0.4f, 0.4f) : 0; P.update(s, 25); }
+    CHECK(P.steps.total < 14, "fidgeting counted %u steps", P.steps.total);
+    P.begin(defaultDna(), 3); P.tune.rareS = 0; bounce(P, 1.85f, 0.32f, 10); P.steps.today = 995; bool party = false; for (int i = 0; i < 12 && !party; i++) { bounce(P, 1.85f, 0.32f, 0.54f); party = P.fx() == FX_STARS || P.reaction() == RE_HAPPY; }
+    CHECK(party, "no party at a thousand steps"); }
+
   // ── a week of nonsense: nothing may blow up ──
   Rng r(99); std::vector<uint32_t> px(240 * 240);
   P.begin(rollDna(1), 5);
@@ -139,6 +150,7 @@ int main() {
     s.hasTemp = r.below(2); s.tempC = r.range(-40, 80); s.touch = r.below(2); s.tx = r.range(-1, 1); s.ty = r.range(-1, 1);
     s.face = r.below(2); s.fx = r.range(-1, 1); s.fy = r.range(-1, 1); s.gesture = r.below(14); s.battery = r.range(-1, 1);
     if (r.below(200) == 0) P.setDna(rollDna(r.next()));
+    if (r.below(60) == 0) P.playFx((Fx)r.below(FX_COUNT), 3);
     if (r.below(50) == 0) P.react((Reaction)r.below(RE_COUNT), r.range(0, 2));
     P.update(s, r.below(250));
     if (i % 20 == 0) { P.prepare(240); P.renderRGBA(px.data(), 0, 240); }

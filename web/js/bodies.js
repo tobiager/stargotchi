@@ -28,24 +28,10 @@ const above = (y, f, r = 4) => (X, Y) => { const a = f(X, Y) + r, b = y - Y + r;
 
 // cam: where the camera likes to be, in degrees (90 is the top)
 export const BODIES = {
-  heart: { f: pair(cone(18, 11, 0, -37, 21.5, 3.5)), cam: 47 },
+  heart: { f: pair(cone(18, 11, 0, -31, 21.5, 10.5)), cam: 47 },
   cat: { f: join(5, oval(0, -2, 38, 32.5), pair(poly([[10, 26], [30, 45], [34, 12]], 2.6))) },
-  bear: { f: join(3, oval(0, -2, 36, 33.5), pair(disc(25.5, 25, 11.5))) },
-  bunny: { f: join(5, oval(0, -3, 34, 32), pair(cone(11, 26, 16.5, 54, 7.5, 8))) },
   ghost: { f: join(1.2, disc(0, 3, 33.5), box(0, -13, 33.5, 17), pair(disc(25.2, -30, 8.3)), pair(disc(8.4, -30, 8.3))) },
-  cloud: { f: join(2, disc(4, 12, 26), disc(-17, 11, 18), disc(-30, -8, 17), disc(30, -6, 18.5), box(0, -13, 40, 13, 12)) },
-  frog: { f: join(5, oval(0, -5, 39.5, 28.5), pair(disc(19.5, 22, 13.5))), cam: 48 },
-  axolotl: { f: join(2.5, oval(0, -2, 37.5, 31.5), pair(cone(30, 10, 47, 27, 6, 4.4)), pair(cone(32, 2, 55, 7, 6, 4.4)), pair(cone(32, -8, 50, -14, 6, 4.4))) },
-  fish: { f: join(5, oval(3, 0, 40, 31), poly([[-28, 0], [-55, 20], [-48, 0], [-55, -20]], 3), poly([[-8, 26], [18, 39], [24, 22]], 2.5)) },
-  paw: { f: join(1.2, oval(0, -5, 34, 30.5), pair(oval(12.5, 36, 9.5, 12)), pair(oval(34, 21, 9.5, 12))) },
-  skull: { f: join(3, oval(0, 6, 37, 32), pair(disc(13.5, -30, 8)), disc(0, -31, 8), box(0, -20, 21, 12, 6)) },
-  robot: { f: join(1, box(0, 0, 33, 32, 9), pair(box(35, 0, 5, 10, 3))) },
-  drop: { f: cone(0, -6, 0, 44, 32.5, 3) },
-  flame: { f: join(6, disc(0, -7, 32.5), cone(3, 12, 9, 54, 20, 2), cone(-19, 8, -29, 36, 12, 2), cone(23, 0, 33, 26, 11, 2)) },
-  mushroom: { f: join(2.5, above(-6, oval(0, -2, 45, 39)), box(0, -19, 22, 20, 9)) },
-  planet: { f: join(1.5, disc(0, 0, 32.5), turned(18, oval(0, 0, 57, 10))) },
-  gem: { f: poly([[-23, 31], [23, 31], [41, 9], [0, -41], [-41, 9]], 3) },
-  mate: { f: join(3, oval(0, -5, 36, 32.5), box(0, 25, 23, 7, 3.5), cone(12, 24, 25, 56, 3.4, 3.4), cone(25, 56, 33, 58, 3.4, 3.4)), cam: 128 },
+  bunny: { f: join(5, oval(0, -3, 34, 32), pair(cone(12.5, 24, 17, 52, 8, 9))) },
 };
 
 /** A drawing of your own: points between -1 and 1. In a link each point takes three letters. */

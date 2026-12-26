@@ -16,17 +16,17 @@ Cinco cosas. Los precios están en dólares, sin envío, revisados el 25 de dici
 | [Seeed Round Display for XIAO](https://www.seeedstudio.com/Seeed-Studio-Round-Display-for-XIAO-p-5638.html) | $18 | Pantalla, táctil, cargador de batería e interruptor en un disco de 39 mm. |
 | Cámara OV2640, 24 pines, cable de 75 mm | ~$6 | La cámara que trae la placa tiene un cable muy corto para llegar a la punta de arriba. También sirve una OV3660 con el mismo cable. Buscá `OV2640 24 pin 75mm ESP32`. |
 | Batería LiPo 3,7 V, 400 mAh, ficha JST 1.25 | ~$7 | Con plaquita de protección. Hasta 35 × 25 × 6 mm. Buscá `LiPo 3.7V 400mAh 502535 JST 1.25`. |
-| El cuerpo impreso y cuatro tornillos M2 × 8 | ~$2 | 23 cm³ de plástico. ¿No tenés impresora? Mandá los archivos a una casa de impresión 3D. |
+| El cuerpo impreso y cuatro tornillos M2 × 8 | ~$2 | 27 cm³ de plástico, menos con 15% de relleno. ¿No tenés impresora? Mandá los archivos a una casa de impresión 3D. |
 | **Total** | **~$54** | sin envío ni impuestos |
 
 Opcional:
 
 | Qué | USD | Para qué |
 |---|---|---|
-| Sensor de movimiento (placa QMI8658 o MPU6050) | ~$4 | Inclinación, y nota las sacudidas aunque esté oscuro. Lleva 4 soldaduras. |
+| Sensor de movimiento (placa QMI8658 o MPU6050) | ~$4 | Inclinación, contar pasos y notar las sacudidas aunque esté oscuro. Lleva 4 soldaduras. |
 | Placa con motor de vibración | ~$2 | Ronronea en tu mano. Lleva 3 soldaduras. |
 | Sensor de temperatura SHT40 | ~$5 | Tirita cuando hace frío. Lleva 4 soldaduras. |
-| Llavero o mosquetón | ~$1 | De hasta 4,8 mm de grosor. |
+| Llavero o mosquetón | ~$1 | De hasta 3,5 mm de grosor. |
 
 También vas a necesitar un destornillador Phillips chico, un cable USB-C que transmita datos, un poco de cinta de espuma y, para revisar la batería, un multímetro.
 
@@ -42,24 +42,25 @@ Archivos: [anillo](../../hardware/stl/camera_fit.stl) · [frente](../../hardware
 
 1. Imprimí **el anillo**. La pantalla tiene que entrar sin forzar y sin bailar.
 2. ¿Muy justo o muy flojo? Cambiá la medida de la pantalla en [la página de la carcasa](https://tobiager.github.io/stargotchi/#/shell) y bajalo de nuevo.
-3. Imprimí **el frente** y **la tapa**, apoyados como vienen. PLA o PETG, capas de 0,2 mm, 3 paredes, 15% de relleno, sin soportes.
+3. Imprimí **el frente** y **la tapa** como vienen: el frente apoyado sobre su lado abierto, la tapa acostada. PLA o PETG, 3 paredes, 15% de relleno, sin soportes. Capas de 0,12 mm para el frente, que es lo que se ve, y de 0,2 para la tapa.
 
 > [!TIP]
-> ¿Lo querés transparente? Usá PETG cristal, secalo antes, imprimí lento y caliente. Sale esmerilado, no como vidrio.
+> ¿Lo querés cromado? [Pintá las dos mitades ahora](https://tobiager.github.io/stargotchi/#/build/metal), antes de meterle nada. Si lo querés transparente, usá PETG cristal, secalo antes e imprimí lento y caliente: sale esmerilado, no como vidrio.
 
 [Los ajustes de Bambu Lab para PETG cristal (en inglés)](https://wiki.bambulab.com/en/knowledge-sharing/transparent-petg)
 
-## 2. Ponele un ojo más largo
+## 2. Ponele el ojo y la antena
 
 *5 minutos*
 
-<img src="../steps/eye.png" width="720" alt="Ponele un ojo más largo">
+<img src="../steps/eye.png" width="720" alt="Ponele el ojo y la antena">
 
 La cámara que trae la placa tiene un cable muy cortito. Cambiala por la del cable de 75 mm, así llega a la punta de arriba.
 
 1. Levantá con la uña la trabita negra del conector. Se inclina, no se saca.
 2. Sacá el cable corto. Fijate para qué lado miraban los contactos metálicos.
 3. Meté el cable largo, derecho y hasta el fondo, **con los contactos para el mismo lado**. Cerrá la trabita.
+4. Enganchá la **antenita** plana que vino en la bolsa de la placa. Apoyá un lado de su ficha redonda en el conector que le toca y apretá el otro hasta que haga clic. Sin ella casi no escucha a otras mascotas.
 
 > [!WARNING]
 > Si el cable nuevo trae los contactos del otro lado, no lo conectes: puede dañar la placa. Pedile el correcto a la tienda.
@@ -93,7 +94,7 @@ Antes de cerrar nada, asegurate de que esté vivo. Esta es la parte linda.
 
 1. Prendé el interruptor de la pantalla y conectalo a una computadora con el cable USB-C.
 2. Abrí [la página de instalación](https://tobiager.github.io/stargotchi/#/install) en Chrome o Edge y apretá el botón. Tarda un par de minutos.
-3. Abre los ojos con una cara que nadie más tiene. Mostrale la tuya, tocalo, aplaudí.
+3. Abre los ojos con una cara propia. Apretá **Revisar las piezas** en esa misma página: te dice si contestan la cámara, el micrófono y la pantalla táctil.
 
 > [!TIP]
 > ¿No aparece nada? Revisá la llavecita KE y volvé a apretar la placa en sus agujeros.
@@ -123,7 +124,7 @@ Apoyá la mitad de adelante boca abajo sobre algo blando y trabajá desde atrás
 
 1. Meté la cámara en su cunita de la punta de arriba, con el lente primero, hasta que asome por el agujero. Un puntito de pegamento caliente la deja quieta.
 2. Apoyá la pantalla en el hueco redondo, con el puerto USB-C hacia la ranura de abajo.
-3. Doblá con cuidado el cable que sobra de la cámara, sin marcar el pliegue.
+3. Doblá con cuidado el cable que sobra de la cámara, sin marcar el pliegue, y dejá la antena plana contra el plástico, lejos de la batería.
 
 > [!TIP]
 > Poné un pedazo de cinta de espuma entre la placa y la batería, así nada filoso la toca.
@@ -152,10 +153,40 @@ La tapa tiene un bordecito fino que encaja dentro del frente. Si hay que forzarl
 Colgalo de la mochila y sacalo a pasear. Estos son los últimos retoques.
 
 1. Ponele nombre y cara en [la página de tu mascota](https://tobiager.github.io/stargotchi/#/studio) y mandáselos por el cable.
-2. ¿Mira de costado? Escribí `set rotate 1` en la consola de la página de tu mascota. O 2, o 3.
+2. ¿Mira de costado? Escribí `set rotate 1` en [la consola](https://tobiager.github.io/stargotchi/#/install/console). O 2, o 3.
 3. Sacale una foto y [mostráselo a todo el mundo](https://github.com/tobiager/stargotchi/discussions).
 
 > [!TIP]
 > ¿Querés más? El sensor de movimiento, el ronroneo y el frío están explicados en los extras.
+
+## 9. Pasalo a metal
+
+*opcional: una tarde y un día de secado, o un correo*
+
+Dos caminos. Pintura que parece un espejo, sobre el cuerpo que imprimiste. O el mismo cuerpo en acero o aluminio de verdad, hecho por un servicio de impresión en metal.
+
+### Cromo en aerosol
+
+1. **Lijá** las dos mitades: grano 220 hasta que desaparezcan las líneas de las capas, después 400. No lijes el borde donde se juntan, o dejan de encajar.
+2. **Imprimación**: dos o tres manos finas de primer de relleno. Lijá cada una con 400 y la última con 800 al agua. Cada raya que sientas ahora se va a ver en el espejo.
+3. **Negro brillante**, dos o tres manos finas, y un día entero para que endurezca. Tiene que parecer vidrio mojado: el cromo solo copia lo que tiene abajo.
+4. **Cromo**, desde 20 cm, en pasadas tan livianas que la primera casi no se nota. Frená en cuanto se vuelva espejo. Con más pintura se pone gris.
+5. No lo toques por un día, y después usá guantes. La mayoría de los barnices apagan el cromo: probá el tuyo antes en el anillo.
+
+> [!WARNING]
+> Pintá las dos mitades vacías, antes de meter las piezas, con la ventana, el agujero del lente y la unión tapados con cinta. Pintá al aire libre, con máscara para vapores orgánicos y lejos de cualquier llama.
+
+### Metal de verdad
+
+1. En [la página de la carcasa](https://tobiager.github.io/stargotchi/#/shell) elegí **Para metal de verdad** y bajá el frente y la tapa. Esa versión es hueca y tiene un poco más de aire alrededor de las piezas, porque el metal vuelve con hasta 0,3 mm de diferencia.
+2. Subí los dos archivos a un servicio que imprima metal por láser (SLM o DMLS). Pedí **aluminio AlSi10Mg** si lo querés liviano, unos 60 g, o **acero inoxidable 316L** si querés que pese, unos 170 g. Los precios cambian mucho de un servicio a otro: pedí dos o tres presupuestos.
+3. Llega áspero, como una lija fina. Pedilo pulido, o hacelo vos: grano 220, 400, 800 y 1500, y después pasta para metales.
+4. Hacé la rosca de los cuatro agujeros con un macho M2 y una gota de aceite. En el acero, el tornillo solo no puede.
+5. Forrá todo el interior con cinta de poliimida (Kapton) y limá cada borde filoso antes de poner la batería.
+
+> [!WARNING]
+> Metal pelado tocando la placa o la batería es un cortocircuito, y con litio eso significa fuego. Primero la cinta, siempre. El metal también tapa el Bluetooth: pegá la antena justo detrás del vidrio y esperá que note a otros solo cuando estén muy cerca. Nadie armó todavía esta versión: imprimila antes en plástico y fijate que entre todo.
+
+Servicios que imprimen metal, como ejemplo: [Craftcloud](https://craftcloud3d.com/en/lp/metal-3d-printing), [JLC3DP](https://jlc3dp.com/capabilities/3d-printing-service/selective-laser-melting), [Sculpteo](https://sculpteo.com/en/services/metal-3d-printing-service/).
 
 Sigue: [extras](extras.md) · [la consola y los ajustes](install.md#la-consola)

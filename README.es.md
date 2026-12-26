@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://tobiager.github.io/stargotchi/?lang=es"><img src="media/banner.gif" width="100%" alt="Stargotchi: un llavero estrella transparente con pantalla redonda, dos ojos que brillan y una cámara"></a>
+  <a href="https://tobiager.github.io/stargotchi/?lang=es"><img src="media/banner.gif" width="100%" alt="Stargotchi: una estrella cromada con una pantalla redonda de cara se convierte en su propio plano, se desarma y vuelve a despertar"></a>
 </p>
 
 <h3 align="center">Armá una estrella que te devuelve la mirada.</h3>
@@ -12,6 +12,7 @@
 <p align="center">
   <a href="https://tobiager.github.io/stargotchi/?lang=es"><b>Web</b></a> ·
   <a href="https://tobiager.github.io/stargotchi/?lang=es#/build"><b>Armalo</b></a> ·
+  <a href="https://tobiager.github.io/stargotchi/?lang=es#/eyes"><b>30.720 caras</b></a> ·
   <a href="https://tobiager.github.io/stargotchi/?lang=es#/studio"><b>Diseñá el tuyo</b></a> ·
   <a href="https://github.com/tobiager/stargotchi/discussions"><b>Mostrá el tuyo</b></a> ·
   <a href="README.md">English</a>
@@ -26,14 +27,19 @@
 | Lo sacudís | se marea y, si seguís, se enoja |
 | Gritás | pega un salto |
 | Le acariciás la pantalla | se derrite |
+| Caminás con él | cuenta tus pasos y hace una fiesta cada mil ([con el sensor de movimiento](docs/es/extras.md#movimiento)) |
 | Lo ignorás | se va durmiendo |
 | Pasás cerca de otra estrella | se saludan por Bluetooth y se prestan los ojos |
 
-Cada uno inventa su cara la primera vez que despierta. Hay más de un billón, antes de los colores: 16 formas de ojos, 16 estampados, 16 miradas que van de gruñón a soñador, gorros, anteojos, cejas, bocas. También podés [diseñarla vos](https://tobiager.github.io/stargotchi/?lang=es#/studio), conocerlo en el navegador y mandarlo por USB.
+Y cada varios minutos, algo raro: ojos de galaxia, un glitch, corazones, la Matrix. Son 22.
 
-<p align="center"><img src="media/eyes.png" width="100%" alt="Cuarenta caras: ojos de gato, ojos huecos, pupilas de corazón, anteojos, gorros, cicatrices y más"></p>
+## 30.720 caras
 
-<p align="center"><img src="media/reactions.gif" width="720" alt="Ocho mascotas con caras distintas, reaccionando"><br><sub>Dibujado por el mismo código que corre en la estrella.</sub></p>
+La primera vez que despierta nace con una de ellas: 80 paletas, 24 miradas que van de gruñón a soñador y 16 cosas para ponerse. Algunas salen una vez cada varios millones. [Miralas todas](https://tobiager.github.io/stargotchi/?lang=es#/eyes), o [mezclá la tuya](https://tobiager.github.io/stargotchi/?lang=es#/studio) con más pupilas, estampados, gorros y bocas, probalo en el navegador y mandalo por USB.
+
+<p align="center"><img src="media/eyes.png" width="100%" alt="Cincuenta y cinco caras: ojos de gato, ojos huecos, pupilas de estrella, anteojos de sol, coronas, cicatrices y más"></p>
+
+<p align="center"><img src="media/reactions.gif" width="820" alt="Doce mascotas con caras distintas, reaccionando: contento, enamorado, mareado, galaxia, matrix, disco y más"><br><sub>Dibujado por el mismo código que corre en la estrella.</sub></p>
 
 ## Armalo
 
@@ -51,13 +57,20 @@ Cinco compras, ocho pasos y un dibujo para cada uno que podés girar con el dedo
 
 **[Abrir el manual →](https://tobiager.github.io/stargotchi/?lang=es#/build)** o [leerlo acá](docs/es/build.md). ¿Preferís una pantalla más nítida antes que la cámara? También hay [una estrella AMOLED](docs/es/amoled.md).
 
-## Hacé tuyo el cuerpo
+## Hacelo de metal
 
-No tiene por qué ser una estrella. Elegí uno de los 22 cuerpos [en el navegador](https://tobiager.github.io/stargotchi/?lang=es#/shell), **dibujá uno con el dedo, usá un emoji o calcá una foto de tu gato**. Elegí el tamaño y el plástico, grabale un nombre en la tapa y bajá archivos que se imprimen sin soportes.
+El cuerpo está inflado como un globo metálico, así que el cromo parece cromo. Hay dos caminos, los dos en [la guía](docs/es/build.md#9-pasalo-a-metal):
+
+- **Pintarlo**: imprimir, lijar, imprimación, negro brillante y cromo en aerosol.
+- **Mandarlo a hacer**: una versión hueca del mismo cuerpo, unos 170 g en acero inoxidable o 60 g en aluminio, lista para subir a un servicio de impresión en metal.
+
+## Seis cuerpos, o el tuyo
+
+Estrella, corazón, gato, fantasma, conejo o flor. O **dibujá uno con el dedo, usá un emoji o calcá una foto de tu gato** [en el navegador](https://tobiager.github.io/stargotchi/?lang=es#/shell). Elegí el tamaño, grabale un nombre en la tapa y bajá archivos que se imprimen sin soportes.
 
 La página guarda sola el lugar para la pantalla, la cámara, la batería y los tornillos, así que todo lo que dibujes se puede armar. [Cómo lo hace](docs/es/how-it-works.md). La estrella ya está lista en [`hardware/stl`](hardware/stl).
 
-<p align="center"><img src="media/bodies.png" width="100%" alt="Cuerpos en distintos plásticos: estrella, gato, fantasma, corazón, rana y más"></p>
+<p align="center"><img src="media/bodies.png" width="100%" alt="Seis cuerpos de metal: una estrella cromada, un corazón oro rosa, un gato tornasolado, un fantasma negro, un conejo dorado y una flor de acero"></p>
 
 ## En qué estado está
 
@@ -66,9 +79,9 @@ La página guarda sola el lugar para la pantalla, la cámara, la batería y los 
 | Motor | funciona, con tests |
 | Web | funciona |
 | Programa de la estrella | compila para las dos placas, **todavía no corrió en una de verdad** |
-| Cuerpos | 106 formas y tamaños revisados en la computadora con cada cambio: cerrados, de una sola pieza y con lugar para todo. **Todavía sin imprimir** |
+| Cuerpos | 48 formas y tamaños revisados en la computadora con cada cambio: cerrados, de una sola pieza, con lugar para todo y sin paredes finas. **Todavía sin imprimir, ni en plástico ni en metal** |
 
-El primero está en camino. Si te animás antes, imprimí el anillo antes que el resto y [contanos qué pasó](https://github.com/tobiager/stargotchi/discussions): hoy una foto de uno real vale más que cualquier código.
+Si te animás a ser el primero, imprimí el anillo antes que el resto y [contanos qué pasó](https://github.com/tobiager/stargotchi/discussions): hoy una foto de uno real vale más que cualquier código.
 
 [Todas las guías](docs/es/README.md) · [Cómo funciona](docs/es/how-it-works.md) · [Cambialo](docs/es/change.md) · [Contribuir](CONTRIBUTING.md)
 

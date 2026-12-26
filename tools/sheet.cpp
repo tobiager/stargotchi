@@ -1,7 +1,7 @@
 // Draws the pet on a computer, no board needed.
 //   g++ -O2 -std=c++17 -Icore/include tools/sheet.cpp core/src/*.cpp -o build/sheet
-//   build/sheet <gene> out.ppm                             every value of one gene: shape pupil finish lid shine duo wear head brow cheek mouth
-//   build/sheet reactions|rolls out.ppm [columns rows seed]
+//   build/sheet <gene> out.ppm                             every value of one gene: palette face pupil finish shine wear head brow cheek mouth
+//   build/sheet reactions|effects|rolls|looks out.ppm [columns rows seed]
 //   build/sheet frames <reaction> <count> <size> <dir>     one PPM per frame, 30 fps
 #include "stargotchi/pet.h"
 #include <cstdio>
@@ -37,19 +37,19 @@ int main(int argc, char **argv) {
     return 0;
   }
   static const struct { const char *name; uint8_t Dna::*gene; int n; } GENES[] = {
-    {"shape", &Dna::shape, NUM_SHAPES}, {"pupil", &Dna::pupil, NUM_PUPILS}, {"finish", &Dna::finish, NUM_FINISHES}, {"lid", &Dna::lid, NUM_LIDS},
-    {"shine", &Dna::shine, NUM_SHINES}, {"duo", &Dna::duo, NUM_DUOS}, {"wear", &Dna::wear, NUM_WEARS}, {"head", &Dna::head, NUM_HEADS},
-    {"brow", &Dna::brow, NUM_BROWS}, {"cheek", &Dna::cheek, NUM_CHEEKS}, {"mouth", &Dna::mouth, NUM_MOUTHS}};
+    {"palette", &Dna::palette, NUM_PALETTES}, {"face", &Dna::face, NUM_FACES}, {"pupil", &Dna::pupil, NUM_PUPILS}, {"finish", &Dna::finish, FI_COUNT}, {"shine", &Dna::shine, NUM_SHINES},
+    {"wear", &Dna::wear, NUM_WEARS}, {"head", &Dna::head, NUM_HEADS}, {"brow", &Dna::brow, NUM_BROWS}, {"cheek", &Dna::cheek, NUM_CHEEKS}, {"mouth", &Dna::mouth, NUM_MOUTHS}};
   uint8_t Dna::*gene = nullptr;
   int n = 16;
   for (auto &g : GENES) if (mode == g.name) { gene = g.gene; n = g.n; }
   const int S = 240, C = argc > 3 ? atoi(argv[3]) : 8, R = argc > 4 ? atoi(argv[4]) : (n + C - 1) / C, seed = argc > 5 ? atoi(argv[5]) : 1000;
   std::vector<uint32_t> out(S * C * S * R, 0xFFB4501E), px(S * S);
   for (int i = 0; i < C * R; i++) {
-    Dna d = mode == "rolls" ? rollDna(seed + i) : defaultDna();
-    if (gene) d.*gene = i % n;
+    Dna d = mode == "rolls" ? rollDna(seed + i) : mode == "looks" ? lookDna((uint32_t)i * 7919 + seed) : defaultDna();
+    if (gene == &Dna::palette) d = lookDna((i % n) * NUM_FACES * NUM_GALLERY_EXTRAS + 16); else if (gene) d.*gene = i % n;
     static Pet p; p.begin(d, 7); still(p, 1.2f);
     Senses q; q.battery = 0.7f;
+    if (mode == "effects") { p.tune.rareS = 0; p.playFx((Fx)(1 + i % (FX_COUNT - 1)), 9); for (int k = 0; k < 40; k++) p.update(q, 33); }
     if (mode == "reactions") { p.react((Reaction)(i % RE_COUNT)); for (int k = 0; k < 30; k++) p.update(q, 33); }
     p.prepare(S); p.renderRGBA(px.data(), 0, S);
     for (int y = 0; y < S; y++) for (int x = 0; x < S; x++) {

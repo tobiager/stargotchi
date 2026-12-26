@@ -15,13 +15,13 @@ export const PARTS = [
     noteEn: "With protection board. Up to 35 × 25 × 6 mm.", noteEs: "Con plaquita de protección. Hasta 35 × 25 × 6 mm." },
   { id: "body", price: 2, about: true, inside: "#/shell",
     en: "The body, printed, and four M2 × 8 screws", es: "El cuerpo impreso y cuatro tornillos M2 × 8",
-    noteEn: "23 cm³ of plastic. No printer? Send the files to a print shop or a makerspace.", noteEs: "23 cm³ de plástico. ¿No tenés impresora? Mandá los archivos a una casa de impresión 3D." },
+    noteEn: "27 cm³ of plastic, less with 15% infill. No printer? Send the files to a print shop or a makerspace.", noteEs: "27 cm³ de plástico, menos con 15% de relleno. ¿No tenés impresora? Mandá los archivos a una casa de impresión 3D." },
 ];
 export const EXTRAS = [
-  { id: "motion", price: 4, about: true, solder: 4, en: "Motion sensor (QMI8658 or MPU6050 board)", es: "Sensor de movimiento (placa QMI8658 o MPU6050)", noteEn: "Tilting, and he feels a shake even in the dark.", noteEs: "Inclinación, y nota las sacudidas aunque esté oscuro." },
+  { id: "motion", price: 4, about: true, solder: 4, en: "Motion sensor (QMI8658 or MPU6050 board)", es: "Sensor de movimiento (placa QMI8658 o MPU6050)", noteEn: "Tilting, counting steps, and feeling a shake even in the dark.", noteEs: "Inclinación, contar pasos y notar las sacudidas aunque esté oscuro." },
   { id: "buzz", price: 2, about: true, solder: 3, en: "Vibration motor board", es: "Placa con motor de vibración", noteEn: "He purrs in your hand.", noteEs: "Ronronea en tu mano." },
   { id: "temp", price: 5, about: true, solder: 4, en: "SHT40 temperature sensor", es: "Sensor de temperatura SHT40", noteEn: "He shivers when it is cold.", noteEs: "Tirita cuando hace frío." },
-  { id: "ring", price: 1, about: true, solder: 0, en: "Key ring or carabiner", es: "Llavero o mosquetón", noteEn: "Up to 4.8 mm thick.", noteEs: "De hasta 4,8 mm de grosor." },
+  { id: "ring", price: 1, about: true, solder: 0, en: "Key ring or carabiner", es: "Llavero o mosquetón", noteEn: "Up to 3.5 mm thick.", noteEs: "De hasta 3,5 mm de grosor." },
 ];
 export const price = (p) => (p.about ? "~" : "") + "$" + (Number.isInteger(p.price) ? p.price : p.price.toFixed(2));
 export const total = (ids = []) => PARTS.concat(EXTRAS.filter((e) => ids.includes(e.id))).reduce((a, p) => a + p.price, 0);

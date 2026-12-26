@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Stargotchi: a pocket pet you build yourself</title>
-<meta name="description" content="An open-source star with a face, a camera and a temper of his own. Buy the parts, print the body, wake him up. Step-by-step 3D guide, no soldering.">
-<meta name="theme-color" content="#1747c9">
+<meta name="description" content="An open-source metal star with a face, a camera and a temper of his own. Buy the parts, print the body, wake him up. Step-by-step 3D guide, no soldering.">
+<meta name="theme-color" content="#07080c">
 <meta property="og:title" content="Stargotchi: a pocket pet you build yourself">
 <meta property="og:description" content="Buy the parts, print the body, wake him up. Step-by-step 3D guide, no soldering.">
 <meta property="og:image" content="cover.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg">
-<link rel="preload" href="fonts/bagel-fat-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/anybody-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
@@ -19,6 +19,7 @@
   <a class="logo" href="#/" aria-label="Stargotchi, home" data-es-label="Stargotchi, inicio">stargotchi</a>
   <nav id="nav" aria-label="Main" data-es-label="Principal">
     <a href="#/build" data-es="Armalo">Build it</a>
+    <a href="#/eyes" data-es="Ojos">Eyes</a>
     <a href="#/studio" data-es="Tu mascota">Your pet</a>
     <a href="#/shell" data-es="Carcasa">Body</a>
     <a href="#/install" data-es="Instalar">Install</a>
@@ -32,68 +33,88 @@
 <main data-view="home">
   <div class="story" id="story">
     <div class="stick" id="stick">
+      <div class="dark" aria-hidden="true"><i class="beam"></i><i class="floor"></i><b class="giant" id="giant">stargotchi</b></div>
+      <div class="plan" id="plan" aria-hidden="true"><span class="stamp mono" id="stamp"></span></div>
       <div class="stage" id="homeStage"></div>
+      <i class="scan" id="scan" aria-hidden="true"></i>
       <svg class="leads" id="leads" aria-hidden="true"></svg>
       <div class="tags" id="tags" aria-hidden="true"></div>
 
       <section class="hero" id="hero">
-        <p class="mono" data-es="Hardware abierto · Rev A">Open hardware · Rev A</p>
-        <h1 data-es="Armá una estrella que te devuelve la mirada">Build a star that looks back at you</h1>
-        <p class="lead" data-es="Tiene una pantalla de cara, una cámara de ojo y un carácter propio. Comprás las piezas, imprimís el cuerpo y lo despertás.">He has a screen for a face, a camera for an eye and a temper of his own. Buy the parts, print the body, wake him up.</p>
-        <p class="go"><a class="btn y" href="#/build" data-es="Empezar a armarlo">Start building</a> <a class="btn o" href="#/studio" data-es="Diseñar el mío">Design mine first</a></p>
+        <h1 id="title" data-es="Armá una estrella que te devuelve la mirada">Build a star that looks back at you</h1>
+        <div class="side">
+          <p class="lead" data-es="Tiene una pantalla de cara, una cámara de ojo y un carácter propio. Comprás las piezas, imprimís el cuerpo y lo despertás.">He has a screen for a face, a camera for an eye and a temper of his own. Buy the parts, print the body, wake him up.</p>
+          <p class="go"><a class="btn m" href="#/build" data-es="Empezar a armarlo">Start building</a> <a class="btn o" href="#/studio" data-es="Conocer al tuyo">Meet yours</a></p>
+        </div>
       </section>
 
       <section class="pieces" id="pieces" aria-label="The pieces" data-es-label="Las piezas"></section>
+      <p class="till" id="till" aria-hidden="true"></p>
 
       <section class="alive" id="alive">
         <h2 data-es="Se da cuenta de todo">He notices</h2>
-        <p id="aliveSay" class="mono" aria-live="polite"></p>
+        <p id="aliveSay" class="say" aria-live="polite"></p>
         <div class="pokes" id="pokes"></div>
+        <h3 data-es="Y cada tanto, algo raro">And once in a while, something rare</h3>
+        <div class="pokes small" id="rares"></div>
       </section>
-      <p class="scrollcue mono" id="cue" data-es="bajá para abrirlo">scroll to open him up</p>
+      <p class="scrollcue mono" id="cue" data-es="bajá">scroll</p>
     </div>
   </div>
 
-  <section class="paper crowd">
+  <section class="wall" id="wall">
+    <canvas id="wallCanvas" aria-hidden="true"></canvas>
     <div class="wrap">
-      <h2 data-es="Nadie más va a tener el tuyo">Nobody else will have yours</h2>
-      <p class="lead" data-es="Al despertar inventa su cara: hay más de un billón, antes de elegir colores. Y no tiene por qué ser una estrella: hay 22 cuerpos, o dibujás el tuyo. Tocá uno para llevártelo.">When he wakes up he makes up his own face: there are over a trillion, before colours. And he doesn't have to be a star: there are 22 bodies, or you draw yours. Tap one to take him home.</p>
-      <div class="cells" id="cells"></div>
-      <p class="go"><button class="btn b" id="reroll" type="button" data-es="Mostrame otros">Show me others</button> <a class="btn l" href="#/shell" data-es="Dibujar un cuerpo">Draw a body</a> <a class="btn l" href="#/studio" data-es="Diseñar una cara">Design a face</a></p>
+      <h2><b class="count" id="count">30,720</b> <span data-air data-es="caras posibles. Una es la tuya.">faces he could be born with. One is yours.</span></h2>
+      <p class="lead" data-up data-es="80 paletas, 24 miradas y 16 cosas para ponerse. Algunas salen una vez cada varios millones. Y si ninguna te convence, armás una desde cero.">80 palettes, 24 looks and 16 things to wear. Some come up once in millions. And if none of them is right, you make one from scratch.</p>
+      <p class="go" data-up><a class="btn m" href="#/eyes" data-es="Ver todas">See them all</a> <button class="btn o" id="reroll" type="button" data-es="Mostrame otras">Show me others</button></p>
     </div>
   </section>
 
-  <section class="sun meet">
+  <section class="shelf" id="shelf">
+    <div class="rail" id="rail"></div>
+  </section>
+
+  <section class="metal" id="metal">
+    <div class="wrap">
+      <h2 data-air data-es="De plástico a metal">From plastic to metal</h2>
+      <div class="bands"><canvas id="bands" width="1400" height="760" role="img" aria-label="The same star printed, sanded, primed, painted gloss black and chromed" data-es-label="La misma estrella impresa, lijada, con imprimación, pintada de negro brillante y cromada"></canvas><ol id="bandNames"></ol></div>
+      <div class="ways" data-up="kids">
+        <article><h3 data-es="Píntalo">Paint it</h3><p data-es="Lija, imprimación, negro brillante y cromo en aerosol sobre tu propia impresión. Una tarde de trabajo, un día de secado y parece un espejo.">Sandpaper, primer, gloss black and chrome from a can, on your own print. An afternoon of work, a day to dry, and he looks like a mirror.</p><a href="#/build/metal" data-es="El paso a paso">Step by step</a></article>
+        <article><h3 data-es="Pedilo de metal">Have him made</h3><p data-es="Los mismos archivos sirven para un servicio que imprime en acero inoxidable o aluminio. Pesa como corresponde, se siente frío en la mano y dura para siempre.">The same files work for a service that prints stainless steel or aluminium. He gets the right weight, feels cold in the hand and lasts for ever.</p><a href="#/build/metal" data-es="Qué pedir, y qué cuidar">What to ask for, and what to watch</a></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="meet" id="meetBox">
     <div class="wrap two">
       <div>
-        <h2 data-es="Acercá dos y se contagian la cara">Put two together and they swap faces</h2>
-        <p class="lead" data-es="Cada uno va susurrando su ADN por Bluetooth. Cuando otro pasa cerca, se saludan y por un rato se prestan los ojos. Sin teléfono, sin cuenta, sin internet.">Each one whispers his DNA over Bluetooth. When another passes by they say hello, and borrow each other's eyes for a while. No phone, no account, no internet.</p>
-        <p class="go"><button class="btn b" id="meetGo" type="button" data-es="Acercarlos">Bring them close</button></p>
+        <h2 data-air data-es="Acercá dos y se contagian la cara">Put two together and they swap faces</h2>
+        <p class="lead" data-up data-es="Cada uno va susurrando su ADN por Bluetooth. Cuando otro pasa cerca, se saludan y por un rato se prestan los ojos. Sin teléfono, sin cuenta, sin internet.">Each one whispers his DNA over Bluetooth. When another passes by they say hello, and borrow each other's eyes for a while. No phone, no account, no internet.</p>
+        <p class="go" data-up><button class="btn m" id="meetGo" type="button" data-es="Acercarlos">Bring them close</button></p>
       </div>
       <div class="pair" id="pair" aria-hidden="true"></div>
     </div>
   </section>
 
-  <section class="paper cost">
-    <div class="wrap two">
-      <div class="receipt" id="receipt"></div>
-      <div>
-        <h2 data-es="Cinco compras y una tarde">Five things to buy, one afternoon</h2>
-        <p class="lead" data-es="Nada de placas a medida ni aire caliente. Las piezas se enchufan entre sí, y si no tenés impresora 3D, el cuerpo lo imprime cualquier casa de impresión.">No custom circuit board, no hot air. The pieces click together, and if you have no 3D printer, any print shop can make the body.</p>
-        <ol class="mini" id="mini"></ol>
-        <p class="go"><a class="btn b" href="#/build" data-es="Abrir el manual">Open the manual</a></p>
+  <section class="cost" id="cost">
+    <div class="wrap">
+      <div class="price"><b id="sumBig">$54</b><h2 data-es="Cinco compras y una tarde">Five things to buy, one afternoon</h2></div>
+      <div class="two bill">
+        <table id="receipt"></table>
+        <div><p class="lead" data-up data-es="Nada de placas a medida ni aire caliente. Las piezas se enchufan entre sí, y si no tenés impresora 3D, el cuerpo lo imprime cualquier casa de impresión.">No custom circuit board, no hot air. The pieces click together, and if you have no 3D printer, any print shop can make the body.</p><ol class="mini" id="mini"></ol><p class="go"><a class="btn m" href="#/build" data-es="Abrir el manual">Open the manual</a></p></div>
       </div>
     </div>
   </section>
 
-  <section class="deep faq">
+  <section class="faq">
     <div class="wrap">
-      <h2 data-es="Preguntas honestas">Honest questions</h2>
+      <h2 data-air data-es="Preguntas honestas">Honest questions</h2>
       <div class="qs">
         <details open><summary data-es="¿Ya hay uno armado?">Has anybody built one yet?</summary><p data-es="Todavía no: el primero se arma en cuanto lleguen las piezas. El programa compila para las dos placas y la carcasa cierra en la computadora, pero nadie la tuvo en la mano. Si querés ser de los primeros, imprimí antes el anillo de prueba y contanos cómo te fue.">Not yet: the first one gets built as soon as the parts arrive. The software compiles for both boards and the body fits on the computer, but nobody has held one. If you want to be among the first, print the test ring before anything else and tell us how it went.</p></details>
         <details><summary data-es="¿La cámara manda fotos a algún lado?">Does the camera send pictures anywhere?</summary><p data-es="No. Mira cada imagen adentro del chip y la olvida. No se conecta a Wi-Fi, y con <code>camera off</code> la apagás.">No. Each picture is looked at inside the chip and forgotten. He never joins your Wi-Fi, and <code>camera off</code> turns it off.</p></details>
         <details><summary data-es="¿Hay que saber electrónica o programar?">Do I need to know electronics or code?</summary><p data-es="No. Las piezas se enchufan y el programa se instala desde esta página con un cable USB. Lo único que pide cuidado es la batería: hay que revisar con un multímetro que el rojo vaya con el más.">No. The pieces plug in, and this page installs the software through a USB cable. The one thing that needs care is the battery: check with a multimeter that red goes to plus.</p></details>
-        <details><summary data-es="¿Lo puedo cambiar o vender?">Can I change it, or sell it?</summary><p data-es="Sí. Programa, carcasa y web tienen licencia MIT. Hacé lo que quieras, dejando el aviso de licencia.">Yes. Software, body and website are under the MIT licence. Do what you like, keeping the licence notice.</p></details>
+        <details><summary data-es="¿Lo puedo cambiar o vender?">Can I change it, or sell it?</summary><p data-es="Sí. Programa, carcasa y web tienen licencia MIT. Hacé lo que quieras, dejando los avisos de licencia.">Yes. Software, body and website are under the MIT licence. Do what you like, keeping the licence notices.</p></details>
       </div>
     </div>
   </section>
@@ -107,11 +128,21 @@
   </div>
 </main>
 
+<!-- ───────────────────────── the gallery of eyes ───────────────────────── -->
+<main data-view="eyes" hidden>
+  <div class="gallery">
+    <header class="wrap"><h1 data-es="30.720 caras">30,720 faces</h1><div class="find" id="find"></div></header>
+    <div class="sieve" id="sieve"></div>
+    <div class="wrap"><p class="mono" id="found" aria-live="polite"></p><div class="tiles" id="tiles"></div><i id="more" aria-hidden="true"></i></div>
+  </div>
+  <dialog id="look" aria-label="One look" data-es-label="Una cara"></dialog>
+</main>
+
 <!-- ───────────────────────── your pet ───────────────────────── -->
 <main data-view="studio" hidden>
   <div class="studio">
     <div class="booth"><div class="stage" id="studioStage"></div><div class="mate" id="mate" hidden></div><p class="mono" id="mood" aria-live="off"></p>
-      <div class="booth-row"><button class="btn y" id="roll" type="button" data-es="Tirar los dados">Roll the dice</button><button class="btn o" id="undo" type="button" disabled data-es="Deshacer">Undo</button></div></div>
+      <div class="booth-row"><button class="btn m" id="roll" type="button" data-es="Tirar los dados">Roll the dice</button><button class="btn o" id="undo" type="button" disabled data-es="Deshacer">Undo</button></div></div>
     <div class="desk"><div class="tabs" id="tabs" role="tablist"></div><div id="panel"></div></div>
   </div>
 </main>
@@ -124,15 +155,15 @@
   </div>
 </main>
 
-<!-- ───────────────────────── install ───────────────────────── -->
-<main data-view="install" hidden><div class="wrap narrow" id="installer"></div></main>
+<!-- ───────────────────────── install and console ───────────────────────── -->
+<main data-view="install" hidden><div class="wrap" id="installer"></div></main>
 
 <footer>
   <div class="peek" id="peek" aria-hidden="true"></div>
+  <p class="giant" aria-hidden="true">stargotchi</p>
   <div class="wrap foot">
-    <p class="logo big">stargotchi</p>
     <p data-es="Hecho en Argentina. Código abierto con licencia MIT. Proyecto independiente, sin relación con las marcas que venden mascotas digitales.">Made in Argentina. Open source under the MIT licence. An independent project, not affiliated with any brand that sells digital pets.</p>
-    <p class="mono"><a href="https://github.com/tobiager/stargotchi">GitHub</a> <a href="https://github.com/tobiager/stargotchi/blob/main/docs/en/README.md" id="docsLink" data-es="Documentación">Docs</a> <a href="https://github.com/tobiager/stargotchi/discussions" data-es="Mostrá el tuyo">Show yours</a></p>
+    <p class="links"><a href="https://github.com/tobiager/stargotchi">GitHub</a> <a href="https://github.com/tobiager/stargotchi/blob/main/docs/en/README.md" id="docsLink" data-es="Documentación">Docs</a> <a href="https://github.com/tobiager/stargotchi/discussions" data-es="Mostrá el tuyo">Show yours</a> <a href="https://github.com/tobiager/stargotchi/blob/main/THIRD_PARTY.md" data-es="Licencias">Licences</a></p>
   </div>
 </footer>
 <div id="toast" role="status"></div>

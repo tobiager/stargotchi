@@ -16,17 +16,17 @@ Five things. The prices are in US dollars, without shipping, and checked on 25 D
 | [Seeed Round Display for XIAO](https://www.seeedstudio.com/Seeed-Studio-Round-Display-for-XIAO-p-5638.html) | $18 | Screen, touch, battery charger and on/off switch on one 39 mm disc. |
 | OV2640 camera, 24 pins, 75 mm cable | ~$6 | The camera that comes with the board is on a cable too short to reach the top of the star. An OV3660 with the same cable works too. Search for `OV2640 24 pin 75mm ESP32`. |
 | LiPo battery 3.7 V, 400 mAh, JST 1.25 plug | ~$7 | With protection board. Up to 35 × 25 × 6 mm. Search for `LiPo 3.7V 400mAh 502535 JST 1.25`. |
-| The body, printed, and four M2 × 8 screws | ~$2 | 23 cm³ of plastic. No printer? Send the files to a print shop or a makerspace. |
+| The body, printed, and four M2 × 8 screws | ~$2 | 27 cm³ of plastic, less with 15% infill. No printer? Send the files to a print shop or a makerspace. |
 | **Total** | **~$54** | without shipping or taxes |
 
 Optional:
 
 | What | USD | What for |
 |---|---|---|
-| Motion sensor (QMI8658 or MPU6050 board) | ~$4 | Tilting, and he feels a shake even in the dark. Needs 4 solder joints. |
+| Motion sensor (QMI8658 or MPU6050 board) | ~$4 | Tilting, counting steps, and feeling a shake even in the dark. Needs 4 solder joints. |
 | Vibration motor board | ~$2 | He purrs in your hand. Needs 3 solder joints. |
 | SHT40 temperature sensor | ~$5 | He shivers when it is cold. Needs 4 solder joints. |
-| Key ring or carabiner | ~$1 | Up to 4.8 mm thick. |
+| Key ring or carabiner | ~$1 | Up to 3.5 mm thick. |
 
 You will also need a small Phillips screwdriver, a USB-C cable that carries data, a bit of foam tape and, to check the battery, a multimeter.
 
@@ -42,24 +42,25 @@ Files: [ring](../../hardware/stl/camera_fit.stl) · [front](../../hardware/stl/c
 
 1. Print **the ring**. The screen has to drop in without force and without rattling.
 2. Too tight or too loose? Change the screen size on [the body page](https://tobiager.github.io/stargotchi/#/shell) and download it again.
-3. Print **the front** and **the back**, flat side down as they come. PLA or PETG, 0.2 mm layers, 3 walls, 15% infill, no supports.
+3. Print **the front** and **the back** the way they come: the front stands on its open side, the back lies flat. PLA or PETG, 3 walls, 15% infill, no supports. Use 0.12 mm layers for the front, because all of it shows, and 0.2 for the back.
 
 > [!TIP]
-> Want him see-through? Use clear PETG, dry it first, print slowly and hot. It comes out frosted, not like glass.
+> Going for chrome? [Paint both halves now](https://tobiager.github.io/stargotchi/#/build/metal), before anything goes inside. For a see-through one use clear PETG, dry it first and print slowly and hot: it comes out frosted, not like glass.
 
 [Bambu Lab's settings for clear PETG](https://wiki.bambulab.com/en/knowledge-sharing/transparent-petg)
 
-## 2. Give him a longer eye
+## 2. Fit the eye and the antenna
 
 *5 minutes*
 
-<img src="../steps/eye.png" width="720" alt="Give him a longer eye">
+<img src="../steps/eye.png" width="720" alt="Fit the eye and the antenna">
 
 The camera that comes with the board has a very short cable. Swap it for the one with the 75 mm cable, so it reaches the top of the star.
 
 1. Lift the thin black latch of the connector with a fingernail. It tilts up, it doesn't come off.
 2. Pull the short cable out. Look at which side its metal contacts were facing.
 3. Slide the long cable in, straight and all the way, **with its contacts facing the same side**. Close the latch.
+4. Clip on the little flat **antenna** that came in the board's bag. Rest one side of its round plug on the socket marked for it, then press the other side down until it clicks. Without it he can hardly hear other pets.
 
 > [!WARNING]
 > If the contacts of the new cable are on the other side, don't connect it: it can damage the board. Ask the shop for the right one.
@@ -93,7 +94,7 @@ Before closing anything, make sure he is alive. This is the good part.
 
 1. Turn the screen's power switch on and plug him into a computer with the USB-C cable.
 2. Open [the install page](https://tobiager.github.io/stargotchi/#/install) in Chrome or Edge and press the button. It takes a couple of minutes.
-3. He opens his eyes with a face nobody else has. Show him yours, tap him, clap.
+3. He opens his eyes with a face of his own. Press **Check the parts** on the same page: it tells you whether the camera, the microphone and the touch screen answer.
 
 > [!TIP]
 > Nothing on the screen? Check the KE switch and press the board into its holes again.
@@ -123,7 +124,7 @@ Lay the front half face down on something soft and work from behind.
 
 1. Slide the camera into its cradle in the top point, lens first, until it looks out of its hole. A dot of hot glue behind it keeps it there.
 2. Drop the screen into the round pocket, with the USB-C port towards the gap at the bottom.
-3. Fold the spare camera cable gently. No sharp creases.
+3. Fold the spare camera cable gently, no sharp creases, and let the antenna lie flat against the plastic, away from the battery.
 
 > [!TIP]
 > Put a piece of foam tape between the board and the battery, so nothing sharp can touch it.
@@ -152,10 +153,40 @@ The back has a thin lip that finds its place inside the front. If you have to fo
 Hang him from your bag and take him out. These are the finishing touches.
 
 1. Give him a name and a face on [the pet page](https://tobiager.github.io/stargotchi/#/studio), and send them over the cable.
-2. Is he looking sideways? Type `set rotate 1` in the console of the pet page. Or 2, or 3.
+2. Is he looking sideways? Type `set rotate 1` in [the console](https://tobiager.github.io/stargotchi/#/install/console). Or 2, or 3.
 3. Take a photo and [show him to everybody](https://github.com/tobiager/stargotchi/discussions).
 
 > [!TIP]
 > Want more? A motion sensor, a purr and a sense of cold are described in the extras.
+
+## 9. Turn him into metal
+
+*optional: an afternoon and a day to dry, or a courier*
+
+Two ways. Paint that looks like a mirror, on the body you printed. Or the same body in real steel or aluminium, made by a metal printing service.
+
+### Chrome from a can
+
+1. **Sand** both halves: 220 grit until the layer lines disappear, then 400. Don't sand the edge where the halves meet, or they will stop fitting.
+2. **Prime** with two or three thin coats of filler primer. Sand each one with 400, the last one with 800, wet. Any scratch you can feel now will show in the mirror.
+3. **Gloss black**, two or three thin coats, and let it harden for a full day. It has to look like wet glass: chrome only copies what is underneath.
+4. **Chrome**, from 20 cm, in passes so light that the first one hardly shows. Stop as soon as it turns into a mirror. More paint makes it grey.
+5. Don't touch it for a day, and use gloves after that. Most clear coats dull chrome, so try yours on the test ring first.
+
+> [!WARNING]
+> Paint both halves empty, before the parts go in, with the window, the lens hole and the seam covered with tape. Spray outdoors, with a mask for organic vapours, far from any flame.
+
+### Real metal
+
+1. On [the body page](https://tobiager.github.io/stargotchi/#/shell) choose **For real metal** and download the front and the back. That version is hollow, with a little more air around the parts, because metal comes back up to 0.3 mm off.
+2. Upload both files to a service that prints metal by laser (SLM or DMLS). Ask for **aluminium AlSi10Mg** if you want him light, about 60 g, or **316L stainless steel** if you want the weight, about 170 g. Prices change a lot between services, so get two or three quotes.
+3. It arrives rough, like fine sandpaper. Ask for polishing, or do it yourself: 220, 400, 800 and 1500 grit, then metal polish.
+4. Cut the thread of the four screw holes with an M2 tap and a drop of oil. Steel won't let the screw do it.
+5. Cover the whole inside with polyimide (Kapton) tape and file down every sharp edge before the battery goes in.
+
+> [!WARNING]
+> Bare metal touching the board or the battery is a short circuit, and with lithium that means fire. Tape first, always. Metal also muffles Bluetooth: stick the antenna right behind the glass and expect him to notice others only when they are very close. Nobody has built this version yet, so print it in plastic first and check that everything fits.
+
+Services that print metal, as examples: [Craftcloud](https://craftcloud3d.com/en/lp/metal-3d-printing), [JLC3DP](https://jlc3dp.com/capabilities/3d-printing-service/selective-laser-melting), [Sculpteo](https://sculpteo.com/en/services/metal-3d-printing-service/).
 
 Next: [extras](extras.md) · [the console and the settings](install.md#the-console)

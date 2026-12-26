@@ -33,6 +33,7 @@ void store::load() {
     if (nvs_get_u8(h, "ir", &b) == ESP_OK) cfg.imuRotate = b & 3;
     if (nvs_get_u8(h, "br", &b) == ESP_OK) cfg.bright = b;
     if (nvs_get_u8(h, "fl", &b) == ESP_OK) { cfg.camera = b & 1; cfg.meet = b & 2; cfg.motor = b & 4; }
+    nvs_get_u32(h, "st", &cfg.steps);
     n = sizeof known; if (nvs_get_blob(h, "known", known, &n) == ESP_OK) knownN = n / 4;
     nvs_close(h);
   }
@@ -47,6 +48,7 @@ void store::save() {
   nvs_set_str(h, "name", cfg.name);
   struct { char k[3]; float v; } f[] = {{"sh", cfg.shakeG}, {"lo", cfg.loud}, {"co", cfg.coldC}, {"to", cfg.tempOffset}, {"do", cfg.dozeS}, {"sl", cfg.sleepS}};
   for (auto &x : f) { uint32_t u; memcpy(&u, &x.v, 4); nvs_set_u32(h, x.k, u); }
+  nvs_set_u32(h, "st", cfg.steps);
   nvs_set_u8(h, "ro", cfg.rotate); nvs_set_u8(h, "ir", cfg.imuRotate); nvs_set_u8(h, "br", cfg.bright);
   nvs_set_u8(h, "fl", cfg.camera | cfg.meet << 1 | cfg.motor << 2);
   if (knownN) nvs_set_blob(h, "known", known, knownN * 4);

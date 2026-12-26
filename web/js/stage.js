@@ -1,5 +1,5 @@
 // One star, one 3D canvas, shared by every page that shows him.
-import { T, Ink, buildStar, packedStar, studioLight, fit, shellMaterial, BLUE, calm } from "./scene.js";
+import { T, Ink, buildStar, packedStar, studioLight, room, fit, shellMaterial, FINISHES, calm } from "./scene.js";
 import { Engine } from "./engine.js";
 import { store } from "./lang.js";
 
@@ -12,9 +12,9 @@ async function make() {
   const q = new URLSearchParams(location.search);
   const me = {
     pet: new Engine.Pet(Engine.valid(q.get("p") || "") || Engine.valid(store.get("code") || "") || Engine.defaultCode()),
-    name: (q.get("n") || store.get("name") || "stargotchi").slice(0, 16), finish: q.get("f") || store.get("finish") || "clear",
+    name: (q.get("n") || store.get("name") || "stargotchi").slice(0, 16), finish: [q.get("f"), store.get("finish")].find((f) => FINISHES[f]) || "chrome",
   };
-  const extra = { shake: 0, loudT: 0, cold: 0, loud: 0, touch: null, face: null, gesture: null, gestureT: 0, motion: null, look: null, lookT: 0 };
+  const extra = { temp: 21, noise: 0, tilt: [0, 0], walk: false, battery: 0.8, speed: 1, shake: 0, loudT: 0, cold: 0, loud: 0, touch: null, face: null, gesture: null, gestureT: 0, motion: null, look: null, lookT: 0 };
   const eyes = document.createElement("canvas"); eyes.width = eyes.height = 360;
   const S = { ...me, me, extra, eyes, ok: false, save() { store.set("code", me.pet.code); store.set("name", me.name); store.set("finish", me.finish); } };
 
@@ -22,16 +22,18 @@ async function make() {
   S.kick = (v) => (drag = v);
   /** Lets time pass for him. Every page that shows him calls this once per frame. */
   S.live = (now) => {
-    const ms = Math.min(60, now - last || 16); last = now; const e = extra, s = { temp: 21, battery: 0.8, motion: [0, 0, 1] };
+    const ms = Math.min(60, now - last || 16); last = now; const e = extra, s = { temp: e.temp, battery: e.battery, motion: [e.tilt[0], e.tilt[1], 1] };
     if (e.motion) s.motion = [...e.motion];
     if (e.shake > 0) { e.shake -= ms; s.motion = [Math.sin(now / 22) * 2.6, Math.cos(now / 31) * 1.6, 1]; }
     else if (Math.abs(drag) > 0.05) { s.motion = [drag * (Math.sin(now / 20) > 0 ? 1 : -1), 0, 1]; drag *= 0.93; }
     if (e.cold > 0) { e.cold -= ms; s.temp = -6; }
-    s.loud = e.loud; if (e.loudT > 0) { e.loudT -= ms; s.loud = 1; }
+    s.loud = Math.max(e.loud, e.noise); if (e.loudT > 0) { e.loudT -= ms; s.loud = 1; }
     if (e.touch) s.touch = e.touch;
     if (e.gestureT > 0) { e.gestureT -= ms; s.gesture = e.gesture; } else if (e.sign != null) s.gesture = e.sign;
     if (e.face) s.face = e.face; else if (e.look && now - e.lookT < 1800 && !e.motion && !(e.shake > 0)) s.motion = [e.look[0] * 0.9, e.look[1] * 0.9, 1];
-    me.pet.update(ms, s); me.pet.draw(eyes);
+    const n = e.walk ? Math.ceil(ms / 20) : 1;                                       // a bounce is quicker than a slow computer's frames
+    for (let k = 0; k < e.speed * n; k++) { if (e.walk && !(e.shake > 0)) { e.beat = (e.beat || 0) + ms / n / 1000; s.motion = [e.tilt[0], 1 + 0.32 * Math.sin(e.beat * 6.2832 * 1.85), 0.1]; } me.pet.update(ms / n, s); }
+    me.pet.draw(eyes);
     if (S.tex) S.tex.needsUpdate = true;
     return ms;
   };
@@ -39,16 +41,19 @@ async function make() {
     const canvas = document.createElement("canvas"), r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
     r.toneMapping = T.NoToneMapping; r.transmissionResolutionScale = 0.75;
     const scene = new T.Scene(), camera = new T.PerspectiveCamera(22, 1, 10, 4000), tex = new T.CanvasTexture(eyes); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
-    studioLight(r, scene);
+    const key = studioLight(r, scene, "stage"), envs = { stage: scene.environment };
     const geo = await packedStar(), star = buildStar({ eyes: tex, geo, finish: me.finish });
     scene.add(star.root);
     Object.assign(S, { canvas, r, scene, camera, tex, star, geo, ink: new Ink(r), ok: true });
     S.now = star; S.setFinish = (f) => { me.finish = f; const m = shellMaterial(f); for (const s of [star, S.mine]) if (s) { s.front.children.concat(s.back.children).forEach((o) => (o.material = m)); s.skin = m; } };
+    /** Which photo studio he is standing in: "stage", "blue" or "paper". */
+    S.room = (n) => { scene.environment = envs[n] ||= room(r, n); key.intensity = n === "stage" ? 1.3 : 1.6; };
     S.size = (w, h) => { const d = Math.min(devicePixelRatio || 1, w < 700 ? 2 : 1.75, 2400 / Math.max(w, h)); if (S.w !== w || S.h !== h || S.d !== d) { r.setPixelRatio(d); r.setSize(w, h, false); S.w = w; S.h = h; S.d = d; return true; } };
-    /** Blueprint paper behind him, drawn into the 3D scene so the clear plastic can bend its lines. */
-    S.paper = (w, h, color = BLUE, line = "rgba(255,255,255,.085)", grid = 32) => {
+    /** What's behind him on the pages where he stands still, inside the 3D scene so the clear plastic can bend it. null: whatever the page has. */
+    S.paper = (w, h, color = "#0b0d14", line = "rgba(255,255,255,.055)", grid = 40) => {
+      if (!w) { scene.background?.dispose?.(); scene.background = null; return; }
       const k = Math.min(devicePixelRatio || 1, 1.5), c = document.createElement("canvas"); c.width = w * k; c.height = h * k; const x = c.getContext("2d"); x.scale(k, k);
-      x.fillStyle = color; x.fillRect(0, 0, w, h); x.fillStyle = line; for (let i = 0; i < w; i += grid) x.fillRect(i, 0, 1, h); for (let i = 0; i < h; i += grid) x.fillRect(0, i, w, 1);
+      x.fillStyle = color; x.fillRect(0, 0, w, h); const lamp = x.createRadialGradient(w / 2, h * 0.36, 0, w / 2, h * 0.42, Math.max(w, h) * 0.62); lamp.addColorStop(0, "rgba(150,170,215,.26)"); lamp.addColorStop(1, "rgba(150,170,215,0)"); x.fillStyle = lamp; x.fillRect(0, 0, w, h); x.fillStyle = line; for (let i = 0; i < w; i += grid) x.fillRect(i, 0, 1, h); for (let i = 0; i < h; i += grid) x.fillRect(0, i, w, 1);
       const b = new T.CanvasTexture(c); b.colorSpace = T.SRGBColorSpace; scene.background?.dispose?.(); scene.background = b;
     };
   } catch (err) { console.warn("no 3D here", err); }

@@ -2,6 +2,7 @@
 // The same file runs in the browser (WebAssembly) and on the boards.
 #pragma once
 #include "stargotchi/dna.h"
+#include "stargotchi/steps.h"
 
 namespace sg {
 
@@ -20,6 +21,7 @@ struct Senses {                 // what the board (or the web page) knows right 
 struct Tuning {
   float shakeG = 0.75f, loud = 0.55f, coldC = 10.0f;
   float dozeS = 30, sleepS = 75;    // multiplied by how sleepy he is
+  float rareS = 90;                 // how often a rare effect gets its chance; 0 for never
 };
 
 enum Param : uint8_t {
@@ -39,6 +41,8 @@ class Pet {
   void trigger(Event e);                 // make something happen by hand
   void react(Reaction r, float strength = 1);
   void meet(const Dna &other);           // another pet is close by
+  void playFx(Fx f, float seconds = 5.5f);
+  Fx   fx() const { return fx_; }
   void wakeUp();
 
   Reaction reaction() const { return cur_; }
@@ -56,16 +60,19 @@ class Pet {
   void rows(int &top, int &end) const;   // the part of the screen he covers right now
 
   Tuning tune;
+  StepCounter steps;                     // needs a motion sensor
 
  private:
-  struct Eye { float cx, cy, rx, ry; int side; uint8_t pupil; float ps; };
+  struct Eye {                           // where an eye ended up, for the things around it
+    float cx, cy, rx, ry, k, pivot, open, lid, lidM, px, py; int side; uint32_t acc, ink;
+  };
   struct Blob {                          // everything that isn't an eye body
     int32_t cx, cy, rx, ry, shear, slope; // 1/256 px; shear and slope are 1/256
-    int16_t y0, y1; uint8_t prof, inner, alpha, layer; uint32_t color; bool bar;
+    int16_t y0, y1, pt, n; uint8_t kind, prof, inner, innerY, alpha, layer; uint32_t color;   // kind: 0 profile, 1 bar, 2 polygon
   };
-  struct EyeQ {
-    int32_t cx, cy, rx, ry, shear; int16_t y0, y1, x0, x1;
-    int32_t top, slope, botC, low, lowS; float botQ; int side; int32_t iris; uint8_t finish; uint32_t body, acc, ink;
+  struct EyeQ {                          // an eye, ready to be drawn row by row. All in pixels
+    float ex, ey, rx, ry, c, s, open, pivot, top, topM, low, lowM, mood, moodM, smileY, smileK, px, py, R, asp;
+    int16_t y0, y1, x0, x1; int8_t side; uint8_t finish, kind, poly; bool pupil, shine; uint32_t body, hi, ink;
   };
 
   void idle(uint32_t dt);
@@ -76,6 +83,11 @@ class Pet {
   void addBlob(uint8_t layer, uint8_t prof, float cx, float cy, float rx, float ry, uint32_t color,
                float alpha = 1, float shear = 0, float inner = 0);
   void addBar(uint8_t layer, float cx, float cy, float rx, float ry, float slope, uint32_t color, float alpha = 1);
+  void addPoly(uint8_t layer, const float (*p)[2], int n, float ox, float oy, float sx, float sy, float turn, uint32_t color, float alpha = 1);
+  void addLine(uint8_t layer, float x0, float y0, float x1, float y1, float w, uint32_t color);
+  void addRing(uint8_t layer, float cx, float cy, float rx, float ry, float t, uint32_t color);
+  float edgeTop(const Eye &e, float x) const;
+  void addFx(const Eye &e, float u);
   void addWear(const Eye &l, const Eye &r, float u);
   void addHead(float mid, float top, float u);
   void addMouth(float mid, float y, float u);
@@ -84,6 +96,7 @@ class Pet {
   void rowRGB(int y);
   void rowLayer(int which, int y);
   void rowEye(const EyeQ &q, int y);
+  void rowScreen(int y);
 
   Dna   dna_{};
   Dna   friend_{};
@@ -108,15 +121,17 @@ class Pet {
 
   int   size_ = 240;
   EyeQ  eq_[2];
-  Blob  blob_[96]; int blobs_ = 0;
-  uint32_t cBody_ = 0, cAcc_ = 0, cInk_ = 0, cBack_ = 0;
-  uint16_t covA_[MAX_W], covB_[MAX_W], covE_[MAX_W];
+  Blob  blob_[128]; int blobs_ = 0;
+  float pt_[420][2]; int pts_ = 0;
+  uint32_t cBody_ = 0, cAcc_ = 0, cInk_ = 0, cInk2_ = 0, cBack_ = 0;
+  Fx    fx_ = FX_NONE; float fxT_ = 0, fxLen_ = 0, rareIn_ = 90;
+  uint16_t covA_[MAX_W], covB_[MAX_W];
+  int16_t  lay_[6][MAX_W + 2];
   uint32_t row_[MAX_W];
   int   phase_ = 0;
 };
 
-const char *shapeName(int i);  const char *pupilName(int i);  const char *finishName(int i);
-const char *lidName(int i);    const char *shineName(int i);  const char *duoName(int i);
+const char *pupilName(int i);  const char *finishName(int i); const char *shineName(int i);
 const char *wearName(int i);   const char *headName(int i);   const char *browName(int i);
 const char *cheekName(int i);  const char *mouthName(int i);  const char *reactionName(int i);  const char *eventName(int i);
 }  // namespace sg

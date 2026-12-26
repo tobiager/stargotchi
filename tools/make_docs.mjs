@@ -17,6 +17,8 @@ S.forEach((s, i) => {
   if (s.list) out.push(`| ${t("What", "Qué")} | USD | ${t("Good to know", "Para tener en cuenta")} |`, "|---|---|---|", ...PARTS.map(row), `| **Total** | **~$${Math.round(total())}** | ${t("without shipping or taxes", "sin envío ni impuestos")} |`, "", `${t("Optional", "Opcional")}:`, "", `| ${t("What", "Qué")} | USD | ${t("What for", "Para qué")} |`, "|---|---|---|", ...EXTRAS.map(row), "", md(s.tools), "");
   if (s.files) out.push(t("Files", "Archivos") + `: [${t("ring", "anillo")}](../../hardware/stl/camera_fit.stl) · [${t("front", "frente")}](../../hardware/stl/camera_front.stl) · [${t("back", "tapa")}](../../hardware/stl/camera_back.stl)`, "");
   (s.does || []).forEach((d, k) => out.push(`${k + 1}. ${md(d)}`)); if (s.does) out.push("");
+  for (const p of s.parts || []) out.push(`### ${p.title}`, "", ...p.does.map((d, k) => `${k + 1}. ${md(d)}`), "", `> [!WARNING]`, `> ${md(p.care)}`, "");
+  if (s.links) out.push(`${t("Services that print metal, as examples", "Servicios que imprimen metal, como ejemplo")}: ${s.links.map(([n, u]) => `[${n}](${u})`).join(", ")}.`, "");
   if (s.care) out.push(`> [!WARNING]`, `> ${md(s.care)}`, ""); if (s.tip) out.push(`> [!TIP]`, `> ${md(s.tip)}`, ""); if (s.link) out.push(`[${s.link[0]}](${s.link[1]})`, "");
 });
 out.push(`${t("Next", "Sigue")}: [${t("extras", "extras")}](extras.md) · [${t("the console and the settings", "la consola y los ajustes")}](install.md#${t("the-console", "la-consola")})`, "");

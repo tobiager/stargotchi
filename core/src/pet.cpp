@@ -47,7 +47,7 @@ float Pet::buzz() const {
 
 void Pet::react(Reaction r, float strength) {
   if (r == RE_NOTHING) return;
-  wakeUp();
+  wakeUp(); fx_ = FX_NONE;
   if (r == cur_) { strength_ = clampf(strength_ + 0.15f, 0, 1.4f); curT_ = curT_ > 0.5f ? 0.5f : curT_; again_ = true; return; }
   cur_ = r; curT_ = 0; curLen_ = LENGTH[r]; strength_ = strength; act_ = 0;
   switch (r) {
@@ -74,6 +74,12 @@ void Pet::trigger(Event e) {
   if (e == EV_LOUD || e == EV_SHAKE) s = 1.25f - dna_.trait[TR_COURAGE] * 0.035f;
   if (e == EV_STROKE || e == EV_FACE || e == EV_PEER) s = 0.75f + dna_.trait[TR_AFFECTION] * 0.035f;
   react((Reaction)dna_.react[e], s);
+}
+
+void Pet::playFx(Fx f, float seconds) {
+  if (f >= FX_COUNT) return;
+  fx_ = f; fxT_ = 0; fxLen_ = seconds; act_ = 0;
+  if (f) wakeUp();
 }
 
 void Pet::meet(const Dna &other) {
@@ -104,6 +110,10 @@ void Pet::update(const Senses &s, uint32_t dtMs) {
     shake_ += (sqrtf(dx * dx + dy * dy + dz * dz) - shake_) * clampf(dt * 9, 0, 1);
     if (shake_ > tune.shakeG) { shakeS_ += dt; idleS_ = 0; } else shakeS_ = clampf(shakeS_ - dt * 2, 0, 9);
     if (shakeS_ > 0.35f) { trigger(EV_SHAKE); shakeS_ = 0; }
+    if (const uint32_t n = steps.feed(dtMs, s.ax, s.ay, s.az, shake_ > tune.shakeG)) {
+      idleS_ = 0; v_[P_Y] += 55; joy_ = clampf(joy_ + 0.002f * n, 0, 1);
+      if (steps.today / 1000 != (steps.today - n) / 1000) { playFx(FX_STARS, 6); react(RE_HAPPY); }      // another thousand: a party
+    }
     // Lean is measured against how he usually hangs, so a keychain isn't "tilted" forever.
     const float r = clampf(dt / 6, 0, 1);
     restX_ += (lpx_ - restX_) * r; restY_ += (lpy_ - restY_) * r;
@@ -145,6 +155,11 @@ void Pet::update(const Senses &s, uint32_t dtMs) {
   sleep_ += clampf(want - sleep_, -dt * 3, dt * 0.35f);
 
   if (cur_ != RE_NOTHING && (curT_ += dt) > curLen_) { cur_ = RE_NOTHING; actIn_ = rng_.range(2, 4); }
+  if (fx_ && (fxT_ += dt) > fxLen_) fx_ = FX_NONE;
+  if (tune.rareS > 0 && (rareIn_ -= dt) <= 0) {
+    rareIn_ = tune.rareS * rng_.range(0.6f, 1.4f);
+    if (cur_ == RE_NOTHING && !fx_ && !dozing() && rng_.below(3) == 0) playFx((Fx)(1 + rng_.below(FX_ICE - 1)));
+  }
   idle(dtMs);
   if (s.face && cur_ != RE_DIZZY) { gazeX_ = clampf(s.fx, -1, 1); gazeY_ = clampf(s.fy, -1, 1); gazeIn_ = 0.8f; }
   pose(curT_);
@@ -176,7 +191,7 @@ void Pet::idle(uint32_t dtMs) {
     }
   }
   if (act_) { if ((actT_ += dt) > 2.2f) act_ = 0; return; }
-  if (cur_ != RE_NOTHING || dozing()) return;
+  if (cur_ != RE_NOTHING || fx_ || dozing()) return;
   actIn_ -= dt;
   if (actIn_ <= 0) {
     actIn_ = rng_.range(5, 16 - 9 * energy); actT_ = 0;
@@ -196,7 +211,27 @@ void Pet::pose(float t) {
   if (joy_ > 0.7f) t_[P_SMILE] = (joy_ - 0.7f) * 1.1f;
   if (joy_ < 0.35f) t_[P_LID] = -(0.35f - joy_) * 1.4f;
   if (stress_ > 0.3f) { t_[P_PUPIL] = 1 - stress_ * 0.35f; t_[P_X] += sinf(T * 23) * stress_ * 1.4f; }
-  if (cold_) { tint_ = 0x4FA8FF; t_[P_TINT] = 0.45f; t_[P_OPENL] = t_[P_OPENR] = 0.72f; }
+  if (cold_) { tint_ = 0x4FA8FF; t_[P_TINT] = 0.62f; t_[P_OPENL] = t_[P_OPENR] = 0.72f; }
+
+  if (steps.walking() && cur_ == RE_NOTHING) { t_[P_SMILE] = 0.35f; t_[P_LOOKX] = sinf(T * 1.1f) * 0.4f; t_[P_LOOKY] = -0.2f; }
+
+  // the face that goes with each rare effect
+  if (fx_ && cur_ == RE_NOTHING) {
+    t_[P_LOOK] = 0; t_[P_LOOKX] *= 0.4f; t_[P_LOOKY] *= 0.4f; t_[P_SMILE] = 0; t_[P_LID] = 0;
+    switch (fx_) {
+      case FX_RAINBOW: t_[P_SMILE] = 0.45f; t_[P_PUPIL] = 1.2f; break;
+      case FX_HEARTS: case FX_HEARTBEAT: t_[P_BLUSH] = 0.8f; t_[P_SMILE] = 0.2f; break;
+      case FX_STARS: t_[P_SCALE] = 1.05f; t_[P_Y] = -fabsf(sinf(T * 5)) * 6; break;
+      case FX_GLITCH: case FX_RGB: case FX_STATIC: t_[P_X] = sinf(T * 41) * 1.6f; break;
+      case FX_HYPNO: case FX_LOADING: case FX_GALAXY: t_[P_LOOKX] = t_[P_LOOKY] = 0; t_[P_OPENL] = t_[P_OPENR] = 1.05f; break;
+      case FX_DERP: t_[P_LOOKX] = 0; t_[P_LOOKY] = -0.2f; t_[P_ROLL] = sinf(T * 3) * 0.06f; break;
+      case FX_CRY: t_[P_LID] = -0.8f; t_[P_LOOKY] = 0.4f; t_[P_PUPIL] = 1.25f; break;
+      case FX_LAUGH: t_[P_SMILE] = 1.05f; t_[P_Y] = sinf(T * 22) * 5; break;
+      case FX_SHOCKED: t_[P_PUPIL] = 0.45f; t_[P_OPENL] = t_[P_OPENR] = 1.12f; t_[P_LOOKX] = t_[P_LOOKY] = 0; break;
+      case FX_DISCO: t_[P_ROLL] = sinf(T * 7) * 0.1f; t_[P_Y] = -fabsf(sinf(T * 7)) * 7; break;
+      default: break;
+    }
+  }
 
   // little idle habits
   if (act_) {
@@ -249,7 +284,7 @@ void Pet::pose(float t) {
       if (rng_.unit() < 0.09f) emit(PK_HEART, rng_.range(-75, 75), 70, rng_.range(-8, 8), -42, 2.2f, rng_.range(6, 10), 0xFF4D79);
       break;
     case RE_ANGRY:
-      tint_ = 0xFF2A1F; t_[P_TINT] = 0.6f * on; t_[P_LID] = 0.75f * on; t_[P_OPENL] = t_[P_OPENR] = 0.74f; t_[P_PUPIL] = 0.75f;
+      tint_ = 0xFF2A1F; t_[P_TINT] = 0.8f * on; t_[P_LID] = 0.75f * on; t_[P_OPENL] = t_[P_OPENR] = 0.74f; t_[P_PUPIL] = 0.75f;
       t_[P_X] = sinf(T * 40) * 2.2f * clampf(1 - q * 1.5f, 0, 1); t_[P_LOOKX] = 0; t_[P_LOOKY] = 0.1f; t_[P_SQUASH] = 0.06f;
       break;
     case RE_SAD:
@@ -323,12 +358,9 @@ void Pet::particles(float dt) {
 }
 
 #define NAMES(fn, mask, ...) const char *fn(int i) { static const char *N[] = {__VA_ARGS__}; return N[i & mask]; }
-NAMES(shapeName, 15, "orb","pill","block","gumdrop","bean","almond","kite","hex","drop","shield","star","heart","moon","slim","wide","pixel")
-NAMES(pupilName, 15, "dot","big","slit","goat","spark","star","heart","gem","ring","plus","moon","none","pixel","toon","half","tiny")
-NAMES(finishName, 15, "flat","fade","rim","split","stripes","galaxy","holo","pixels","iris","target","hollow","glow","rays","swirl","checker","comic")
-NAMES(lidName, 15, "open","sleepy","grumpy","puppy","sly","smug","skeptic","squint","feline","sideeye","shock","derp","drowsy","cheeky","crossed","dreamy")
-NAMES(shineName, 7, "dot","none","bubble","window","crescent","star","double","heart")
-NAMES(duoName, 7, "twins","swap","opposite","small","pinhole","lazy","hollow","odd")
+NAMES(pupilName, 15, "auto","dot","big","slit","donut","plus","star","moon","heart","toon","gem","spark","goat","pixel","clover","none")
+NAMES(finishName, 15, "solid","glow","ring","split","stripes","sparkle","holo","pixels","target","hollow","plasma","rays","swirl","checker","comic","iris")
+NAMES(shineName, 7, "auto","none","bubble","window","crescent","star","double","heart")
 NAMES(wearName, 15, "none","lashes","eyeliner","glasses","square","shades","monocle","patch","scar","hearts","stars","visor","bandaid","goggles","mask","cinema")
 NAMES(headName, 15, "none","halo","horns","cat","bunny","crown","antenna","bow","flower","party","cap","beanie","unicorn","sprout","flame","headphones")
 NAMES(browName, 7, "none","soft","thick","angry","worried","raised","flat","notched")

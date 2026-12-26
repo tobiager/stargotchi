@@ -19,7 +19,7 @@ El hueco de la carcasa está pensado para la versión **con estuche** (SKU 31262
 1. Conectá la placa e [instalá el software](install.md). Tendría que abrir los ojos.
 2. En la consola escribí `status`. Tiene que decir `motion QMI8658`, `touch ok` y `sound ok`. Sacudilo.
 3. **Revisá la ficha de la batería con un multímetro** contra la marca `+` de la placa antes de enchufarla. Hay fichas iguales cableadas al revés. Leé también [el paso de la batería](build.md#5-ponele-el-corazón).
-4. Imprimí [el anillo](../../hardware/stl/amoled_fit.stl) y fijate que la placa entre. Después [el frente](../../hardware/stl/amoled_front.stl) y [la tapa](../../hardware/stl/amoled_back.stl), apoyados sobre el lado plano, sin soportes.
+4. Imprimí [el anillo](../../hardware/stl/amoled_fit.stl) y fijate que la placa entre. Después [el frente](../../hardware/stl/amoled_front.stl) y [la tapa](../../hardware/stl/amoled_back.stl), como vienen, sin soportes.
 5. Apoyá la placa con el USB-C en el valle de abajo, cinta de espuma, batería, tapa y cuatro tornillos.
 6. Si quedó cabeza abajo, escribí `set rotate 2`. Esta pantalla solo gira media vuelta, así que montala con el USB-C arriba o abajo.
 

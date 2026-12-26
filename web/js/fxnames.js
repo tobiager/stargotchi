@@ -1,0 +1,3 @@
+// The rare effects, in the order of core/include/stargotchi/looks.h.
+import { t } from "./lang.js";
+export const FX = () => [null, t("Rainbow", "Arcoíris"), t("Heart eyes", "Corazones"), t("Starry", "Estrellas"), "Glitch", t("Hypnosis", "Hipnosis"), t("Loading", "Cargando"), "Error 404", "Derp", t("Tears", "Lágrimas"), t("Laughing fit", "Ataque de risa"), t("Shock", "Shock"), t("Game over", "Game over"), t("Galaxy", "Galaxia"), t("Heartbeat", "Latidos"), t("On fire", "En llamas"), "RGB split", "Matrix", t("Hyperspace", "Hiperespacio"), t("Ice cold", "Congelado"), t("Daydream", "Soñando"), t("Disco", "Disco"), t("No signal", "Sin señal")];

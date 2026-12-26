@@ -1,6 +1,7 @@
 // The moving ink drawings of the manual. One scene, one canvas, any step.
-import { T, Ink, buildStar, packedStar, explode, fit, snap, ease, calm, INK, YELLOW } from "./scene.js";
+import { T, Ink, buildStar, packedStar, explode, fit, snap, ease, calm } from "./scene.js";
 import { Engine } from "./engine.js";
+const MINT = "#3df2b0";
 
 export async function makeDrawing({ alpha = true } = {}) {
   await Engine.load();
@@ -20,7 +21,7 @@ export async function makeDrawing({ alpha = true } = {}) {
     for (const n of names) for (const g of groups(n)) { g.position.copy(g.home); g.rotation.set(0, n === "ring" ? 0.14 : 0, 0); g.visible = s.show === "all" ? n !== "cable" : (s.show || ["front", "back"]).includes(n); }
     for (const [n, d] of Object.entries(s.from || {})) groups(n).forEach((g, i) => { const late = n === "screws" ? 0.35 + i * 0.12 : 0, q = 1 - snap((u - late) / (n === "screws" ? 0.3 : 1)); g.position.x += d[0] * q; g.position.y += d[1] * q; g.position.z += d[2] * q; });
     if (s.print) {                                           // both halves on the printer's bed, growing from it
-      star.front.rotation.set(Math.PI, 0, 0); star.front.position.set(-44, 2, k.h); star.back.position.set(44, -4, k.h);
+      star.front.position.set(-44, -2, 0); star.back.position.set(44, -2, k.h);
     }
     const [bw, bh, cx, cy] = s.box; root.rotation.set(s.turn[0] + drag[1], s.turn[1] + drag[0], s.turn[2]);
     fit(camera, w, h, bw, bh, cx, cy); root.updateMatrixWorld(true);
@@ -29,7 +30,7 @@ export async function makeDrawing({ alpha = true } = {}) {
     r.setPixelRatio(dpr); r.setSize(w, h, false); pose(step, u, w, h);
     const s = step.scene, hot = (s.hot || []).flatMap(groups); r.setClearAlpha(0); r.setRenderTarget(null); r.clear();
     ink.cut = s.print ? 0.6 + u * (k.h + 3) : null;
-    ink.draw(scene, camera, { ink: INK, base: "#ffffff", dim: "#d9e2f7", hot: YELLOW, hotOnes: s.print ? [star.front, star.back] : hot, width: 1.5, ...o });
+    ink.draw(scene, camera, { ink: "#ffffff", base: "#2c5df0", dim: "#1c48cf", hot: MINT, hotOnes: s.print ? [star.front, star.back] : hot, width: 1.5, ...o });
     if (s.eyes && star.screen.visible) { face.matrix.copy(star.face.matrixWorld); const a = r.autoClear; r.autoClear = false; r.clearDepth(); r.render(only, camera); r.autoClear = a; }
   }
   return {

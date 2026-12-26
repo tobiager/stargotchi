@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://tobiager.github.io/stargotchi/"><img src="media/banner.gif" width="100%" alt="Stargotchi: a see-through star keychain with a round screen, two glowing eyes and a camera"></a>
+  <a href="https://tobiager.github.io/stargotchi/"><img src="media/banner.gif" width="100%" alt="Stargotchi: a chrome star with a round screen for a face turns into its own blueprint, comes apart and wakes up again"></a>
 </p>
 
 <h3 align="center">Build a star that looks back at you.</h3>
@@ -12,6 +12,7 @@
 <p align="center">
   <a href="https://tobiager.github.io/stargotchi/"><b>Website</b></a> ·
   <a href="https://tobiager.github.io/stargotchi/#/build"><b>Build him</b></a> ·
+  <a href="https://tobiager.github.io/stargotchi/#/eyes"><b>30,720 faces</b></a> ·
   <a href="https://tobiager.github.io/stargotchi/#/studio"><b>Design yours</b></a> ·
   <a href="https://github.com/tobiager/stargotchi/discussions"><b>Show and tell</b></a> ·
   <a href="README.es.md">Español</a>
@@ -19,9 +20,9 @@
 
 <p align="center">
   <a href="https://github.com/tobiager/stargotchi/actions/workflows/ci.yml"><img src="https://github.com/tobiager/stargotchi/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
-  <img src="https://img.shields.io/badge/chip-ESP32--S3-102aa0" alt="ESP32-S3">
-  <img src="https://img.shields.io/badge/solder_joints-0-ffd23f" alt="0 solder joints">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-1747c9" alt="MIT licence"></a>
+  <img src="https://img.shields.io/badge/chip-ESP32--S3-1646d6" alt="ESP32-S3">
+  <img src="https://img.shields.io/badge/solder_joints-0-3df2b0" alt="0 solder joints">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-07080c" alt="MIT licence"></a>
 </p>
 
 ## He notices
@@ -33,14 +34,19 @@
 | Shake him | gets dizzy, and after a while, angry |
 | Shout | jumps |
 | Stroke his screen | melts |
+| Walk with him | counts your steps and throws a party every thousand ([with a motion sensor](docs/en/extras.md#movement)) |
 | Ignore him | dozes off |
 | Pass near somebody else's | they greet over Bluetooth and borrow each other's eyes |
 
-Each one makes up his own face the first time he wakes up. There are over a trillion, before colours: 16 eye shapes, 16 patterns, 16 looks from grumpy to dreamy, hats, glasses, eyebrows, mouths. Or [design it yourself](https://tobiager.github.io/stargotchi/#/studio), meet him in the browser and send him over USB.
+And every few minutes, something rare: galaxy eyes, a glitch, hearts, the Matrix. There are 22.
 
-<p align="center"><img src="media/eyes.png" width="100%" alt="Forty faces: cat eyes, hollow eyes, heart pupils, glasses, hats, scars and more"></p>
+## 30,720 faces
 
-<p align="center"><img src="media/reactions.gif" width="720" alt="Eight pets, each with a different face, reacting"><br><sub>Drawn by the same code that runs on the star.</sub></p>
+The first time he wakes up he is born with one of them: 80 palettes, 24 looks from grumpy to dreamy and 16 things to wear. Some come up once in millions. [See them all](https://tobiager.github.io/stargotchi/#/eyes), or [mix your own](https://tobiager.github.io/stargotchi/#/studio) with more pupils, patterns, hats and mouths, try him out in the browser and send him over USB.
+
+<p align="center"><img src="media/eyes.png" width="100%" alt="Fifty-five faces: cat eyes, hollow eyes, star pupils, sunglasses, crowns, scars and more"></p>
+
+<p align="center"><img src="media/reactions.gif" width="820" alt="Twelve pets, each with a different face, reacting: happy, in love, dizzy, galaxy, matrix, disco and more"><br><sub>Drawn by the same code that runs on the star.</sub></p>
 
 ## Build him
 
@@ -58,13 +64,20 @@ Five things to buy, eight steps, and a drawing for each one that you can turn wi
 
 **[Open the manual →](https://tobiager.github.io/stargotchi/#/build)** or [read it here](docs/en/build.md). Prefer a sharper screen to a camera? There is [an AMOLED star](docs/en/amoled.md) too.
 
-## Make the body yours
+## Make him out of metal
 
-He doesn't have to be a star. Pick one of 22 bodies [in the browser](https://tobiager.github.io/stargotchi/#/shell), **draw one with your finger, use an emoji, or trace a picture of your cat**. Choose the size and the plastic, engrave a name on the back, and download files that print with no supports.
+The body swells like a foil balloon, so chrome looks like chrome. Two ways to get there, both in [the guide](docs/en/build.md#9-turn-him-into-metal):
+
+- **Paint it**: print it, sand it, prime it, gloss black, chrome from a can.
+- **Have it made**: a hollow version of the same body, about 170 g in stainless steel or 60 g in aluminium, ready to upload to a metal printing service.
+
+## Six bodies, or yours
+
+Star, heart, cat, ghost, bunny or flower. Or **draw one with your finger, use an emoji, or trace a picture of your cat** [in the browser](https://tobiager.github.io/stargotchi/#/shell). Choose the size, engrave a name on the back, and download files that print with no supports.
 
 The page keeps room for the screen, the camera, the battery and the screws by itself, so whatever you draw can be built. [How that works](docs/en/how-it-works.md). The star is ready made in [`hardware/stl`](hardware/stl).
 
-<p align="center"><img src="media/bodies.png" width="100%" alt="Bodies in different plastics: star, cat, ghost, heart, frog and more"></p>
+<p align="center"><img src="media/bodies.png" width="100%" alt="Six metal bodies: a chrome star, a rose gold heart, an iridescent cat, a black ghost, a gold bunny and a steel flower"></p>
 
 ## Where this is
 
@@ -73,9 +86,9 @@ The page keeps room for the screen, the camera, the battery and the screws by it
 | Engine | works, with tests |
 | Website | works |
 | Program for the star | compiles for both boards, **not yet run on a real one** |
-| Bodies | 106 shapes and sizes checked on the computer on every push: closed, in one piece, with room for the parts. **Not yet printed** |
+| Bodies | 48 shapes and sizes checked on the computer on every push: closed, in one piece, with room for the parts and no thin walls. **Not yet printed, in plastic or metal** |
 
-The first build is on its way. If you go first, print the ring before the rest and [tell us what happened](https://github.com/tobiager/stargotchi/discussions): a photo of a real one is worth more than any code right now.
+If you go first, print the ring before the rest and [tell us what happened](https://github.com/tobiager/stargotchi/discussions): a photo of a real one is worth more than any code right now.
 
 ## Look inside
 

@@ -8,7 +8,10 @@
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 
+#include <math.h>
+
 sg::Pet pet;
+Rehearsal pretend = {NAN, -1, 0, 0};
 static SemaphoreHandle_t lock;
 void petLock()   { xSemaphoreTake(lock, portMAX_DELAY); }
 void petUnlock() { xSemaphoreGive(lock); }
@@ -39,18 +42,31 @@ static void live(void *) {
     const Seen v = vision::latest();
     s.face = v.face; s.fx = v.x; s.fy = v.y; s.gesture = v.gesture;
 
+    if (!isnan(pretend.temp)) { s.hasTemp = true; s.tempC = pretend.temp; }
+    if (pretend.loud >= 0) s.loud = pretend.loud;
+    if (pretend.walkMs) {
+      static float t = 0; t += ms * 0.001f; s.hasMotion = true; s.ax = 0; s.ay = 1 + 0.32f * sinf(6.2832f * 1.85f * t); s.az = 0;
+      pretend.walkMs = pretend.walkMs > ms ? pretend.walkMs - ms : 0;
+    }
+
     petLock();
+    if (pretend.demo) {                                                    // everything he can do, one after another
+      static uint32_t t = 9999; t += ms;
+      if (t > 3400) { const int k = pretend.demo++; t = 0; if (k < sg::RE_COUNT) pet.react((sg::Reaction)k); else if (k - sg::RE_COUNT + 1 < sg::FX_COUNT) pet.playFx((sg::Fx)(k - sg::RE_COUNT + 1), 3.2f); else { pretend.demo = 0; t = 9999; } }
+    }
     pet.tune.shakeG = cfg.shakeG; pet.tune.loud = cfg.loud; pet.tune.coldC = cfg.coldC; pet.tune.dozeS = cfg.dozeS; pet.tune.sleepS = cfg.sleepS;
     sg::Dna d;
     if (meet::take(d)) { pet.meet(d); store::addFriend(dnaId(d)); }
     if (vision::takeShake() && !s.hasMotion) pet.trigger(sg::EV_SHAKE);     // no motion sensor: he sees the room spin
     pet.update(s, ms);
     pet.prepare(board::SCREEN);
+    const uint32_t walked = pet.steps.today;
     const float buzz = pet.buzz();
     const bool asleep = pet.asleep(), dozing = pet.dozing();
     display::show(pet);
     petUnlock();
 
+    if (walked < cfg.steps || walked >= cfg.steps + 200) { cfg.steps = walked; store::save(); }        // now and then, so flash memory lasts
     sensors::buzz(buzz);
     display::brightness(asleep ? 0.08f : dozing ? 0.35f : 1);
     vision::pace(dozing);
@@ -66,7 +82,7 @@ extern "C" void app_main() {
   console::begin();
   display::begin();
   sensors::begin();
-  pet.begin(cfg.dna, esp_random());
+  pet.begin(cfg.dna, esp_random()); pet.steps.today = cfg.steps;
   meet::begin();
   if (vision::begin()) ESP_LOGI("main", "camera on");
   xTaskCreatePinnedToCore(live, "live", 8 * 1024, nullptr, 5, nullptr, CONFIG_FREERTOS_NUMBER_OF_CORES - 1);

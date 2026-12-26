@@ -2,7 +2,7 @@
 
 ← [Todas las guías](README.md)
 
-Empezá por `status` en la [consola](install.md#la-consola): dice qué encuentra y qué no.
+Empezá por `hw` en la [consola](install.md#la-consola), o por el botón *Revisar las piezas* de [la página de instalación](https://tobiager.github.io/stargotchi/?lang=es#/install): dice qué piezas contestan.
 
 | Qué pasa | Qué mirar |
 |---|---|
@@ -19,9 +19,9 @@ Empezá por `status` en la [consola](install.md#la-consola): dice qué encuentra
 | La estrella no cierra | Las placas y las baterías varían. Medí lo que va adentro y poné esa profundidad en [la página de la carcasa](https://tobiager.github.io/stargotchi/#/shell) |
 | La pantalla baila o no entra | Cambiá el hueco de la pantalla en esa misma página, de a 0,2 mm, e imprimí solo el anillo hasta que ande |
 | Nunca se duerme | Hay mucho ruido: `set loud 0.8` |
-| Dos estrellas se ignoran | Acercalas y revisá que las dos tengan `meet on`. Se saludan una vez cada diez minutos |
+| Dos estrellas se ignoran | ¿Está enganchada la antenita en la placa? Después acercalas y revisá que las dos tengan `meet on`. Se saludan una vez cada diez minutos |
 | `ERR that code has a typo in it` | Copialo de nuevo. |
 | `battery unknown` | Llavecita KE en ON |
 | Se calienta | Algo de calor al cargar o con la cámara prendida es esperable. Si no podés dejar el dedo apoyado, desconectalo y buscá un corto |
 
-¿Sigue sin andar? Abrí un issue con una foto y todo lo que muestra `status`.
+¿Sigue sin andar? Abrí un issue con una foto y todo lo que muestran `status` y `hw`.

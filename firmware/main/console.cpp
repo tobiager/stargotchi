@@ -8,6 +8,7 @@
 #include "esp_system.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
@@ -18,7 +19,13 @@ static void help() {
        "dna [code]        show his DNA, or give him a new one from the editor\n"
        "roll              a surprise new look\n"
        "name <text>       up to 16 letters\n"
+       "look <n>          one of the 30720 faces of the gallery, by its number\n"
        "do <reaction>     nothing dizzy shiver startled happy love angry sad laugh wink party cool shy yawn curious battery\n"
+       "fx <effect>       rainbow hearts stars glitch hypno loading error derp cry laugh shocked dead galaxy heartbeat fire rgb matrix warp ice dream disco static\n"
+       "demo [off]        everything he can do, one after another\n"
+       "hw                checks every part\n"
+       "pretend temp <C>  or: sound <0..1>, walk <seconds>, off\n"
+       "steps [n]         how far he has walked with you\n"
        "set <key> <n>     shake loud cold tempoffset doze sleep bright rotate imurotate\n"
        "camera on|off     meet on|off     motor on|off\n"
        "defaults          forget everything, friends included, and start again");
@@ -27,7 +34,7 @@ static void help() {
 static void status() {
   char code[DNA_CODE_LEN + 1];
   petLock(); const Reaction r = pet.reaction(); const float joy = pet.joy(); const bool zz = pet.asleep(); dnaToCode(cfg.dna, code); petUnlock();
-  printf("STARGOTCHI %s %s\nname     %s\ndna      %s\ndoing    %s%s\njoy      %d%%\nfriends  %d\n", esp_app_get_description()->version, board::NAME, cfg.name, code, reactionName(r), zz ? " (asleep)" : "", (int)(joy * 100), store::friends());
+  printf("STARGOTCHI %s %s\nname     %s\ndna      %s\ndoing    %s%s\njoy      %d%%\nfriends  %d\nsteps    %lu\n", esp_app_get_description()->version, board::NAME, cfg.name, code, reactionName(r), zz ? " (asleep)" : "", (int)(joy * 100), store::friends(), (unsigned long)pet.steps.today);
   sensors::report();
   printf("camera   %s\nmeet     %s\nmotor    %s\n", vision::state(), cfg.meet ? "on" : "off", cfg.motor ? "on" : "off");
   printf("set      shake %.2f  loud %.2f  cold %.1f  tempoffset %.1f  doze %.0f  sleep %.0f  bright %d  rotate %d  imurotate %d\n",
@@ -59,6 +66,26 @@ static void run(char *line) {
   } else if (!strcasecmp(cmd, "do") && arg) {
     for (int i = 0; i < RE_COUNT; i++) if (!strcasecmp(arg, reactionName(i))) { petLock(); pet.react((Reaction)i); petUnlock(); printf("OK %s\n", arg); return; }
     puts("ERR he doesn't know that one, try: help");
+  } else if (!strcasecmp(cmd, "fx") && arg) {
+    for (int i = 0; i < FX_COUNT; i++) if (!strcasecmp(arg, fxName(i))) { petLock(); pet.playFx((Fx)i, 6); petUnlock(); printf("OK %s\n", arg); return; }
+    puts("ERR he doesn't know that one, try: help");
+  } else if (!strcasecmp(cmd, "look") && arg) {
+    const long n = atol(arg);
+    if (n < 1 || n > (long)NUM_LOOKS) printf("ERR a number from 1 to %lu\n", (unsigned long)NUM_LOOKS); else newDna(lookDna(n - 1));
+  } else if (!strcasecmp(cmd, "demo")) { pretend.demo = arg && !strcasecmp(arg, "off") ? 0 : 1; puts("OK demo");
+  } else if (!strcasecmp(cmd, "hw")) { sensors::parts(); puts("OK hw");
+  } else if (!strcasecmp(cmd, "steps")) {
+    petLock(); if (arg) { pet.steps.today = cfg.steps = strtoul(arg, nullptr, 10); } const unsigned long n = pet.steps.today; petUnlock();
+    if (arg) store::save();
+    printf("OK steps %lu\n", n);
+  } else if (!strcasecmp(cmd, "pretend") && arg) {
+    char *what = strtok(arg, " "), *val = strtok(nullptr, " ");
+    if (!strcasecmp(what, "off")) pretend = {NAN, -1, 0, 0};
+    else if (!strcasecmp(what, "temp") && val) pretend.temp = limit(atof(val), -40, 85);
+    else if (!strcasecmp(what, "sound") && val) pretend.loud = limit(atof(val), 0, 1);
+    else if (!strcasecmp(what, "walk")) pretend.walkMs = limit(val ? atof(val) : 10, 1, 600) * 1000;
+    else { puts("ERR like this: pretend temp -5"); return; }
+    printf("OK pretend %s\n", what);
   } else if (!strcasecmp(cmd, "set") && arg) {
     char *key = strtok(arg, " "), *val = strtok(nullptr, " ");
     if (!key || !val) { puts("ERR like this: set loud 0.6"); return; }

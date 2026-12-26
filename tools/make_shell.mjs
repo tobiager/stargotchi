@@ -11,7 +11,7 @@ const closed = (m) => {                          // every edge shared by exactly
   return [...n.values()].every((c) => c === 2);
 };
 const slim = (m) => {
-  if (opt) for (const e of [0.012, 0.01, 0.014, 0.008, 0.006, 0.004]) { const t = { ...m, index: opt.simplify(m.index, m.position, 3, 3000, e, ["ErrorAbsolute"])[0] }; if (closed(t)) return t; }
+  if (opt) for (const e of [0.012, 0.01, 0.014, 0.016, 0.011, 0.013, 0.018, 0.009, 0.02, 0.008, 0.007, 0.006, 0.005, 0.004, 0.003]) { const t = { ...m, index: opt.simplify(m.index, m.position, 3, 3000, e, ["ErrorAbsolute"])[0] }; if (closed(t)) return t; }
   return m;
 };
 const [out = "hardware/stl", ...rest] = process.argv.slice(2);

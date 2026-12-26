@@ -1,7 +1,7 @@
 // The body somebody chose: remembered on this device, sent in links, and built in 3D when a page needs it.
 import { store, t } from "./lang.js";
-import { T, buildStar } from "./scene.js";
-import { SHAPES } from "./shell.js";
+import { T, buildStar, packed } from "./scene.js";
+import { SHAPES, settings, volume } from "./shell.js";
 import { packPath, readPath } from "./bodies.js";
 
 const FRESH = { board: "camera", shape: "star", size: 1, loop: true, camera: true, text: "STARGOTCHI" };
@@ -19,8 +19,10 @@ export const me = { ...FRESH, ...kept, ...(fromLink(new URLSearchParams(location
 if (me.shape === "own" && !me.path) me.shape = "star";
 export const save = () => store.set("body", JSON.stringify(me));
 /** Only what shell.js needs. */
-export const clean = () => { const o = { ...me }; if (o.board === "amoled") o.camera = false; if (o.shape !== "own") for (const k of ["path", "ox", "oy"]) delete o[k]; for (const k of ["pocket", "window", "depth", "usb", "eye"]) if (!(o[k] > 0)) delete o[k]; return o; };
-export const plain = () => { const o = clean(); return o.shape === "star" && o.size === 1 && o.camera && o.loop && o.board === "camera" && !o.pocket && !o.window && !o.depth && !o.usb && o.text === FRESH.text; };
+export const clean = () => { const o = { ...me }; if (o.board === "amoled") o.camera = false; if (o.shape !== "own") for (const k of ["path", "ox", "oy"]) delete o[k]; delete o.window; for (const k of ["pocket", "depth", "usb", "eye"]) if (!(o[k] > 0)) delete o[k]; return o; };
+/** One of the ready-made bodies, with nothing changed. */
+export const stock = () => { const o = clean(); return SHAPES.includes(o.shape) && !o.eye && o.size === 1 && o.camera && o.loop && o.board === "camera" && !o.metal && !o.pocket && !o.depth && !o.usb && o.text === FRESH.text; };
+export const plain = () => stock() && me.shape === "star";
 
 let worker, n = 0; const jobs = {};
 export const ask = (parts, step, stl) => new Promise((ok, no) => {
@@ -29,12 +31,12 @@ export const ask = (parts, step, stl) => new Promise((ok, no) => {
 });
 let made = "", turn = 0;
 /** Puts the chosen body in the scene as S.mine. Returns its measurements, or null if a newer request overtook this one. */
-export async function build(S, step = innerWidth < 860 ? 0.75 : 0.6) {
-  const key = JSON.stringify(clean()) + step; if (key === made && S.mine) return S.mine.info; const mine = ++turn, d = await ask(["front", "back"], step); if (mine !== turn) return null;
-  const info = { size: d.size, cm3: d.cm3 }; if (!S.ok) return info; made = key;
-  const geo = Object.fromEntries(["front", "back"].map((p) => { const g = new T.BufferGeometry(), m = d.out[p]; g.setAttribute("position", new T.BufferAttribute(m.position, 3)); g.setAttribute("normal", new T.BufferAttribute(m.normal, 3)); g.setIndex(new T.BufferAttribute(m.index, 1)); return [p, g]; }));
-  const shown = S.mine ? S.mine.root.visible : false; if (S.mine) { S.scene.remove(S.mine.root); S.mine.root.traverse((o) => o.geometry?.dispose()); }
-  S.mine = buildStar({ shell: clean(), geo, finish: S.me.finish, eyes: S.tex }); S.mine.info = info; S.mine.root.visible = shown; S.scene.add(S.mine.root); return info;
+export async function build(S, step = innerWidth < 860 ? 0.7 : 0.5) {
+  const key = JSON.stringify(clean()) + step; if (key === made && S.mine) return S.mine.info; const mine = ++turn, ready = stock() ? await packed(me.shape) : null, d = ready ? null : await ask(["front", "back"], step); if (mine !== turn) return null; const q = settings(clean());
+  const info = ready ? { size: [q.x1 - q.x0, q.y1 - q.y0, 2 * q.h], cm3: [ready.front, ready.back].reduce((a, g) => a + volume({ position: g.attributes.position.array, index: g.index.array }) / 1000, 0) } : { size: d.size, cm3: d.cm3 }; if (!S.ok) return info; made = key;
+  const geo = ready || Object.fromEntries(["front", "back"].map((p) => { const g = new T.BufferGeometry(), m = d.out[p]; g.setAttribute("position", new T.BufferAttribute(m.position, 3)); g.setAttribute("normal", new T.BufferAttribute(m.normal, 3)); g.setIndex(new T.BufferAttribute(m.index, 1)); return [p, g]; }));
+  const shown = S.mine ? S.mine.root.visible : false; if (S.mine) { S.scene.remove(S.mine.root); if (!S.mine.stock) S.mine.root.traverse((o) => o.geometry?.dispose()); }
+  S.mine = buildStar({ shell: clean(), geo, finish: S.me.finish, eyes: S.tex }); S.mine.info = info; S.mine.stock = !!ready; S.mine.root.visible = shown; S.scene.add(S.mine.root); return info;
 }
 /** Shows one of the two stars in the scene and hides the other. */
 export function show(S, star) { if (!S.ok) return; S.star.root.visible = star === S.star; if (S.mine) S.mine.root.visible = star === S.mine; S.now = star; }

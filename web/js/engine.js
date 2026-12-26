@@ -39,29 +39,43 @@ class Pet {
   get reaction() { return X.pet_reaction(this.p); }
   get asleep() { return X.pet_asleep(this.p); }
   get buzz() { return X.pet_buzz(this.p); }
+  /** 0 common, 1 rare, 2 very rare, 3 legendary, 4 one of a kind. */
   get rarity() { return X.pet_rarity(this.p); }
-  get rarer() { return X.pet_rarer(this.p); }
+  /** Position in the gallery, or -1 when he has something of his own. */
+  get look() { return X.pet_look(this.p); }
+  /** One in how many newborns has this look. 0: nobody. */
+  get odds() { return X.pet_odds(this.p) >>> 0; }
+  fx(n, seconds = 5.5) { X.pet_fx(this.p, n, seconds); }
+  get effect() { return X.pet_fx_now(this.p); }
+  /** Seconds between chances of a rare effect by itself. 0: never. */
+  set rare(s) { X.pet_rare(this.p, s); }
+  tune({ shake = 0.75, loud = 0.55, cold = 10, doze = 30, sleep = 75 } = {}) { X.pet_tune(this.p, shake, loud, cold, doze, sleep); }
+  get steps() { return X.pet_steps(this.p) >>> 0; }
+  set steps(n) { X.pet_set_steps(this.p, n); }
+  get walking() { return !!X.pet_walking(this.p); }
   free() { X.pet_free(this.p); }
 }
 
 export const Engine = {
   Pet,
-  // Every look he can have, in the order of the names in core/src/pet.cpp. The position is his gene's number.
+  // Every look he can have, in the order of the names in core/src. The position is his gene's number.
   LOOKS: {
-    shape: "orb pill block gumdrop bean almond kite hex drop shield star heart moon slim wide pixel".split(" "),
-    pupil: "dot big slit goat spark star heart gem ring plus moon none pixel toon half tiny".split(" "),
-    finish: "flat fade rim split stripes galaxy holo pixels iris target hollow glow rays swirl checker comic".split(" "),
-    lid: "open sleepy grumpy puppy sly smug skeptic squint feline sideeye shock derp drowsy cheeky crossed dreamy".split(" "),
-    shine: "dot none bubble window crescent star double heart".split(" "),
-    duo: "twins swap opposite small pinhole lazy hollow odd".split(" "),
+    pupil: "auto dot big slit donut plus star moon heart toon gem spark goat pixel clover none".split(" "),
+    finish: "solid glow ring split stripes sparkle holo pixels target hollow plasma rays swirl checker comic iris".split(" "),
+    shine: "auto none bubble window crescent star double heart".split(" "),
     wear: "none lashes eyeliner glasses square shades monocle patch scar hearts stars visor bandaid goggles mask cinema".split(" "),
     head: "none halo horns cat bunny crown antenna bow flower party cap beanie unicorn sprout flame headphones".split(" "),
     brow: "none soft thick angry worried raised flat notched".split(" "),
     cheek: "none blush freckles hearts stars whiskers tear lines".split(" "),
     mouth: "none smile cat fang open tongue grin oh flat wobble smirk frown beak moustache kiss stitches".split(" "),
   },
-  G: Object.fromEntries("shape pupil finish lid shine duo wear head brow cheek mouth body accent ink back trim size gap tilt tall pupilSize trait".split(" ").map((n, i) => [n, i]).concat([["react", 27]])),
-  palettes() { const out = []; for (let i = 0; X.palette_get(i, 0) >= 0; i++) out.push([0, 1, 2].map((k) => X.palette_get(i, k))); return out; },
+  G: Object.fromEntries("palette face pupil finish shine wear head brow cheek mouth body hi ink back trim size gap tilt tall pupilSize odd trait".split(" ").map((n, i) => [n, i]).concat([["react", 27]])),
+  // The gallery: every palette with every face and every extra. Look number = ((palette * FACES) + face) * EXTRAS + extra
+  PALETTES: 80, FACES: 24, EXTRAS: 16, FX: 23,
+  name(kind, i) { X.name_get({ palette: 0, face: 1, extra: 2, fx: 3 }[kind], i); return readText(); },
+  palette(i) { const [body, hi, pupL, pupR, finish, tier] = [0, 1, 2, 3, 4, 5].map((k) => X.palette_get(i, k)); return { body, hi, pupL, pupR, finish, tier }; },
+  lookCode(i) { X.code_look(i); return readText(); },
+  lookOdds: (i) => X.look_odds(i) >>> 0,
   REACTIONS: "nothing dizzy shiver startled happy love angry sad laugh wink party cool shy yawn curious battery".split(" "),
   EVENTS: "shake tap stroke loud cold face like dislike palm peace one peer".split(" "),
   TRAITS: "energy courage affection temper curiosity sleepy".split(" "),

@@ -1,25 +1,26 @@
 // Opens the right page for the address after the #, and keeps only that one running.
 import { $, $$, lang, setLang, translate, onLang, t } from "./lang.js";
+import { top, hold, ScrollTrigger } from "./smooth.js";
 
 const pages = {
-  home: () => import("./home.js"), build: () => import("./guide.js"), studio: () => import("./studio.js"), shell: () => import("./maker.js"), install: () => import("./install.js"),
+  home: () => import("./home.js"), build: () => import("./guide.js"), eyes: () => import("./gallery.js"), studio: () => import("./studio.js"), shell: () => import("./maker.js"), install: () => import("./install.js"),
 };
-const titles = () => ({ home: t("Stargotchi: a pocket pet you build yourself", "Stargotchi: la mascota de bolsillo que armás vos"), build: t("Build it · Stargotchi", "Armalo · Stargotchi"), studio: t("Your pet · Stargotchi", "Tu mascota · Stargotchi"), shell: t("The body · Stargotchi", "La carcasa · Stargotchi"), install: t("Install · Stargotchi", "Instalar · Stargotchi") });
+const titles = () => ({ home: t("Stargotchi: a pocket pet you build yourself", "Stargotchi: la mascota de bolsillo que armás vos"), build: t("Build it · Stargotchi", "Armalo · Stargotchi"), eyes: t("30,720 faces · Stargotchi", "30.720 caras · Stargotchi"), studio: t("Your pet · Stargotchi", "Tu mascota · Stargotchi"), shell: t("The body · Stargotchi", "La carcasa · Stargotchi"), install: t("Install · Stargotchi", "Instalar · Stargotchi") });
 let now, turn = 0;
 async function route() {
   const [, view = "", rest = ""] = location.hash.split("/"), id = pages[view] ? view : "home", mine = ++turn;
   closeMenu();
   if (now?.id !== id) {
     now?.page?.leave?.(); now = { id };
-    $$("main").forEach((m) => (m.hidden = m.dataset.view !== id)); document.body.dataset.view = id; scrollTo(0, 0);
+    $$("main").forEach((m) => (m.hidden = m.dataset.view !== id)); document.body.dataset.view = id; top();
     $$("#nav a").forEach((a) => a.getAttribute("href") === "#/" + id ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
     const page = await pages[id](); if (mine !== turn) return;
-    now.page = page; await page.enter?.(rest);
+    now.page = page; await page.enter?.(rest); ScrollTrigger.refresh();
   } else now.page?.enter?.(rest);
   document.title = titles()[id];
 }
-const menu = $("#menu"); const closeMenu = () => { document.body.classList.remove("open"); menu.setAttribute("aria-expanded", "false"); };
-menu.onclick = () => menu.setAttribute("aria-expanded", document.body.classList.toggle("open"));
+const menu = $("#menu"); const closeMenu = () => { document.body.classList.remove("open"); menu.setAttribute("aria-expanded", "false"); hold(false); };
+menu.onclick = () => { const o = document.body.classList.toggle("open"); menu.setAttribute("aria-expanded", o); hold(o); };
 $("#lang").onclick = () => { setLang(lang === "en" ? "es" : "en"); document.title = titles()[now.id]; };
 onLang(() => ($("#docsLink").href = `https://github.com/tobiager/stargotchi/blob/main/docs/${lang}/README.md`));
 translate(); addEventListener("hashchange", route); route();

@@ -4,7 +4,7 @@
 
 ## The easy way
 
-Open [the install page](https://tobiager.github.io/stargotchi/#/install) in Chrome or Edge on a computer and press the button. It appears there once the project has published a version. Updating keeps his looks, his name and his friends.
+Open [the install page](https://tobiager.github.io/stargotchi/#/install) in Chrome or Edge on a computer and press the button. It appears there once the project has published a version. Updating keeps his looks, his name, his friends and his steps.
 
 ## From the code
 
@@ -28,13 +28,21 @@ The first time he wakes up he rolls his own. To give him the one you designed:
 
 ## The console
 
+There is one [on the website](https://tobiager.github.io/stargotchi/#/install/console), with a button that checks the parts. Any serial monitor at 115200 works too.
+
 | Type | What it does |
 |---|---|
 | `status` | mood, code, and what every sensor reads |
 | `dna <code>` | gives him the looks and character from the editor |
 | `roll` | a surprise |
 | `name Tito` | up to 16 letters |
+| `look 1234` | gives him that face from [the gallery](https://tobiager.github.io/stargotchi/#/eyes) |
 | `do party` | any reaction, by name |
+| `fx galaxy` | any rare effect, by name |
+| `demo` | everything he can do, one after another |
+| `hw` | checks every part and says which ones answer |
+| `pretend temp -5` / `sound 0.9` / `walk 20` / `off` | makes up a sense, to see what he does |
+| `steps` | how far he has walked with you |
 | `camera off` / `meet off` / `motor off` | switches a sense off until you turn it back on |
 | `defaults` | forgets everything and starts again |
 

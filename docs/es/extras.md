@@ -8,7 +8,7 @@ Al arrancar busca todos los sensores. Sumá uno, reinicialo, escribí `status` y
 
 ## Movimiento
 
-*Para la estrella con cámara; la AMOLED ya lo trae.* Sin esto igual se marea: cuando lo sacudís, ve moverse toda la habitación. Un módulo **QMI8658** o **MPU6050**, unos USD 4, le suma la inclinación y hace que note las sacudidas a oscuras.
+*Para la estrella con cámara; la AMOLED ya lo trae.* Sin esto igual se marea: cuando lo sacudís, ve moverse toda la habitación. Un módulo **QMI8658** o **MPU6050**, unos USD 4, le suma la inclinación, cuenta tus pasos y hace que note las sacudidas a oscuras.
 
 | Módulo | XIAO |
 |---|---|

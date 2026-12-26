@@ -19,7 +19,7 @@ class Page(HTMLParser):
         while self.stack and self.stack.pop()[0] != tag: pass
     def handle_data(self, s):
         s = s.strip()
-        if re.search(r"[A-Za-z]{2}", s) and s not in ("stargotchi", "GitHub") and not any(es or t in self.quiet for t, es in self.stack): bad.append(f"no Spanish: {s[:60]}")
+        if re.search(r"[A-Za-z]{2}", s) and s not in ("stargotchi", "GitHub", "$54") and not any(es or t in self.quiet for t, es in self.stack): bad.append(f"no Spanish: {s[:60]}")
 Page().feed(html)
 n = html.count("data-es=")
 
@@ -33,18 +33,18 @@ for f in js:
 # ── files the site asks for
 for f in [root / "web/index.html", *js, root / "web/css/site.css"]:
     s = f.read_text(); base = f.parent
-    for u in re.findall(r'(?:from|import)\s*\(?\s*"(\.[^"]+)"', s) + re.findall(r'new URL\("(\.[^"]+)"', s) + re.findall(r'url\((\.\.[^)]+)\)', s):
+    for u in re.findall(r'(?:from|import)\s*\(?\s*"(\.\.?/[^"]+)"', s) + re.findall(r'new URL\("(\.[^"]+)"', s) + re.findall(r'url\((\.\.[^)]+)\)', s):
         if not (base / u).exists(): bad.append(f"{f.name}: missing {u}")
 for u in re.findall(r'(?:href|src)="([^"#:]+)"', html):
     if not (root / "web" / u).exists(): bad.append(f"index.html: missing {u}")
 
 # ── addresses inside the page
 steps = re.findall(r'^    id: "(\w+)"', (root / "web/js/steps.js").read_text(), re.M)
-ok = {"#/", "#/build", "#/studio", "#/shell", "#/install"} | {"#/build/" + s for s in steps}
+ok = {"#/", "#/build", "#/eyes", "#/eyes/", "#/studio", "#/shell", "#/install", "#/install/console"} | {"#/build/" + s for s in steps}
 for f in [root / "web/index.html", *js]:
     for u in re.findall(r"""["'](#/[a-z/]*)["']""", f.read_text()):
         if u not in ok and u != "#/build/": bad.append(f"{f.name}: no page {u}")
-for s in steps[1:]:
+for s in (s for s in steps if s not in ("buy", "metal")):
     for p in (f"docs/steps/{s}.png", f"web/steps/{s}.webp"):
         if not (root / p).exists(): bad.append(f"missing picture {p}")
 

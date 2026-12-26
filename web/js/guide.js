@@ -2,6 +2,7 @@ import { $, $$, el, t, onLang, store, toast, REPO } from "./lang.js";
 import { STEPS } from "./steps.js";
 import { PARTS, EXTRAS, price, total } from "./parts.js";
 import { makeDrawing, calm } from "./drawing.js";
+import { top } from "./smooth.js";
 
 let D, at = 0, on = false, t0 = 0, box = null, held = null;
 const done = new Set(JSON.parse(store.get("done", "[]"))), have = new Set(JSON.parse(store.get("have", "[]"))), extra = new Set(JSON.parse(store.get("extras", "[]")));
@@ -10,7 +11,7 @@ const say = (html, tag = "span") => { const n = el(tag); n.innerHTML = html; ret
 
 function index() {
   const S = STEPS();
-  $("#steps").replaceChildren(...S.map((s, i) => { const a = el("a", { href: "#/build/" + s.id }, el("b", { textContent: i || "★" }), el("span", { textContent: s.title })); if (i === at) a.setAttribute("aria-current", "step"); if (done.has(s.id)) a.classList.add("done"); return el("li", {}, a); }));
+  $("#steps").replaceChildren(...S.map((s, i) => { const a = el("a", { href: "#/build/" + s.id }, el("b", { textContent: i }), el("span", { textContent: s.title })); if (i === at) a.setAttribute("aria-current", "step"); if (done.has(s.id)) a.classList.add("done"); return el("li", {}, a); }));
   $("#steps [aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });
 }
 function shopping() {
@@ -24,12 +25,12 @@ function shopping() {
   return el("div", { className: "shop" }, el("ul", { className: "buy" }, ...PARTS.map((p) => row(p))), el("h3", { textContent: t("Optional", "Opcional") }), el("ul", { className: "buy" }, ...EXTRAS.map((p) => row(p, 1))), out);
 }
 function files() {
-  return el("p", { className: "files" }, ...[["fit", t("The ring", "El anillo")], ["front", t("The front", "El frente")], ["back", t("The back", "La tapa")]].map(([f, n]) => el("a", { className: "btn b", href: `${REPO}/raw/main/hardware/stl/camera_${f}.stl`, textContent: n + " .stl" })), el("a", { className: "btn l", href: "#/shell", textContent: t("Make my own", "Hacer la mía") }));
+  return el("p", { className: "files" }, ...[["fit", t("The ring", "El anillo")], ["front", t("The front", "El frente")], ["back", t("The back", "La tapa")]].map(([f, n]) => el("a", { className: "btn d", href: `${REPO}/raw/main/hardware/stl/camera_${f}.stl`, textContent: n + " .stl" })), el("a", { className: "btn l", href: "#/shell", textContent: t("Make my own", "Hacer la mía") }));
 }
 function show() {
   const S = STEPS(), s = S[at]; index(); D?.reset(); t0 = performance.now(); held = null;
   const sheet = $("#step"); sheet.replaceChildren(); sheet.dataset.kind = s.id;
-  const head = el("header", {}, el("b", { className: "big", textContent: at || "★" }), el("div", {}, el("h1", { textContent: s.title }), el("p", { className: "mono", textContent: s.time })));
+  const head = el("header", {}, el("b", { className: "big", textContent: at }), el("div", {}, el("h1", { textContent: s.title }), el("p", { className: "mono", textContent: s.time })));
   sheet.append(head);
   if (s.scene) {
     box = el("div", { className: "drawing" });
@@ -43,13 +44,15 @@ function show() {
   if (s.list) body.append(shopping(), say(s.tools, "p"));
   if (s.files) body.append(files());
   if (s.does) body.append(el("ol", { className: "does" }, ...s.does.map((d) => say(d, "li"))));
+  for (const p of s.parts || []) body.append(el("h2", { textContent: p.title }), el("ol", { className: "does" }, ...p.does.map((d) => say(d, "li"))), el("div", { className: "note care" }, el("b", { textContent: t("Careful", "Cuidado") }), say(p.care, "p")));
+  if (s.links) body.append(el("p", { className: "files" }, ...s.links.map(([n, u]) => el("a", { className: "btn l out", href: u, target: "_blank", rel: "noopener", textContent: n }))), el("p", { className: "mono", textContent: t("Examples, not partners. Nobody pays to be here.", "Son ejemplos, no socios. Nadie paga por estar acá.") }));
   if (s.care) body.append(el("div", { className: "note care" }, el("b", { textContent: t("Careful", "Cuidado") }), say(s.care, "p")));
   if (s.tip) body.append(el("div", { className: "note" }, el("b", { textContent: t("Tip", "Dato") }), say(s.tip, "p")));
   if (s.link) body.append(el("p", {}, el("a", { className: "out", href: s.link[1], target: "_blank", rel: "noopener", textContent: s.link[0] })));
   if (s.extras) body.append(el("p", {}, el("a", { className: "out", href: `${REPO}/blob/main/docs/${t("en", "es")}/extras.md`, textContent: t("The extras, step by step", "Los extras, paso a paso") })));
   const c = el("input", { type: "checkbox", checked: done.has(s.id) }); c.onchange = () => { c.checked ? done.add(s.id) : done.delete(s.id); keep(); index(); };
   const go = (i, cls, txt) => S[i] ? el("a", { className: "btn " + cls, href: "#/build/" + S[i].id, textContent: txt, onclick: () => { if (i > at) { done.add(s.id); keep(); } } }) : el("span");
-  body.append(el("label", { className: "ok" }, c, t("Done, it works", "Listo, funciona")), el("nav", { className: "turn" }, go(at - 1, "l", t("Back", "Atrás")), go(at + 1, "b", S[at + 1] ? t("Next: ", "Sigue: ") + S[at + 1].title : "")));
+  body.append(el("label", { className: "ok" }, c, t("Done, it works", "Listo, funciona")), el("nav", { className: "turn" }, go(at - 1, "l", t("Back", "Atrás")), go(at + 1, "d", S[at + 1] ? t("Next: ", "Sigue: ") + S[at + 1].title : "")));
   sheet.append(body);
 }
 function frame(now) {
@@ -63,6 +66,6 @@ function frame(now) {
 let STEP, ready;
 async function setup() { try { D = await makeDrawing(); D.turnable(D.canvas); } catch (e) { console.warn("no 3D here", e); } onLang(() => { if (on) { STEP = STEPS()[at]; show(); } }); }
 export async function enter(rest) {
-  on = true; await (ready ||= setup()); const S = STEPS(), i = S.findIndex((s) => s.id === rest); at = i < 0 ? 0 : i; STEP = S[at]; show(); scrollTo(0, 0); cancelAnimationFrame(frame.id); if (!frame.on) { frame.on = true; requestAnimationFrame(frame); }
+  on = true; await (ready ||= setup()); const S = STEPS(), i = S.findIndex((s) => s.id === rest); at = i < 0 ? 0 : i; STEP = S[at]; show(); top(); cancelAnimationFrame(frame.id); if (!frame.on) { frame.on = true; requestAnimationFrame(frame); }
 }
 export function leave() { on = false; frame.on = false; }

@@ -288,6 +288,19 @@ void sensors::buzz(float v) {
   ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_1);
 }
 
+/** One line per part, easy to read for people and for the website: "part <name> ok|missing|none <detail>". */
+void sensors::parts() {
+  float x = 0, y = 0, z = 0; const bool m = imuRead(x, y, z);
+  printf("part screen ok if you can see him\n");
+  printf("part touch %s\n", touchDev ? "ok" : board::TOUCH_INT < 0 ? "none" : "missing");
+  printf("part camera %s\n", vision::state());
+  printf("part microphone %s level %.4f\n", !haveMic ? "missing" : lastMicLevel > 0 ? "ok" : "silent", lastMicLevel);
+  if (battNow >= 0) printf("part battery ok %d%%\n", (int)(battNow * 100)); else printf("part battery none\n");
+  if (m) printf("part motion ok x %.2f y %.2f z %.2f g\n", x, y, z); else printf("part motion none\n");
+  if (haveDs18 || sht) printf("part temperature ok %.1f C\n", tempNow); else printf("part temperature none\n");
+  printf("part motor %s\n", CONFIG_SG_MOTOR_PIN >= 0 ? "ok" : "none");
+}
+
 void sensors::report() {
   float x = 0, y = 0, z = 0;
   const bool m = imuRead(x, y, z);

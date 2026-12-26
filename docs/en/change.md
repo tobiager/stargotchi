@@ -10,51 +10,52 @@ Looks, traits, reactions and name all live in the [pet page](https://tobiager.gi
 
 ## The body
 
-On [the body page](https://tobiager.github.io/stargotchi/#/shell) you choose one of 22 shapes, draw your own, trace a picture or use an emoji. You also choose the size, engrave a name and type the measurements of your parts. It gives you the files to print, and a link that carries the body to somebody else.
+On [the body page](https://tobiager.github.io/stargotchi/#/shell) you choose one of six shapes, draw your own, trace a picture or use an emoji. You also choose the size, engrave a name and type the measurements of your parts. It gives you the files to print, and a link that carries the body to somebody else.
 
-To add a shape for everybody, open [`web/js/bodies.js`](../../web/js/bodies.js). Each one is a line made of discs, ovals and boxes, in millimetres, with the screen in the middle. This is the bear, a head and two ears:
+To add a shape for everybody, open [`web/js/bodies.js`](../../web/js/bodies.js). Each one is a line made of discs, ovals and boxes, in millimetres, with the screen in the middle. This is a bear, a head and two ears:
 
 ```js
 bear: { f: join(3, oval(0, -2, 36, 33.5), pair(disc(25.5, 25, 11.5))) },
 ```
 
-You only draw the outline. [`shell.js`](../../web/js/shell.js) turns it into two halves with room for everything. Then:
+You only draw the outline. [`shell.js`](../../web/js/shell.js) blows it up like a balloon and turns it into two halves with room for everything. Then:
 
 ```bash
 node tools/check_bodies.mjs 0.8 bear      # closed, in one piece, and the parts go in
-node tools/make_web_star.mjs              # draws it for the crowd on the home page
+node tools/make_web_star.mjs              # computes it for the website (npm install first)
 ```
 
-Put its name in `NAMES`, in [`web/js/maker.js`](../../web/js/maker.js). To write the files from a terminal:
+Put its name in `NAMES`, in [`web/js/maker.js`](../../web/js/maker.js) and [`web/js/home.js`](../../web/js/home.js). To write the files from a terminal:
 
 ```bash
 npm install                                             # once
 node tools/make_shell.mjs mine board=camera shape=cat size=1.2 text=LUNA depth=20.5
+node tools/make_shell.mjs steel board=camera metal=true     # hollow, to order in metal
 ```
 
-## A new eye shape
+## A new look, palette or thing to wear
 
-A shape is one line in `profileAt()`, in [`core/src/render.cpp`](../../core/src/render.cpp). For each height `v`, from -1 at the top to 1 at the bottom, you say how wide the eye is. This turns `hex` into a bell:
+The gallery lives in [`core/src/looks.cpp`](../../core/src/looks.cpp), as tables anybody can read. A palette is one line: name, body, light side, left pupil, right pupil, pattern and how rare it is, from 0 to 3.
 
 ```cpp
-case PF_HEX: w = v < 0.7f ? 0.35f + 0.5f * powf((v + 1) / 1.7f, 2) : 1; break;
+{"mint", 0x3DF2B0, 0xB8FFE4, 0x03130D, 0x03130D, FI_GLOW, 0},
 ```
 
-Then rebuild the site and look at it. The boards use the same file.
+A look says how the eyelids rest and where the pupils sit: `FACES`, in the same file. Everything is measured in eye radii, so it works on any screen.
+
+Then rebuild the site and look at it. The boards use the same files.
 
 ```bash
 pip install ziglang
 tools/build_web.sh          # makes web/stargotchi.wasm
-tools/test.sh               # checks that nothing broke
+tools/test.sh               # checks that nothing broke, rarities included
 ```
 
-Change its name in `core/src/pet.cpp`, in `web/js/engine.js` and, for Spanish, in `web/js/studio.js`.
-
-Patterns are in `rowEye()`, hats in `addHead()`, glasses, brows and cheeks in `addWear()`, mouths in `addMouth()` and the sixteen resting looks in the `LOOK` table, all in the same file. To see every value of one gene at once:
+Patterns are in `rowEye()`, hats in `addHead()`, glasses, brows and cheeks in `addWear()`, mouths in `addMouth()` and rare effects in `addFx()`, all in [`core/src/render.cpp`](../../core/src/render.cpp). Names in Spanish go in [`web/js/names.js`](../../web/js/names.js). To see every value of one gene at once:
 
 ```bash
 g++ -O2 -std=c++17 -Icore/include tools/sheet.cpp core/src/*.cpp -o build/sheet
-build/sheet head heads.ppm        # or shape, pupil, finish, lid, wear, mouth, rolls…
+build/sheet head heads.ppm        # or palette, face, pupil, finish, wear, mouth, effects, looks…
 ```
 
 ## A new reaction
@@ -63,7 +64,7 @@ build/sheet head heads.ppm        # or shape, pupil, finish, lid, wear, mouth, r
 2. Set where things should go, and the springs do the rest: `t_[P_SMILE] = 1` smiles, `t_[P_Y] = sinf(T * 6) * 8` bobs, `t_[P_ROLL]` tilts his head, `emit(PK_HEART, ...)` throws hearts.
 3. Its length is in the `LENGTH` table, its name in the `reactionName` line, `web/js/engine.js` and `web/js/studio.js`.
 
-There are sixteen shapes, pupils, extras and reactions, and all the slots are taken. Replace one, or widen the DNA and raise `DNA_VERSION`, knowing that old codes will stop working.
+There are sixteen reactions, and all the slots are taken. Rare effects have no such limit: add yours to the `Fx` list. Replace one, or widen the DNA and raise `DNA_VERSION`, knowing that old codes will stop working.
 
 ## A new hand sign
 

@@ -19,7 +19,7 @@ The shell pocket is sized for the version **with case** (SKU 31262, 51 mm). A ba
 1. Plug the board in and [install the software](install.md). He should open his eyes.
 2. In the console, type `status`. You want `motion QMI8658`, `touch ok` and `sound ok`. Shake him.
 3. **Check the battery plug with a multimeter** against the `+` mark on the board before connecting it. Same-looking plugs are wired both ways round. Read [the battery step](build.md#5-give-him-a-heart) too.
-4. Print [the ring](../../hardware/stl/amoled_fit.stl) and check that the board drops in, then [the front](../../hardware/stl/amoled_front.stl) and [the back](../../hardware/stl/amoled_back.stl), flat side down, no supports.
+4. Print [the ring](../../hardware/stl/amoled_fit.stl) and check that the board drops in, then [the front](../../hardware/stl/amoled_front.stl) and [the back](../../hardware/stl/amoled_back.stl), the way they come, no supports.
 5. Lay the board in with USB-C at the bottom valley, foam tape, battery, back, four screws.
 6. If he comes out upside down, type `set rotate 2`. This screen can only turn half way, so mount it with USB-C at the top or the bottom.
 

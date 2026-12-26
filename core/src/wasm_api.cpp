@@ -23,18 +23,29 @@ API void code_default() { dnaToCode(defaultDna(), text); }
 API void code_roll(uint32_t seed) { dnaToCode(rollDna(seed), text); }
 API int  code_mix(Pet *a, Pet *b, uint32_t seed) { dnaToCode(mixDna(a->dna(), b->dna(), seed), text); return 1; }
 API int  pet_rarity(Pet *p) { return rarity(p->dna()); }
+API uint32_t pet_odds(Pet *p) { return odds(p->dna()); }
+API int  pet_look(Pet *p) { return lookOf(p->dna()); }
+API void code_look(uint32_t look) { dnaToCode(lookDna(look), text); }
+API uint32_t look_odds(uint32_t look) { return lookOdds(look); }
+API void pet_fx(Pet *p, int fx, float seconds) { p->playFx((Fx)fx, seconds); }
+API int  pet_fx_now(Pet *p) { return p->fx(); }
+API void pet_rare(Pet *p, float s) { p->tune.rareS = s; }
+API void pet_tune(Pet *p, float shake, float loud, float cold, float doze, float sleep) { p->tune.shakeG = shake; p->tune.loud = loud; p->tune.coldC = cold; p->tune.dozeS = doze; p->tune.sleepS = sleep; }
+API uint32_t pet_steps(Pet *p) { return p->steps.today; }
+API void pet_set_steps(Pet *p, uint32_t n) { p->steps.today = n; }
+API int  pet_walking(Pet *p) { return p->steps.walking(); }
 
-// One number per gene, in the order of GENES in web/js/engine.js:
-// 0-10 looks, 11-15 colours, 16-20 size/gap/tilt/tall/pupil size, 21-26 traits, 27-38 reactions
+// One number per gene, in the order of G in web/js/engine.js:
+// 0-9 looks, 10-14 colours, 15-19 size/gap/tilt/tall/pupil size, 20 odd, 21-26 traits, 27-38 reactions
 static uint8_t *small(Dna &d, int i) {
-  uint8_t *const g[] = {&d.shape, &d.pupil, &d.finish, &d.lid, &d.shine, &d.duo, &d.wear, &d.head, &d.brow, &d.cheek, &d.mouth};
-  uint8_t *const n[] = {&d.size, &d.gap, &d.tilt, &d.tall, &d.pupilSize};
-  if (i < 11) return g[i];
-  if (i < 21) return n[i - 16];
+  uint8_t *const g[] = {&d.palette, &d.face, &d.pupil, &d.finish, &d.shine, &d.wear, &d.head, &d.brow, &d.cheek, &d.mouth};
+  uint8_t *const n[] = {&d.size, &d.gap, &d.tilt, &d.tall, &d.pupilSize, &d.odd};
+  if (i < 10) return g[i];
+  if (i < 21) return n[i - 15];
   if (i < 27) return &d.trait[i - 21];
   return i < 39 ? &d.react[i - 27] : nullptr;
 }
-static uint16_t *colour(Dna &d, int i) { uint16_t *const c[] = {&d.body, &d.accent, &d.ink, &d.back, &d.trim}; return i > 10 && i < 16 ? c[i - 11] : nullptr; }
+static uint16_t *colour(Dna &d, int i) { uint16_t *const c[] = {&d.body, &d.hi, &d.ink, &d.back, &d.trim}; return i > 9 && i < 15 ? c[i - 10] : nullptr; }
 API int pet_get(Pet *p, int i) {
   Dna d = p->dna();
   if (auto c = colour(d, i)) return *c;
@@ -46,8 +57,13 @@ API void pet_set(Pet *p, int i, int v) {
   if (auto c = colour(d, i)) *c = v; else if (auto s = small(d, i)) *s = v;
   p->setDna(d);
 }
-API int  pet_rarer(Pet *p) { return rarer(p->dna()); }
-API int  palette_get(int i, int k) { return palette(i, k); }
+// Colour k of a palette: body, light side, left pupil, right pupil, then its finish and tier
+API int palette_get(int i, int k) {
+  if (i < 0 || i >= NUM_PALETTES) return -1;
+  const Palette &p = PALETTES[i];
+  switch (k) { case 0: return p.body; case 1: return p.hi; case 2: return p.pupL; case 3: return p.pupR; case 4: return p.finish; default: return p.tier; }
+}
+API void name_get(int kind, int i) { strncpy(text, kind == 0 ? paletteName(i) : kind == 1 ? faceName(i) : kind == 2 ? galleryExtraName(i) : fxName(i), 63); }
 API void sense_reset() { S = Senses(); }
 API void sense_motion(float x, float y, float z) { S.hasMotion = true; S.ax = x; S.ay = y; S.az = z; }
 API void sense_temp(float c) { S.hasTemp = true; S.tempC = c; }

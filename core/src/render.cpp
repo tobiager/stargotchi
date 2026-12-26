@@ -1,3 +1,4 @@
+// Based in part on MIT-licensed work. See THIRD_PARTY.md.
 // Drawing: one scanline at a time, integer maths only per pixel, so a frame takes
 // a few milliseconds on the board.
 //
@@ -27,11 +28,9 @@ static uint32_t hue(int h) {                                          // h 0..15
   }
 }
 
-static int sinTab(int a) {                                          // -256..256, a full turn is 1024
-  a &= 1023; const int h = a & 511, v = h * (512 - h) >> 8;
-  return a < 512 ? v : -v;
-}
-
+// The same rainbow, softer: three sines a third of a turn apart.
+static uint32_t wave(float p) { return (uint32_t)(128 + 127 * sinf(p)) << 16 | (uint32_t)(128 + 127 * sinf(p + 2.094f)) << 8 | (uint32_t)(128 + 127 * sinf(p + 4.189f)); }
+static inline int luma(uint32_t c) { return 2 * (c >> 16 & 255) + 5 * (c >> 8 & 255) + (c & 255); }
 enum Prof : uint8_t {
   // 0..15 are the eye shapes, in the same order as the DNA
   PF_ORB, PF_PILL, PF_BLOCK, PF_GUMDROP, PF_BEAN, PF_ALMOND, PF_KITE, PF_HEX, PF_DROP, PF_SHIELD,
@@ -115,17 +114,18 @@ static inline void lookup(int id, int32_t dy, int32_t ry, int32_t &l, int32_t &r
   g = p.g[i] + ((p.g[i + 1] - p.g[i]) * f >> 7);
 }
 
-// Adds one quarter-row from x0 to x1 (1/256 px) to a coverage row. A full pixel ends at 256.
-static inline void span(uint16_t *cov, int w, int32_t x0, int32_t x1) {
+// Coverage is kept as differences: a row costs the same however wide the shape is.
+// Adds one quarter-row from x0 to x1 (1/256 px). A pixel covered by all four is worth 256.
+static inline void span(int16_t *d, int w, int32_t x0, int32_t x1) {
   if (x0 < 0) x0 = 0;
   if (x1 > (w << 8)) x1 = w << 8;
   if (x1 <= x0) return;
-  int a = x0 >> 8;
-  const int b = x1 >> 8;
-  if (a == b) { cov[a] += (x1 - x0) >> 2; return; }
-  cov[a++] += (256 - (x0 & 255)) >> 2;
-  while (a < b) cov[a++] += 64;
-  if (b < w) cov[b] += (x1 & 255) >> 2;
+  const int a = x0 >> 8, b = x1 >> 8, f = (x0 & 255) >> 2, g = (x1 & 255) >> 2;
+  d[a] += 64 - f; d[a + 1] += f; d[b] -= 64 - g; d[b + 1] -= g;
+}
+static inline void span(int16_t *d, int w, float x0, float x1) {
+  if (x1 <= 0 || x0 >= w || x1 <= x0) return;
+  span(d, w, (int32_t)(clampf(x0, 0, (float)w) * 256), (int32_t)(clampf(x1, 0, (float)w) * 256));
 }
 
 static inline int32_t q8(float v) { return (int32_t)lrintf(v * 256); }
@@ -136,8 +136,8 @@ void Pet::addBlob(uint8_t layer, uint8_t prof, float cx, float cy, float rx, flo
   Blob &b = blob_[blobs_++];
   b.cx = q8(cx); b.cy = q8(cy); b.rx = q8(rx); b.ry = q8(ry); b.shear = q8(shear); b.slope = 0;
   b.y0 = (int16_t)floorf(cy - ry); b.y1 = (int16_t)ceilf(cy + ry);
-  b.prof = prof; b.inner = (uint8_t)clampf(inner * 255, 0, 250); b.alpha = (uint8_t)clampf(alpha * 255, 0, 255);
-  b.layer = layer; b.color = color; b.bar = false;
+  b.prof = prof; b.inner = b.innerY = (uint8_t)clampf(inner * 255, 0, 250); b.alpha = (uint8_t)clampf(alpha * 255, 0, 255);
+  b.layer = layer; b.color = color; b.kind = 0;
 }
 
 void Pet::addBar(uint8_t layer, float cx, float cy, float rx, float ry, float slope, uint32_t color, float alpha) {
@@ -146,51 +146,62 @@ void Pet::addBar(uint8_t layer, float cx, float cy, float rx, float ry, float sl
   const float reach = ry + fabsf(slope) * rx;
   b.cx = q8(cx); b.cy = q8(cy); b.rx = q8(rx); b.ry = q8(ry); b.shear = 0; b.slope = q8(slope);
   b.y0 = (int16_t)floorf(cy - reach); b.y1 = (int16_t)ceilf(cy + reach);
-  b.prof = 0; b.inner = 0; b.alpha = (uint8_t)clampf(alpha * 255, 0, 255); b.layer = layer; b.color = color; b.bar = true;
+  b.prof = 0; b.inner = b.innerY = 0; b.alpha = (uint8_t)clampf(alpha * 255, 0, 255); b.layer = layer; b.color = color; b.kind = 1;
+}
+
+/** Any outline, scaled, turned and moved. */
+void Pet::addPoly(uint8_t layer, const float (*p)[2], int n, float ox, float oy, float sx, float sy, float turn, uint32_t color, float alpha) {
+  if (blobs_ >= (int)(sizeof blob_ / sizeof blob_[0]) || pts_ + n > (int)(sizeof pt_ / sizeof pt_[0]) || alpha <= 0.01f) return;
+  Blob &b = blob_[blobs_++];
+  const float c = cosf(turn), s = sinf(turn);
+  float x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f;
+  b.pt = pts_; b.n = n;
+  for (int i = 0; i < n; i++) {
+    const float x = p[i][0] * sx, y = p[i][1] * sy, X = ox + x * c - y * s, Y = oy + x * s + y * c;
+    pt_[pts_][0] = X; pt_[pts_][1] = Y; pts_++;
+    if (X < x0) x0 = X;
+    if (X > x1) x1 = X;
+    if (Y < y0) y0 = Y;
+    if (Y > y1) y1 = Y;
+  }
+  b.cx = q8((x0 + x1) / 2); b.rx = q8((x1 - x0) / 2); b.cy = b.ry = b.shear = b.slope = 0;
+  b.y0 = (int16_t)clampf(floorf(y0), -999, 9999); b.y1 = (int16_t)clampf(ceilf(y1), -999, 9999);
+  b.prof = b.inner = b.innerY = 0; b.alpha = (uint8_t)clampf(alpha * 255, 0, 255); b.layer = layer; b.color = color; b.kind = 2;
+}
+
+/** A thick line with round ends. */
+void Pet::addLine(uint8_t layer, float x0, float y0, float x1, float y1, float w, uint32_t color) {
+  const float dx = x1 - x0, dy = y1 - y0, len = sqrtf(dx * dx + dy * dy);
+  if (len < 0.01f) return;
+  const float nx = -dy / len * w * 0.5f, ny = dx / len * w * 0.5f, q[4][2] = {{x0 + nx, y0 + ny}, {x1 + nx, y1 + ny}, {x1 - nx, y1 - ny}, {x0 - nx, y0 - ny}};
+  addPoly(layer, q, 4, 0, 0, 1, 1, 0, color);
+  addBlob(layer, PF_ORB, x0, y0, w * 0.5f, w * 0.5f, color); addBlob(layer, PF_ORB, x1, y1, w * 0.5f, w * 0.5f, color);
+}
+
+/** The outline of an ellipse, t thick, inwards. */
+void Pet::addRing(uint8_t layer, float cx, float cy, float rx, float ry, float t, uint32_t color) {
+  addBlob(layer, PF_ORB, cx, cy, rx, ry, color);
+  if (blobs_) { Blob &b = blob_[blobs_ - 1]; b.inner = (uint8_t)clampf((rx - t) / rx * 255, 0, 254); b.innerY = (uint8_t)clampf((ry - t) / ry * 255, 0, 254); }
 }
 
 enum { L_BACK, L_PUPIL, L_GLINT, L_FRONT };
 
-// His face when nothing is going on. Everything else he does is played on top of this.
-struct Look {
-  float openL, openR;      // how open each eye is
-  float lid;               // slant of the upper lids: + angry, - sad
-  float lowL, lowR;        // how far the lower lids come up
-  float lean, slant;       // tilt of the lower lids: lean is the same on both, slant is mirrored
-  float gx, gy;            // where he likes to look
-  float puL, puR;          // pupil size
-  float lx, ly, rx, ry;    // each pupil's own way
-};
-static const Look LOOK[NUM_LIDS] = {
-  {1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0},                                  // open
-  {.50f, .50f, 0, 0, 0, 0, 0, 0, .10f, 1, 1, 0, 0, 0, 0},                         // sleepy
-  {1, 1, .92f, 0, 0, 0, 0, 0, .12f, .92f, .92f, .12f, 0, -.12f, 0},               // grumpy
-  {1, 1, -.80f, 0, 0, 0, 0, 0, .12f, 1.18f, 1.18f, 0, 0, 0, 0},                   // puppy
-  {1, 1, 0, .40f, .40f, -.26f, 0, .30f, -.10f, 1, 1, 0, 0, 0, 0},                 // sly
-  {1, 1, 0, .50f, .50f, 0, 0, 0, -.22f, 1.10f, 1.10f, 0, 0, 0, 0},                // smug
-  {.52f, 1.05f, 0, 0, 0, 0, 0, .10f, .05f, 1, .92f, 0, 0, 0, 0},                  // skeptic
-  {.60f, .60f, 0, .36f, .36f, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0},                      // squint
-  {.96f, .96f, .72f, .34f, .34f, 0, -.36f, 0, .06f, 1, 1, 0, 0, 0, 0},            // feline
-  {.56f, .56f, 0, 0, 0, 0, 0, .85f, .10f, 1, 1, 0, 0, 0, 0},                      // sideeye
-  {1.12f, 1.12f, 0, 0, 0, 0, 0, 0, 0, .40f, .40f, 0, 0, 0, 0},                    // shock
-  {1.04f, 1, 0, 0, 0, 0, 0, 0, 0, 1.12f, .72f, -.55f, -.50f, .40f, .62f},         // derp
-  {.68f, .40f, 0, 0, 0, 0, 0, 0, .30f, 1, 1, 0, 0, 0, 0},                         // drowsy
-  {1.04f, .74f, 0, 0, .40f, 0, 0, 0, -.05f, 1.05f, .95f, 0, 0, 0, 0},             // cheeky
-  {1, 1, 0, 0, 0, 0, 0, 0, .05f, .80f, .80f, .75f, .10f, -.75f, .10f},            // crossed
-  {.76f, .76f, -.15f, .14f, .14f, 0, 0, .10f, -.42f, 1.22f, 1.22f, 0, 0, 0, 0},   // dreamy
-};
+/** Screen y of the top of the visible eye at x, lids and blink included. */
+float Pet::edgeTop(const Eye &e, float x) const {
+  const float q = clampf((x - e.cx) / e.rx, -1, 1), y = fmaxf(e.cy - e.ry * sqrtf(1 - q * q), e.lid + e.lidM * (x - e.cx));
+  return e.pivot + (y - e.pivot) * e.open;
+}
 
 // Things around his eyes. u is 1/240 of the screen.
 void Pet::addWear(const Eye &l, const Eye &r, float u) {
+  u *= l.k;                                                           // everything he wears shrinks with him
   const float mid = (l.cx + r.cx) * 0.5f, W = r.cx + r.rx - mid, bridge = clampf((r.cx - r.rx) - (l.cx + l.rx), 2 * u, 90 * u) * 0.5f;
   const Eye *es[2] = {&l, &r};
-  const uint32_t skin = trim(mixc(cBody_, cAcc_, 128));
-  switch (dna_.wear) {
-    case 1:                                                           // lashes
-      for (int k = 0; k < 2; k++) for (int i = 0; i < 3; i++) {
-        const Eye &e = *es[k];
-        const float a = 0.42f + i * 0.33f, sx = e.side * sinf(a), cy = -cosf(a);
-        addBar(L_FRONT, e.cx + sx * (e.rx + 6.5f * u), e.cy + cy * (e.ry + 6.5f * u), 5.5f * u * fabsf(sx) + 0.8f * u, 2.4f * u, clampf(cy / sx, -2.4f, 2.4f), skin);
+    switch (dna_.wear) {
+    case 1:                                                           // lashes: three on the outer half of the top lid
+      for (auto e : es) for (int i = 0; i < 3; i++) {
+        const float x = e->cx + e->side * (0.36f + 0.25f * i) * e->rx, y = edgeTop(*e, x) + 1 * u;
+        addLine(L_FRONT, x, y, x + e->side * (5 + 4 * i) * u, y - (14 - 3 * i) * u, 5 * u, trim(e->acc));
       }
       break;
     case 2:                                                           // eyeliner with a wing
@@ -200,28 +211,35 @@ void Pet::addWear(const Eye &l, const Eye &r, float u) {
         addBar(L_BACK, e.cx + e.side * (e.rx + 5 * u), e.cy - e.ry * 0.42f, 9 * u, 4 * u, e.side * -0.75f, trim(cAcc_));
       }
       break;
-    case 3: case 4: {                                                 // glasses, round or square
-      const int pf = dna_.wear == 3 ? PF_ORB : PF_BLOCK;
+    case 3:                                                           // round glasses with a stub of the arm
+      for (auto e : es) {
+        addRing(L_FRONT, e->cx, e->cy, 48 * u, 57 * u, 3 * u, 0);
+        addRing(L_FRONT, e->cx, e->cy, 52 * u, 61 * u, 5 * u, trim(0xFFFFFF));
+        addLine(L_FRONT, e->cx + e->side * 51 * u, e->cy - 8 * u, e->cx + e->side * 64 * u, e->cy - 12 * u, 5 * u, trim(0xFFFFFF));
+      }
+      break;
+    case 4: {                                                         // square glasses
       const uint32_t c = trim(0xF4F5FA);
       for (auto e : es) {
-        addBlob(L_FRONT, pf, e->cx, e->cy, e->rx + 4 * u, e->ry + 5 * u, c, 1, 0, dna_.wear == 3 ? 0.915f : 0.90f);
+        addBlob(L_FRONT, PF_BLOCK, e->cx, e->cy, e->rx + 4 * u, e->ry * 0.92f, c, 1, 0, 0.90f);
         addBar(L_FRONT, e->cx + e->side * (e->rx + 10 * u), e->cy - 7 * u, 7 * u, 2.2f * u, e->side * -0.25f, c);
       }
       addBar(L_FRONT, mid, l.cy - 5 * u, bridge, 2.4f * u, 0, c);
       break; }
-    case 6: {                                                         // monocle, with its chain
-      const uint32_t c = trim(0xFFC93D);
-      addBlob(L_FRONT, PF_ORB, r.cx, r.cy, r.rx + 5 * u, r.ry + 6 * u, c, 1, 0, 0.915f);
-      for (int i = 0; i < 6; i++) addBlob(L_FRONT, PF_ORB, r.cx + r.rx * 0.88f - i * 4.5f * u + sinf(time_ * 2 + i * 0.5f) * i * 0.5f * u, r.cy + r.ry * 0.72f + i * 7 * u, 2 * u, 2 * u, c);
-      break; }
+    case 6:                                                           // monocle, with its chain
+      addRing(L_FRONT, r.cx, r.cy, 48 * u, 57 * u, 3 * u, 0);
+      addRing(L_FRONT, r.cx, r.cy, 52 * u, 61 * u, 5 * u, trim(0xFFC83D));
+      for (int i = 0; i < 5; i++) addBlob(L_FRONT, PF_ORB, r.cx + (38 - 6 * i) * u, r.cy + (54 + 8 * i) * u, 2.4f * u, 2.4f * u, trim(0xFFC83D));
+      break;
     case 7:                                                           // eyepatch
       addBar(L_FRONT, mid, r.cy - r.ry * 0.80f, W + 40 * u, 2.8f * u, -0.14f, mixc(trim(0x4A4E60), 0, 60));
       addBlob(L_FRONT, PF_SHIELD, r.cx, r.cy, r.rx + 4 * u, r.ry + 1 * u, trim(0x34384A));
       addBlob(L_FRONT, PF_SHIELD, r.cx, r.cy, r.rx - 3 * u, r.ry - 5 * u, mixc(trim(0x34384A), 0xFFFFFF, 50), 1, 0, 0.94f);
       break;
-    case 8:                                                           // scar
-      addBlob(L_FRONT, PF_PILL, l.cx - l.rx * 0.12f, l.cy, 2.4f * u, l.ry * 1.06f, trim(0xFF9C8F), 1, 0.13f);
-      for (int i = -1; i <= 1; i++) addBar(L_FRONT, l.cx - l.rx * 0.12f + i * l.ry * 0.075f, l.cy + i * l.ry * 0.58f, 8.5f * u, 1.9f * u, -0.22f, trim(0xFF9C8F));
+    case 8:                                                           // scar, over the left eye
+      addLine(L_FRONT, l.cx - 16 * u, l.cy - 64 * u, l.cx + 6 * u, l.cy + 62 * u, 9 * u, 0);
+      addLine(L_FRONT, l.cx - 16 * u, l.cy - 64 * u, l.cx + 6 * u, l.cy + 62 * u, 5 * u, trim(0xFF9D9D));
+      for (int i = 0; i < 3; i++) { const float x = l.cx + (-12 + 7 * i) * u, y = l.cy + (-40 + 40 * i) * u; addLine(L_FRONT, x - 8 * u, y + 2 * u, x + 8 * u, y - 2 * u, 5 * u, trim(0xFF9D9D)); }
       break;
     case 9: case 10: {                                                // hearts or stars for lenses
       const int pf = dna_.wear == 9 ? PF_HEART : PF_STAR5;
@@ -275,10 +293,13 @@ void Pet::addWear(const Eye &l, const Eye &r, float u) {
   const float top = l.cy - l.ry, mood = p_[P_LID] * 0.35f, up = (clampf(p_[P_OPENL], 0, 1.15f) - 1) * l.ry * 0.35f;
   if (dna_.brow) for (auto e : es) {
     const float in = e->side < 0 ? 1.f : -1.f, y = top - 8 * u - up;
-    const uint32_t c = trim(mixc(cBody_, cAcc_, 170));
+    const uint32_t c = trim(e->acc);
     float sl = in * mood, th = 3 * u, w = e->rx * 0.62f, dy = 0;
     switch (dna_.brow) {
-      case 1: addBlob(L_FRONT, PF_FROWN, e->cx, y + 1 * u, w * 1.12f, 8 * u, c, 1, 0); continue;                                   // soft
+      case 1: {                                                       // soft: they ride on the top lid
+        const float s = -e->side, xi = e->cx + s * 0.60f * e->rx, xm = e->cx - s * 0.05f * e->rx, xo = e->cx - s * 0.70f * e->rx;
+        const float yi = edgeTop(*e, xi) - 12 * u, ym = edgeTop(*e, xm) - 12 * u, yo = edgeTop(*e, xo) - 12 * u;
+        addLine(L_FRONT, xi, yi, xm, ym, 7 * u, trim(e->acc)); addLine(L_FRONT, xm, ym, xo, yo, 7 * u, trim(e->acc)); continue; }
       case 2: th = 6 * u; dy = -2 * u; break;                                                                                       // thick
       case 3: sl += in * 0.42f; dy = 5 * u; th = 4 * u; break;                                                                      // angry
       case 4: sl -= in * 0.42f; dy = 1 * u; break;                                                                                  // worried
@@ -294,8 +315,8 @@ void Pet::addWear(const Eye &l, const Eye &r, float u) {
   for (auto e : es) {
     const float x = e->cx + e->side * e->rx * 0.62f, y = e->cy + e->ry * 0.98f + 3 * u, s = (float)e->side;
     switch (dna_.cheek) {
-      case 1: addBlob(L_FRONT, PF_ORB, x, y, 13 * u, 6 * u, trim(0xFF6F9C), 0.95f); break;
-      case 2: for (int i = 0; i < 3; i++) addBlob(L_FRONT, PF_ORB, x + (i - 1) * 9 * u, y + (i == 1 ? 6 : 0) * u, 2.6f * u, 2.6f * u, trim(0xD9915A)); break;
+      case 1: addBlob(L_FRONT, PF_ORB, e->cx + s * 24 * u, e->cy + 67 * u, 13 * u, 7 * u, trim(0xFF6F9C)); break;
+      case 2: { static const float F[3][2] = {{34, 58}, {22, 68}, {9, 63}}; for (auto &f : F) addBlob(L_FRONT, PF_ORB, e->cx + s * f[0] * u, e->cy + f[1] * u, 3.4f * u, 3.4f * u, trim(0xD9935F)); break; }
       case 3: addBlob(L_FRONT, PF_HEART, x, y + 1 * u, 9 * u, 8 * u, trim(0xFF5C86), 1, s * 0.15f); break;
       case 4: addBlob(L_FRONT, PF_STAR5, x, y + 1 * u, 9 * u, 9 * u, trim(0xFFD23F), 1, s * 0.12f); break;
       case 5: for (int i = -1; i <= 1; i++) addBar(L_FRONT, x + s * 9 * u, y - 4 * u + i * 7 * u, 14 * u, 1.5f * u, s * i * 0.22f, trim(0xE9ECF5)); break;
@@ -312,11 +333,11 @@ void Pet::addWear(const Eye &l, const Eye &r, float u) {
 void Pet::addHead(float m, float top, float u) {
   const float lag = (p_[P_LOOKX] * -6 + v_[P_X] * -0.05f) * u;        // loose things lag behind
   switch (dna_.head) {
-    case 1: addBlob(L_BACK, PF_ORB, m + lag * 0.6f, top - 15 * u + sinf(time_ * 2) * 2 * u, 37 * u, 10 * u, trim(0xFFD23F), 1, 0, 0.78f); break;
-    case 2: for (int s = -1; s <= 1; s += 2) addBlob(L_BACK, PF_TRI, m + s * 56 * u, top + 1 * u, 12 * u, 20 * u, trim(0xFF3B3B), 1, s * -0.42f); break;
+    case 1: addRing(L_FRONT, m + lag * 0.4f, top - 31 * u + 2 * sinf(time_ * 2) * u, 40 * u, 11 * u, 5 * u, trim(0xFFD84A)); break;
+    case 2: { static const float H[3][2] = {{-2, -5}, {28, 6}, {20, -32}}; for (int s = -1; s <= 1; s += 2) addPoly(L_BACK, H, 3, m + s * 52 * u, top, s * u, u, 0, trim(0xFF3030)); break; }
     case 3: for (int s = -1; s <= 1; s += 2) {                        // cat
-              addBlob(L_BACK, PF_TRI, m + s * 54 * u, top - 1 * u, 23 * u, 22 * u, trim(cBody_), 1, s * -0.30f);
-              addBlob(L_BACK, PF_TRI, m + s * 54 * u, top + 4 * u, 13 * u, 14 * u, 0xFF9DB5, 1, s * -0.30f); } break;
+              addBlob(L_BACK, PF_TRI, m + s * 52 * u, top - 4 * u, 27 * u, 27 * u, trim(cBody_), 1, s * -0.28f);
+              addBlob(L_BACK, PF_TRI, m + s * 52 * u, top + 2 * u, 15 * u, 18 * u, 0xFF9DB5, 1, s * -0.28f); } break;
     case 4: for (int s = -1; s <= 1; s += 2) {                        // bunny
               const float sw = s * -0.16f + lag * 0.004f;
               addBlob(L_BACK, PF_PILL, m + s * 27 * u, top - 19 * u, 12 * u, 33 * u, trim(0xFFFFFF), 1, sw);
@@ -362,7 +383,7 @@ void Pet::addHead(float m, float top, float u) {
 
 // A mouth, if he has one. It opens when he yawns, laughs or gets a fright.
 void Pet::addMouth(float m, float y, float u) {
-  const uint32_t c = trim(mixc(cBody_, cAcc_, 150)), red = 0xD9304C;
+  const uint32_t c = trim(luma(cBody_) >= luma(cAcc_) ? cBody_ : cAcc_), red = 0xD9304C;
   int k = dna_.mouth;
   if (!k) return;
   if (cur_ == RE_YAWN || cur_ == RE_STARTLED) k = 7;
@@ -397,118 +418,138 @@ void Pet::prepare(int size) {
   buildFrame();
 }
 
+// The rare effects that sit on the eyes. p runs at the pace of a slow breath.
+void Pet::addFx(const Eye &e, float u) {
+  const float p = fxT_ * 1.5f, cx = e.cx, cy = e.pivot + (e.cy - e.pivot) * e.open, px = e.px, py = e.py, in = -e.side, ry = e.ry * e.open, r = fmaxf(4 * u, e.rx * 0.42f);
+  if (e.open < 0.3f && fx_ != FX_DREAM) return;
+  switch (fx_) {
+    case FX_HEARTS: { const float k = r * (1 + 0.15f * fmaxf(0, sinf(p * 4))); addPoly(L_FRONT, poly(PO_HEART).p, poly(PO_HEART).n, px, py + k * 0.1f, k * 1.12f, k * 1.12f, 0, 0xFF1431); break; }
+    case FX_STARS: addPoly(L_FRONT, poly(PO_STAR).p, poly(PO_STAR).n, px, py, r * 1.15f, r * 1.15f, p * 0.6f * in, 0xFFCE00); break;
+    case FX_HYPNO: {
+      const float R = fminf(e.rx, ry) * 0.78f, off = fmodf(p * 10, 12) * u;
+      for (float q = R + 12 * u; q > 2 * u; q -= 6 * u) { const float rr = q - off; if (rr < 2 * u || rr > R) continue; addBlob(L_FRONT, PF_ORB, cx, cy, rr, rr, (int)(q / (6 * u)) & 1 ? e.ink : cBody_); }
+      break; }
+    case FX_LOADING: {
+      const int head = (int)(p * 8) & 7;
+      for (int i = 0; i < 8; i++) { const float a = i * 0.7854f * in - 1.5708f; addBlob(L_FRONT, PF_ORB, cx + e.rx * 0.48f * cosf(a), cy + ry * 0.48f * sinf(a), fmaxf(3 * u, e.rx * 0.09f), fmaxf(3 * u, e.rx * 0.09f), mixc(e.ink, cBody_, ((head - i + 8) & 7) * 32)); }
+      break; }
+    case FX_ERROR: if (((int)(p * 6) & 1) == 0) addBar(L_FRONT, px, py, r * 0.6f, r * 0.6f, 0, e.ink); break;
+    case FX_ICE: {
+      static const float S[3][2] = {{-0.35f, -0.40f}, {0.30f, -0.10f}, {-0.10f, 0.45f}}, D[4][2] = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
+      for (int i = 0; i < 3; i++) { const float k = (2 + 3 * fabsf(sinf(p * 0.8f + i * 2.1f))) * u * 1.2f; addPoly(L_FRONT, D, 4, cx + S[i][0] * e.rx * in, cy + S[i][1] * ry, k, k, 0, 0xDEFFFF); }
+      break; }
+    case FX_DREAM: for (int i = 0; i < 3; i++) { const float t = fmodf(p * 0.25f + i * 0.33f, 1); addBlob(L_FRONT, PF_ORB, cx - in * (8 - i * 8) * u, cy - ry - (6 + t * 34) * u, (2 + i) * u, (2 + i) * u, cBody_, 1 - t * 0.6f); } break;
+    case FX_CRY: { const float t = fmodf(p * 0.8f, 1); addBlob(L_FRONT, PF_DROP, cx + in * e.rx * 0.45f, cy + ry * 0.55f + t * 46 * u - 3 * u, 5.5f * u, 9 * u, 0x5AA2FF, 1 - t * t * t); break; }
+    case FX_DEAD: { const float R = fminf(e.rx, ry) * 0.5f, w = fmaxf(5 * u, R * 0.45f); addLine(L_FRONT, cx - R, cy - R, cx + R, cy + R, w, e.ink); addLine(L_FRONT, cx + R, cy - R, cx - R, cy + R, w, e.ink); break; }
+    case FX_GALAXY:
+      for (int i = 0; i < 14; i++) { const float a = p * (0.6f + 0.08f * i) * in + i * 2.4f, q = fminf(fminf(e.rx, ry) * 0.78f, e.rx * (0.10f + 0.05f * i)), k = (i % 4 ? 1.4f : 2.4f) * u; addBlob(L_FRONT, PF_ORB, cx + q * cosf(a), cy + q * sinf(a) * ry / e.rx, k, k, i % 3 ? mixc(e.ink, 0xFFFFFF, 90) : 0xFFFFFF); }
+      break;
+    case FX_FIRE: {
+      const float a = sinf(p * 9 - e.side), b = sinf(p * 11 + e.side), y = py + r * 0.34f;
+      const struct { float dy, w, h; uint32_t c; } F[3] = {{0, 0.80f, 2.2f + 0.4f * a, 0xFF0000}, {0.12f, 0.55f, 1.6f + 0.3f * b, 0xFF8200}, {0.25f, 0.30f, 1, 0xFFFF00}};
+      for (auto &f : F) { const float bot = y + f.dy * r + f.w * r, top = y + f.dy * r - f.h * r; addBlob(L_FRONT, PF_FLAME, px, (bot + top) / 2, f.w * r, (bot - top) / 2, f.c); }
+      break; }
+    default: break;
+  }
+}
+
 void Pet::buildFrame() {
   const float u = size_ / 240.0f;
-  blobs_ = 0;
+  blobs_ = pts_ = 0;
   phase_ = (int)(time_ * 220);
-  cBody_ = rgb12to24(dna_.body); cAcc_ = rgb12to24(dna_.accent); cInk_ = rgb12to24(dna_.ink); cBack_ = rgb12to24(dna_.back);
-  if (friendMs_ > 0) cAcc_ = rgb12to24(friend_.body);                 // the bit of his friend he's wearing
+  const Palette *pal = dna_.palette ? &PALETTES[dna_.palette - 1] : nullptr;
+  cBody_ = pal ? pal->body : rgb12to24(dna_.body); cAcc_ = pal ? pal->hi : rgb12to24(dna_.hi);
+  cInk_ = pal ? pal->pupL : rgb12to24(dna_.ink); cInk2_ = pal ? pal->pupR : dna_.odd ? cAcc_ : cInk_; cBack_ = rgb12to24(dna_.back);
+  if (friendMs_ > 0) cAcc_ = friend_.palette ? PALETTES[friend_.palette - 1].body : rgb12to24(friend_.body);   // the bit of his friend he's wearing
+  uint8_t fin = dna_.finish;
   const int tint = (int)(unit(p_[P_TINT]) * 256);
-  if (tint > 0) { cBody_ = mixc(cBody_, tint_, tint); cAcc_ = mixc(cAcc_, tint_, tint * 3 / 4); }
+  if (tint > 0) { cBody_ = mixc(cBody_, tint_, tint); cAcc_ = mixc(cAcc_, tint_, tint * 3 / 4); if (tint > 120 && fin == FI_HOLO) fin = FI_SOLID; }
   if (cur_ == RE_PARTY) { const int k = (int)(unit((curLen_ - curT_) * 2) * 256); cBody_ = mixc(cBody_, mixc(hue(phase_ * 4), 0xFFFFFF, 60), k); }
+  if (fx_ == FX_GALAXY) { cBody_ = mixc(cBody_, 0x00004A, 205); fin = FI_SOLID; }
+  if (fx_ == FX_DISCO) fin = FI_CHECKER;
 
-  // ── the two eyes: big, and close enough to nearly touch ──
-  static const float ASPECT[NUM_SHAPES] = {1, 1, .90f, .92f, 1, .84f, 1, .88f, 1.05f, .94f, .92f, .88f, 1, 1.08f, .92f, .88f};
-  const Look &lk = LOOK[dna_.lid & 15];
-  const float at = clampf(p_[P_LOOK], 0, 1.1f);                       // how much of his resting look shows right now
-  float rx = 25 + dna_.size * 1.75f, gap = 0.6f + dna_.gap * 1.5f;
-  const float reach = 2 * rx + gap;
-  if (reach > 104) { rx *= 104 / reach; gap *= 104 / reach; }         // always inside the round screen
+  // ── the two eyes: ovals that lean on each other, with pupils that sit a little towards the nose ──
+  const Face &f = FACES[dna_.face];
+  const Pupil &pd = dna_.pupil ? PUPILS[dna_.pupil] : FACE_PUPIL[dna_.face];
+  const float at = clampf(p_[P_LOOK], 0, 1), lift = (1 - at) * 1.5f;  // how much of his resting look shows; the lids get out of the way
   float room = 1, shift = 0;                                          // make room for a hat or a mouth
-  if (dna_.head) { room -= 0.07f; shift += 9; }
-  if (dna_.mouth) { room -= 0.06f; shift -= 11; }
-  const float sc = p_[P_SCALE] * u * room, sq = clampf(p_[P_SQUASH], -0.4f, 0.4f);
-  rx *= sc; gap *= sc;
-  float ry = rx * ASPECT[dna_.shape & 15] * (0.77f + dna_.tall * 0.048f);
-  if (ry > 82 * u * room) ry = 82 * u * room;
-  // how much of the iris and how big a pupil each shape has room for
-  static const float IRIS[NUM_SHAPES] = {1, .80f, .66f, .78f, .98f, 1, 1.1f, .78f, .82f, .74f, 1, .70f, 1, .95f, 1, .76f};
-  static const float ROOM[NUM_SHAPES] = {1, 1, 1, 1, 1, .88f, .92f, 1, .88f, 1, .58f, .84f, .62f, .74f, .80f, .92f};
-  const float hx = size_ * 0.5f + (p_[P_X] + p_[P_LOOKX] * 5) * u, hy = size_ * 0.5f + (p_[P_Y] + p_[P_LOOKY] * 4 + shift) * u;
-  const float roll = p_[P_ROLL], tiltS = (dna_.tilt - 7.5f) / 7.5f * 0.26f;
+  if (dna_.head > 2) { room -= 0.08f; shift += 10; }
+  if (dna_.mouth) { room -= 0.07f; shift -= 11; }
+  const float sq = clampf(p_[P_SQUASH], -0.4f, 0.4f), sc = p_[P_SCALE] * room;
+  float w = 48 * (0.76f + dna_.size * 0.03f), off = w + dna_.gap;
+  if (off + w > 110) { const float k = 110 / (off + w); w *= k; off *= k; }     // always inside the round screen
+  float h = 56 * (w / 48) * (0.72f + dna_.tall * 0.035f);
+  if (h > 80) h = 80;
+  const float lookX = clampf(p_[P_LOOKX], -1.15f, 1.15f) * 22 * u, lookY = clampf(p_[P_LOOKY], -1.15f, 1.15f) * 15 * u;
+  const float cx0 = size_ * 0.5f + p_[P_X] * u, cy0 = size_ * 0.5f + (p_[P_Y] + shift) * u, roll = p_[P_ROLL], tilt = (dna_.tilt - 7.5f) * 0.04f;
+  const float smile = unit(p_[P_SMILE]), mood = clampf(p_[P_LID], -1, 1);
   Eye e[2];
   for (int i = 0; i < 2; i++) {
-    const int side = i ? 1 : -1;
-    const float per = (1 + side * p_[P_LOOKX] * 0.04f) * (i && dna_.duo == 3 ? 0.74f : 1);    // the eye on that side comes closer
+    const Hold &hold = i ? f.r : f.l;
+    const float in = i ? -1 : 1;                                      // towards the nose
     EyeQ &q = eq_[i];
-    q.body = cBody_; q.acc = cAcc_; q.ink = cInk_; q.finish = dna_.finish;
-    e[i].pupil = dna_.pupil; e[i].ps = (0.60f + dna_.pupilSize * 0.055f) * ROOM[dna_.shape & 15]; q.iris = (int32_t)(IRIS[dna_.shape & 15] * 256);
-    if (i) switch (dna_.duo) {                                        // the right eye goes its own way
-      case 1: q.body = cAcc_; q.acc = cBody_; break;
-      case 2: q.body = (cBody_ >> 8 | cBody_ << 16) & 0xFFFFFF; q.acc = (cAcc_ >> 8 | cAcc_ << 16) & 0xFFFFFF; q.ink = (cInk_ >> 8 | cInk_ << 16) & 0xFFFFFF; break;
-      case 4: e[i].ps *= 0.42f; break;
-      case 6: q.finish = q.finish == 10 ? 8 : 10; break;
-      case 7: e[i].pupil = (dna_.pupil + 5) & 15; q.finish = (dna_.finish + 7) & 15; q.body = cAcc_; q.acc = cBody_; break;
-      default: break;
-    }
-    e[i].side = side;
-    e[i].rx = rx * (1 + sq) * per; e[i].ry = ry * (1 - sq) * per;
-    e[i].cx = hx + side * (gap + rx * (1 + sq)); e[i].cy = hy + side * (gap + rx) * roll;
-    const float keep = mixf(1, (i ? lk.openR : lk.openL) * (i && dna_.duo == 5 ? 0.55f : 1), at);
-    const float open = clampf(p_[P_OPENL + i] * keep, 0, 1.15f), er = e[i].ry * (open > 1 ? 1 + (open - 1) * 0.5f : 1);
-    const float o = unit(open), rest = e[i].cy + e[i].ry * 0.22f, th = 2.8f * u;
-    const float smile = clampf(p_[P_SMILE], 0, 1.15f), lid = clampf(p_[P_LID] + lk.lid * at, -1, 1);
-    const float topY = mixf(rest - th, e[i].cy - er - 1, o), botY = mixf(rest + th, e[i].cy + er + 1, unit(o * 1.9f));   // the lower lid only joins in when he really closes them
-    q.cx = q8(e[i].cx); q.cy = q8(e[i].cy); q.rx = q8(e[i].rx); q.ry = q8(er); q.side = side;
-    q.shear = q8(-side * tiltS + roll * 0.9f);
-    q.top = q8(topY + fabsf(lid) * 0.55f * e[i].ry * o); q.slope = q8(-side * lid * 0.62f);
-    const float lift = 0.55f * smile * e[i].ry * o;
-    q.botC = q8(botY - 0.72f * smile * er * o - lift);
-    q.botQ = lift > 0.5f ? lift / (e[i].rx * e[i].rx) : 0;
-    const float low = unit((i ? lk.lowR : lk.lowL) * at) * (1 - unit(smile * 2));
-    q.low = low > 0.02f ? q8(e[i].cy + er * (1 - low * 1.25f * (0.5f + 0.5f * o))) : 1 << 28; q.lowS = q8((lk.lean + side * lk.slant) * at);
-    q.y0 = (int16_t)floorf(e[i].cy - er); q.y1 = (int16_t)ceilf(e[i].cy + er);
-    const float ex = e[i].rx + fabsf(q.shear / 256.0f) * er + 2;
-    q.x0 = (int16_t)clampf(e[i].cx - ex, 0, size_ - 1); q.x1 = (int16_t)clampf(e[i].cx + ex, 0, size_ - 1);
-  }
+    float rx = w * f.w * sc * (1 + sq) * u, ry = h * f.h * sc * (1 - sq) * u;
+    if (fx_ == FX_HEARTBEAT) { const float a = fmaxf(0, sinf(fxT_ * 4.5f)), b = fmaxf(0, sinf(fxT_ * 4.5f - 0.7f)), beat = powf(a, 12) + 0.6f * powf(b, 12); rx *= 1 + 0.06f * beat; ry *= 1 + 0.06f * beat; }
+    q.ex = cx0 - in * off * sc * (1 + sq) * u + lookX * 0.35f; q.ey = cy0 - in * off * u * roll + lookY * 0.35f;
+    q.rx = rx; q.ry = ry; q.side = (int8_t)in; q.finish = fin;
+    const float ang = -in * tilt + roll * 0.8f;
+    q.c = cosf(ang); q.s = sinf(ang);
+    const float open = clampf(p_[P_OPENL + i], 0, 1.15f);
+    if (open > 1) { q.rx *= 1 + (open - 1) * 0.3f; q.ry *= 1 + (open - 1) * 0.7f; }
+    q.open = 0.06f + 0.94f * unit(open); q.pivot = q.ey + q.ry * 0.45f;
+    // lids: the ones that go with his face, and one that follows his mood
+    const float m = in * q.ry / q.rx, k = fabsf(mood);
+    q.top = q.ey + (hold.top - lift) * q.ry; q.topM = hold.topSlope * m;
+    q.low = q.ey + (hold.low + lift) * q.ry; q.lowM = hold.lowSlope * m;
+    q.mood = k > 0.02f ? q.ey + mixf(-1.3f, mood > 0 ? -0.18f : -0.38f, k) * q.ry : -1e6f; q.moodM = (mood > 0 ? 0.52f : -0.42f) * k * m;
+    const float bot = q.pivot + (q.ey + q.ry - q.pivot) * q.open;
+    const float grin = smile * (0.42f + 0.72f * smile * smile);         // a little smile lifts the lower lid, a big one leaves only an arc
+    q.smileY = bot - grin * q.ry * q.open; q.smileK = grin * q.ry * q.open / (1.45f * q.rx * q.rx);
+    // colours
+    q.body = fx_ == FX_RAINBOW ? wave(fxT_ * 2.2f + i * 0.6f) : cBody_; q.hi = cAcc_; q.ink = i ? cInk2_ : cInk_;
+    if (fin == FI_HOLLOW && luma(q.ink) < 700) q.ink = q.hi;          // a dark pupil would get lost in the hole
+    // pupil
+    float pu = pd.u, pv = pd.v, ps = clampf(p_[P_PUPIL], 0.3f, 1.8f) * mixf(1, hold.pupil, at) * (0.60f + dna_.pupilSize * 0.05f);
+    q.kind = pd.kind; q.poly = pd.poly; q.asp = pd.asp; float size = pd.size;
+    if (cur_ == RE_LOVE)  { q.kind = PK_POLY; q.poly = PO_HEART; size = 0.46f; q.asp = 1; q.ink = 0xE8174F; }
+    if (cur_ == RE_PARTY) { q.kind = PK_POLY; q.poly = PO_STAR; size = 0.52f; q.asp = 1; }
+    if (cur_ == RE_DIZZY) { q.kind = PK_DONUT; size = 0.46f; q.asp = 1; pu = 0; pv = 0; }
+    if (cur_ == RE_STARTLED || fx_ == FX_SHOCKED) { q.kind = PK_OVAL; size = 0.34f; q.asp = 1; pu *= 0.4f; }
+    if (fx_ == FX_DERP) { pu = 0.62f; pv -= 0.10f; }
+    q.R = size * q.rx * ps * (1 - unit((smile - 0.72f) * 5));
+    q.px = q.ex + (in * pu + hold.right * at) * q.rx + lookX * 0.65f; q.py = q.ey + (pv + hold.down * at) * q.ry + lookY * 0.55f;
+    q.pupil = q.kind != PK_NONE && q.R > 0.5f && !(fx_ == FX_HEARTS || fx_ == FX_STARS || fx_ == FX_HYPNO || fx_ == FX_LOADING || fx_ == FX_ERROR || fx_ == FX_DEAD || fx_ == FX_GALAXY || fx_ == FX_FIRE);
+    q.shine = q.pupil && cur_ != RE_DIZZY && (dna_.shine == 2 || (dna_.shine == 0 && (f.shine || at < 0.5f)));
+    q.y0 = (int16_t)floorf(q.pivot + (q.ey - q.ry - 2 - q.pivot) * q.open); q.y1 = (int16_t)ceilf(q.pivot + (q.ey + q.ry + 2 - q.pivot) * q.open);
+    const float reach = (q.rx > q.ry ? q.rx : q.ry * fabsf(q.s) + q.rx) + 12 * u;
+    q.x0 = (int16_t)clampf(q.ex - reach, 0, size_ - 1); q.x1 = (int16_t)clampf(q.ex + reach, 0, size_ - 1);
+    e[i] = {q.ex, q.ey, q.rx, q.ry, sc * w / 48, q.pivot, q.open, fmaxf(q.top, q.mood), q.mood > q.top ? q.moodM : q.topM, q.px, q.pivot + (q.py - q.pivot) * q.open, (int)-in, luma(q.body) >= luma(q.hi) ? q.body : q.hi, q.ink};
 
-  // ── pupils ──
-  static const uint8_t PPROF[NUM_PUPILS] = {PF_ORB, PF_ORB, PF_KITE, PF_PILL, PF_SPARK, PF_STAR5, PF_HEART, PF_KITE, PF_ORB, PF_PLUS, PF_MOON, PF_ORB, PF_PIXEL, PF_TOON, PF_DOME, PF_ORB};
-  static const float PW[NUM_PUPILS] = {.42f, .54f, .15f, .56f, .62f, .52f, .48f, .38f, .46f, .42f, .46f, 0, .40f, .46f, .56f, .17f};
-  static const float PH[NUM_PUPILS] = {.44f, .58f, .72f, .20f, .66f, .52f, .46f, .56f, .48f, .42f, .48f, 0, .40f, .56f, .60f, .18f};
-  for (int i = 0; i < 2; i++) {
-    const Eye &k = e[i]; const EyeQ &q = eq_[i];
-    int pk = k.pupil & 15;
-    uint32_t ink = q.finish == 10 ? q.acc : q.finish == 11 ? mixc(q.acc, 0xFFFFFF, 170) : q.ink;
-    if (cur_ == RE_LOVE)  { pk = 6; ink = 0xE8174F; }
-    if (cur_ == RE_PARTY) pk = 5;
-    if (cur_ == RE_DIZZY) pk = 8;
-    if (cur_ == RE_STARTLED) pk = 0;
-    const float r = k.rx < k.ry ? k.rx : k.ry, ps = clampf(p_[P_PUPIL] * mixf(1, i ? lk.puR : lk.puL, at), 0.2f, 1.8f) * k.ps;
-    const float pw = r * PW[pk] * ps, ph = r * PH[pk] * ps * (k.ry > k.rx ? 1 + (k.ry / k.rx - 1) * 0.6f : 1);
-    const float gx = clampf(p_[P_LOOKX] + (lk.gx + (i ? lk.rx : lk.lx)) * at, -1.15f, 1.15f), gy = clampf(p_[P_LOOKY] + (lk.gy + (i ? lk.ry : lk.ly)) * at, -1.15f, 1.15f);
-    const float px = k.cx + gx * (k.rx - pw * 0.72f) * 0.55f * (dna_.shape == 12 ? 0.35f : 1) + (dna_.shape == 12 ? k.side * k.rx * 0.56f : 0);   // in a crescent he looks out of the thick part
-    const float py = k.cy + gy * (k.ry - ph * 0.72f) * 0.5f - unit(p_[P_SMILE]) * k.ry * 0.25f;
-    const float vis = 1 - unit((p_[P_SMILE] - 0.62f) * 5);           // happy arcs have no pupils
-    if (vis > 0.05f) {
-      if (PW[pk] > 0) {
-        addBlob(L_PUPIL, PPROF[pk], px, py, pw, ph, ink, vis, 0, pk == 8 ? 0.55f : 0);
-        if (cur_ == RE_DIZZY) addBlob(L_PUPIL, PF_ORB, px, py, pw * 0.3f, ph * 0.3f, ink);
-      }
-      // the light in his eyes sits on the edge of the pupil, up and to the left
-      const float g = r * 0.135f, fx = pw < r * 0.26f ? r * 0.26f : pw, fy = ph < r * 0.28f ? r * 0.28f : ph;
-      const float ax = px - fx * 0.62f, ay = py - (fy > r * 0.62f ? r * 0.62f : fy) * 0.66f, bx = px + fx * 0.50f, by = py + (fy > r * 0.62f ? r * 0.62f : fy) * 0.62f;
-      if (cur_ != RE_DIZZY) switch (dna_.shine) {
-        case 0: addBlob(L_GLINT, PF_ORB, ax, ay, g, g, 0xFFFFFF, vis); break;
-        case 2: addBlob(L_GLINT, PF_ORB, ax, ay, g * 1.25f, g * 1.25f, 0xFFFFFF, vis); addBlob(L_GLINT, PF_ORB, bx, by, g * 0.55f, g * 0.55f, 0xFFFFFF, vis * 0.9f); break;
-        case 3: for (int n = 0; n < 4; n++) addBar(L_GLINT, ax + (n & 1 ? 0.80f : -0.80f) * g, ay + (n & 2 ? 0.85f : -0.85f) * g, g * 0.62f, g * 0.66f, 0.06f, 0xFFFFFF, vis); break;
-        case 4: addBlob(L_GLINT, PF_FROWN, k.cx - k.rx * 0.10f, k.cy - k.ry * 0.58f, k.rx * 0.52f, k.ry * 0.17f, 0xFFFFFF, vis * 0.92f, 0); break;
-        case 5: addBlob(L_GLINT, PF_SPARK, ax, ay, g * 2.1f, g * 2.1f, 0xFFFFFF, vis); break;
-        case 6: addBlob(L_GLINT, PF_ORB, ax, ay, g * 1.1f, g * 1.1f, 0xFFFFFF, vis); addBlob(L_GLINT, PF_ORB, ax + g * 2.5f, ay - g * 0.5f, g * 0.7f, g * 0.7f, 0xFFFFFF, vis); addBlob(L_GLINT, PF_ORB, bx, by, g * 0.8f, g * 0.8f, 0xFFFFFF, vis * 0.55f); break;
-        case 7: addBlob(L_GLINT, PF_HEART, ax, ay, g * 1.7f, g * 1.6f, 0xFFFFFF, vis); break;
+    // other kinds of light in his eyes
+    if (q.pupil && dna_.shine > 2 && smile < 0.75f && cur_ != RE_DIZZY) {
+      const float g = q.rx * 0.14f, ax = e[i].px - 0.26f * q.rx, ay = e[i].py - 0.30f * q.ry * q.open;
+      switch (dna_.shine) {
+        case 3: for (int n = 0; n < 4; n++) addBar(L_GLINT, ax + (n & 1 ? 0.80f : -0.80f) * g, ay + (n & 2 ? 0.85f : -0.85f) * g, g * 0.62f, g * 0.66f, 0.06f, 0xFFFFFF); break;
+        case 4: addBlob(L_GLINT, PF_FROWN, q.ex - q.rx * 0.08f, q.ey - q.ry * 0.58f, q.rx * 0.52f, q.ry * 0.17f, 0xFFFFFF, 0.92f); break;
+        case 5: addBlob(L_GLINT, PF_SPARK, ax, ay, g * 2, g * 2, 0xFFFFFF); break;
+        case 6: addBlob(L_GLINT, PF_ORB, ax, ay, g, g, 0xFFFFFF); addBlob(L_GLINT, PF_ORB, ax + g * 2.3f, ay - g * 0.5f, g * 0.6f, g * 0.6f, 0xFFFFFF); addBlob(L_GLINT, PF_ORB, ax + g * 2.8f, ay + g * 3.4f, g * 0.7f, g * 0.7f, 0xFFFFFF, 0.55f); break;
+        case 7: addBlob(L_GLINT, PF_HEART, ax, ay, g * 1.5f, g * 1.4f, 0xFFFFFF); break;
         default: break;
       }
     }
-    if (q.finish == 5)                                                // galaxy: specks that twinkle
-      for (int n = 0; n < 9; n++) {
-        const float a = n * 2.4f + i, d = 0.30f + 0.065f * n, tw = 0.5f + 0.5f * sinf(time_ * (2.2f + n * 0.4f) + n * 2 + i), s = r * (n % 3 ? 0.055f : 0.20f) * (0.5f + tw * 0.6f);
-        addBlob(L_GLINT, n % 3 ? PF_ORB : PF_SPARK, k.cx + cosf(a) * k.rx * d, k.cy + sinf(a) * k.ry * d, s, s, mixc(q.acc, 0xFFFFFF, 110), 0.35f + 0.65f * tw);
-      }
   }
-  const float mid = (e[0].cx + e[1].cx) * 0.5f, topY = (e[0].cy + e[1].cy) * 0.5f - ry;
-  addHead(mid, topY, u);
+  if (fx_ == FX_MATRIX || fx_ == FX_WARP) {                           // these take the whole screen
+    if (fx_ == FX_WARP) for (int i = 0; i < 70; i++) {
+      const float a = i * 2.4f, t = fmodf(i * 0.137f + fxT_ * (0.25f + (i % 5) * 0.05f), 1), d = 6 + t * t * 125, k = (0.5f + 2.2f * t) * u;
+      addBlob(L_FRONT, PF_ORB, size_ * 0.5f + cosf(a) * d * u, size_ * 0.5f + sinf(a) * d * u, k, k, i % 4 ? 0xDDE6FF : e[0].acc, unit(t * 3));
+    }
+    return;
+  }
+  const float mid = (e[0].cx + e[1].cx) * 0.5f, topY = (e[0].cy + e[1].cy) * 0.5f - e[0].ry, hu = u * e[0].k;
+  addHead(mid, topY, hu);
+  if (fx_) for (auto &x : e) addFx(x, u);
   addWear(e[0], e[1], u);
-  addMouth(mid + p_[P_LOOKX] * 3 * u, (e[0].cy + e[1].cy) * 0.5f + ry + 13 * u, u);
+  addMouth(mid + p_[P_LOOKX] * 3 * u, (e[0].cy + e[1].cy) * 0.5f + e[0].ry + 14 * u, u);
 
   // ── things floating around him ──
   const float c = size_ * 0.5f;
@@ -541,19 +582,29 @@ void Pet::buildFrame() {
 // Paints one row of every blob that belongs to a layer.
 void Pet::rowLayer(int which, int y) {
   const int W = size_;
-  const int32_t Y0 = (y << 8) + 32;
+  int16_t *cov = lay_[5];
   for (int i = 0; i < blobs_; i++) {
     const Blob &b = blob_[i];
     if (b.layer != which || y < b.y0 || y > b.y1) continue;
-    const int32_t reach = b.bar ? b.rx : b.rx + mul8(b.shear < 0 ? -b.shear : b.shear, b.ry);
+    const int32_t reach = b.kind ? b.rx : b.rx + mul8(b.shear < 0 ? -b.shear : b.shear, b.ry);
     int x0 = (b.cx - reach) >> 8, x1 = ((b.cx + reach) >> 8) + 1;
     if (x0 < 0) x0 = 0;
     if (x1 >= W) x1 = W - 1;
     if (x1 < x0) continue;
-    memset(covB_ + x0, 0, (x1 - x0 + 1) * sizeof(uint16_t));
+    memset(cov + x0, 0, (x1 - x0 + 3) * sizeof(int16_t));
     for (int s = 0; s < 4; s++) {                                     // four sample lines per row
-      const int32_t dy = Y0 + s * 64 - b.cy;
-      if (b.bar) {
+      if (b.kind == 2) {
+        const float Y = y + 0.125f + s * 0.25f, (*p)[2] = pt_ + b.pt;
+        float xs[12]; int n = 0;
+        for (int k = 0; k < b.n && n < 12; k++) {
+          const float *A = p[k], *B = p[k + 1 == b.n ? 0 : k + 1];
+          if ((A[1] <= Y) != (B[1] <= Y)) { float v = A[0] + (Y - A[1]) * (B[0] - A[0]) / (B[1] - A[1]); int m = n++; while (m && xs[m - 1] > v) { xs[m] = xs[m - 1]; m--; } xs[m] = v; }
+        }
+        for (int k = 0; k + 1 < n; k += 2) span(cov, W, xs[k], xs[k + 1]);
+        continue;
+      }
+      const int32_t dy = (y << 8) + 32 + s * 64 - b.cy;
+      if (b.kind == 1) {
         int32_t a = -b.rx, c = b.rx;
         if (b.slope == 0) { if (dy < -b.ry || dy > b.ry) continue; }
         else {
@@ -562,7 +613,7 @@ void Pet::rowLayer(int which, int y) {
           if (p > a) a = p;
           if (q < c) c = q;
         }
-        span(covB_, W, b.cx + a, b.cx + c);
+        span(cov, W, b.cx + a, b.cx + c);
         continue;
       }
       if (dy <= -b.ry || dy >= b.ry) continue;
@@ -571,21 +622,22 @@ void Pet::rowLayer(int which, int y) {
       const int32_t cx = b.cx + mul8(b.shear, dy);
       l = mul8(l, b.rx); r = mul8(r, b.rx); g = mul8(g, b.rx);
       if (b.inner) {
-        const int32_t iry = (int32_t)((int64_t)b.ry * b.inner / 255), irx = (int32_t)((int64_t)b.rx * b.inner / 255);
+        const int32_t iry = (int32_t)((int64_t)b.ry * b.innerY / 255), irx = (int32_t)((int64_t)b.rx * b.inner / 255);
         if (dy > -iry && dy < iry) {
           int32_t il, ir, ig;
           lookup(b.prof, dy, iry, il, ir, ig);
-          span(covB_, W, cx - l, cx - mul8(il, irx)); span(covB_, W, cx + mul8(ir, irx), cx + r);
+          span(cov, W, cx - l, cx - mul8(il, irx)); span(cov, W, cx + mul8(ir, irx), cx + r);
           continue;
         }
       }
-      if (g > 0) { span(covB_, W, cx - l, cx - g); span(covB_, W, cx + g, cx + r); }
-      else span(covB_, W, cx - l, cx + r);
+      if (g > 0) { span(cov, W, cx - l, cx - g); span(cov, W, cx + g, cx + r); }
+      else span(cov, W, cx - l, cx + r);
     }
     const bool clip = which == L_PUPIL || which == L_GLINT;
+    int sum = 0;
     for (int x = x0; x <= x1; x++) {
-      int c = covB_[x];
-      if (!c) continue;
+      int c = sum += cov[x];
+      if (c <= 0) continue;
       if (clip) c = c * covA_[x] >> 8;
       c = c * (b.alpha + 1) >> 8;
       if (c > 256) c = 256;
@@ -601,113 +653,190 @@ static inline int turn(int32_t x, int32_t y) {
   return x >= 0 ? (y >= 0 ? t : 1023 - t) : (y >= 0 ? 511 - t : 512 + t);
 }
 
+// Where row y crosses a leaning oval. c and s are the cosine and sine of its lean.
+static inline bool oval(float cx, float cy, float rx, float ry, float c, float s, float y, float &x0, float &x1) {
+  const float dy = y - cy, ix = 1 / (rx * rx), iy = 1 / (ry * ry);
+  const float A = c * c * ix + s * s * iy, B = 2 * dy * c * s * (ix - iy), C = dy * dy * (s * s * ix + c * c * iy) - 1, d = B * B - 4 * A * C;
+  if (d <= 0) return false;
+  const float r = sqrtf(d), k = 0.5f / A;
+  x0 = cx + (-B - r) * k; x1 = cx + (-B + r) * k;
+  return true;
+}
+
 void Pet::rowEye(const EyeQ &q, int y) {
-  const int W = size_, fin = q.finish;
-  const int32_t Y0 = (y << 8) + 32;
-  const bool rim = fin == 2 || fin == 10;
-  if (rim) memset(covB_ + q.x0, 0, (q.x1 - q.x0 + 1) * sizeof(uint16_t));
-  memset(covE_ + q.x0, 0, (q.x1 - q.x0 + 1) * sizeof(uint16_t));
-  for (int pass = 0; pass < (rim ? 2 : 1); pass++) {
-    const int32_t in = pass ? q.rx / 6 : 0, rx = q.rx - in, ry = q.ry - in;
-    uint16_t *cov = pass ? covB_ : covE_;
-    for (int s = 0; s < 4; s++) {
-      const int32_t yy = Y0 + s * 64, dy = yy - q.cy;
-      if (dy <= -ry || dy >= ry) continue;
-      int32_t l, r, g;
-      lookup(dna_.shape, dy, ry, l, r, g);
-      if (q.side < 0) { const int32_t t = l; l = r; r = t; }          // the left eye is a mirror image
-      int32_t a = -mul8(l, rx), b = mul8(r, rx);
-      g = mul8(g, rx);
-      const int32_t sh = mul8(q.shear, dy);
-      // upper lid: a straight, sloped edge
-      const int32_t under = yy - q.top;
-      if (q.slope == 0) { if (under < 0) continue; }
-      else {
-        const int32_t lim = (int32_t)(((int64_t)under * 256) / q.slope) - sh;
-        if (q.slope > 0) { if (lim < b) b = lim; } else if (lim > a) a = lim;
+  const int W = size_;
+  const float u = W / 240.0f, in = q.side;
+  enum { E, A, B, P, G, R };                                          // the eye, two inner colours, pupil, shine, and the red ghost of the RGB effect
+  for (int i = 0; i < 5; i++) memset(lay_[i] + q.x0, 0, (q.x1 - q.x0 + 3) * sizeof(int16_t));
+  const bool rgb = fx_ == FX_RGB;
+  if (rgb) memset(lay_[R], 0, (W + 2) * sizeof(int16_t));
+  static const float FLECK[5][2] = {{-0.55f, -0.35f}, {0.45f, -0.55f}, {-0.35f, 0.55f}, {0.60f, 0.25f}, {0.05f, -0.75f}};
+  float shift = 0; bool swapped = false;
+  if (fx_ == FX_GLITCH) {                                             // bands of the picture slip sideways
+    uint32_t h = (uint32_t)(int)(y / (7 * u)) * 2654435761u ^ (uint32_t)(time_ * 11) * 40503u;
+    h ^= h >> 13;
+    if ((h & 7) == 0) { shift = ((int)((h >> 4) % 17) - 8) * u; swapped = h >> 9 & 1; }
+  }
+  const int fin = q.finish;
+  const float gcy = q.ey - 0.10f * q.ry;
+  for (int k = 0; k < 4; k++) {
+    const float Y = y + 0.125f + k * 0.25f, sy = q.pivot + (Y - q.pivot) / q.open;
+    float a, b;
+    if (!oval(q.ex, q.ey, q.rx, q.ry, q.c, q.s, sy, a, b)) continue;
+    // lids: straight cuts, each with its own slope
+    const float cut[2][2] = {{q.top, q.topM}, {q.mood, q.moodM}};
+    bool gone = false;
+    for (auto &c : cut) {
+      const float t = sy - c[0];
+      if (fabsf(c[1]) < 1e-4f) gone |= t < 0;
+      else if (c[1] > 0) b = fminf(b, q.ex + t / c[1]);
+      else a = fmaxf(a, q.ex + t / c[1]);
+    }
+    const float t = sy - q.low;
+    if (fabsf(q.lowM) < 1e-4f) gone |= t > 0;
+    else if (q.lowM > 0) a = fmaxf(a, q.ex + t / q.lowM);
+    else b = fminf(b, q.ex + t / q.lowM);
+    if (gone || b - a < 0.2f) continue;
+    // what's left of the row, in one piece, or in two when he smiles
+    float seg[2][2] = {{a, b}, {0, 0}}; int n = 1;
+    if (q.smileK > 1e-6f && Y > q.smileY) { const float w = sqrtf((Y - q.smileY) / q.smileK); seg[0][1] = fminf(b, q.ex - w); seg[1][0] = fmaxf(a, q.ex + w); seg[1][1] = b; n = 2; }
+    auto put = [&](int layer, float x0, float x1) { for (int i = 0; i < n; i++) span(lay_[layer], W, fmaxf(x0, seg[i][0]) + shift, fminf(x1, seg[i][1]) + shift); };
+    put(E, a, b);
+    if (rgb) for (int i = 0; i < n; i++) span(lay_[R], W, seg[i][0] - 3 * u, seg[i][1] - 3 * u);
+    float x0, x1;
+    switch (fin) {
+      case FI_GLOW:
+        if (oval(q.ex, gcy, q.rx * 0.72f, q.ry * 0.72f, q.c, q.s, sy, x0, x1)) put(A, x0, x1);
+        if (oval(q.ex, gcy, q.rx * 0.42f, q.ry * 0.42f, q.c, q.s, sy, x0, x1)) put(B, x0, x1);
+        break;
+      case FI_RING: case FI_HOLLOW: if (oval(q.ex, q.ey, q.rx * 0.80f, q.ry * 0.82f, q.c, q.s, sy, x0, x1)) put(A, x0, x1); break;
+      case FI_TARGET:
+        if (oval(q.ex, q.ey, q.rx * 0.78f, q.ry * 0.80f, q.c, q.s, sy, x0, x1)) put(A, x0, x1);
+        if (oval(q.ex, q.ey, q.rx * 0.54f, q.ry * 0.56f, q.c, q.s, sy, x0, x1)) put(B, x0, x1);
+        break;
+      case FI_SPLIT: if (sy > q.ey + 0.12f * q.ry) put(A, a, b); break;
+      case FI_STRIPES: if ((int)floorf((sy - q.ey) / (9 * u) + 100) & 1) put(A, a, b); break;
+      case FI_SPARKLE:
+        for (int i = 0; i < 5; i++) { const float r = (1 + 2.2f * fabsf(sinf(time_ * 3 + i * 1.7f))) * u; if (oval(q.ex + in * FLECK[i][0] * q.rx, q.ey + FLECK[i][1] * q.ry, r, r, 1, 0, sy, x0, x1)) put(A, x0, x1); }
+        break;
+      default: break;
+    }
+    if (q.pupil) {
+      const float py = q.R * q.asp;
+      if (fabsf(sy - q.py) < fmaxf(q.R, py) * 1.1f) switch (q.kind) {
+        case PK_OVAL: if (oval(q.px, q.py, q.R, py, 1, in * 0.04f, sy, x0, x1)) put(P, x0, x1); break;
+        case PK_DONUT: {
+          if (!oval(q.px, q.py, q.R, py, 1, 0, sy, x0, x1)) break;
+          float i0, i1;
+          if (oval(q.px, q.py, q.R * 0.5f, py * 0.5f, 1, 0, sy, i0, i1)) { put(P, x0, i0); put(P, i1, x1); } else put(P, x0, x1);
+          break; }
+        case PK_MOON: {
+          if (!oval(q.px, q.py, q.R, q.R, 1, 0, sy, x0, x1)) break;
+          float m0, m1;
+          if (oval(q.px - in * 0.45f * q.R, q.py - 0.30f * q.R, 0.80f * q.R, 0.80f * q.R, 1, 0, sy, m0, m1)) { put(P, x0, fminf(x1, m0)); put(P, fmaxf(x0, m1), x1); } else put(P, x0, x1);
+          break; }
+        case PK_POLY: {
+          const Poly &o = poly(q.poly);
+          float xs[12]; int c = 0;
+          const float v = (sy - q.py) / py;
+          for (int i = 0; i < o.n && c < 12; i++) {
+            const float *f = o.p[i], *g = o.p[i + 1 == o.n ? 0 : i + 1];
+            if ((f[1] <= v) != (g[1] <= v)) { const float x = q.px + (f[0] + (v - f[1]) * (g[0] - f[0]) / (g[1] - f[1])) * q.R; int m = c++; while (m && xs[m - 1] > x) { xs[m] = xs[m - 1]; m--; } xs[m] = x; }
+          }
+          for (int i = 0; i + 1 < c; i += 2) put(P, xs[i], xs[i + 1]);
+          break; }
+        default: break;
       }
-      // lower lid at rest: the same thing from below
-      const int32_t above = q.low - yy;
-      if (q.lowS == 0) { if (above < 0) continue; }
-      else if (q.low < 1 << 27) {
-        const int32_t lim = (int32_t)(((int64_t)-above * 256) / q.lowS) - sh;
-        if (q.lowS > 0) { if (lim > a) a = lim; } else if (lim < b) b = lim;
+      if (q.shine) {                                                  // a big light up and out from the pupil, a small one below it
+        if (oval(q.px - 0.26f * q.rx, q.py - 0.30f * q.ry, 0.14f * q.rx, 0.14f * q.rx, 1, 0, sy, x0, x1)) put(G, x0, x1);
+        if (oval(q.px + 0.12f * q.rx, q.py + 0.16f * q.ry, 0.055f * q.rx, 0.055f * q.rx, 1, 0, sy, x0, x1)) put(G, x0, x1);
       }
-      if (b <= a) continue;
-      // when he smiles the lower lid bulges up and leaves an arc
-      const int32_t over = yy - q.botC;
-      int32_t d = 0;
-      if (over > 0) {
-        if (q.botQ <= 0) continue;
-        d = (int32_t)(sqrtf(over / 256.0f / q.botQ) * 256);
-      }
-      const int32_t cx = q.cx + sh;
-      if (d > 0 || g > 0) {
-        const int32_t left = -(d + sh > g ? d + sh : g), right = d - sh > g ? d - sh : g;
-        span(cov, W, cx + a, cx + (left < b ? left : b));
-        span(cov, W, cx + (right > a ? right : a), cx + b);
-      } else span(cov, W, cx + a, cx + b);
     }
   }
-  // ── paint it ──
-  const uint32_t body = q.body, acc = q.acc, deep = mixc(body, 0, 84), mid = mixc(body, acc, 120), dark = mixc(body, 0, 212);
-  int v = (int)((int64_t)((y << 8) - q.cy + q.ry) * 256 / (2 * q.ry));
-  v = v < 0 ? 0 : v > 256 ? 256 : v;
-  const int du = (size_ << 8) / 240;                                  // one design unit, 1/256 px
-  const int32_t ny = (int32_t)((int64_t)((y << 8) + 128 - q.cy) * 256 / q.ry), ix = (int32_t)((256u << 16) / (uint32_t)q.rx);   // -256..256 across the eye
-  const int px = q.rx >> 8;                                           // the radius in pixels, to keep inner edges one pixel wide
-  const int32_t shx = mul8(q.shear, (y << 8) + 128 - q.cy);
-  auto edge = [px](int32_t d, int32_t r2) { const int t = 128 + (int)((r2 - d) * px >> 8); return t < 0 ? 0 : t > 256 ? 256 : t; };   // 256 inside a circle, 0 outside
-  uint32_t base = body;
-  switch (fin) {
-    case 1: base = mixc(acc, body, v * 5 / 4 > 256 ? 256 : v * 5 / 4); break;
-    case 2: base = acc; break;
-    case 3: base = v > 138 ? acc : body; break;
-    case 4: { const int st = ((y << 8) + phase_ * 5) / (10 * du); base = st & 1 ? body : mixc(body, acc, 200); break; }
-    case 5: base = mixc(mixc(body, 0, 110), body, v); break;
-    case 10: base = body; break;
+  if (rgb) {
+    int sum = 0;
+    for (int x = 0; x < W; x++) { const int c = sum += lay_[R][x]; if (c > 0) row_[x] = mixc(row_[x], 0xFF0000, c > 256 ? 256 : c); }
+    sum = 0;
+    for (int x = 0; x < W; x++) { const int s = x - (int)(6 * u); if (s >= 0) sum += lay_[R][s]; if (sum > 0 && s >= 0) row_[x] = mixc(row_[x], 0x00FFFF, sum > 256 ? 256 : sum); }
   }
-  const int cell = (7 * du) >> 8 ? (7 * du) >> 8 : 1;
+
+  // ── paint it ──
+  const float sy = q.pivot + (y + 0.5f - q.pivot) / q.open, dy = sy - q.ey;
+  uint32_t body = q.body, ca = q.hi, cb = q.hi, ink = q.ink;
+  const uint32_t deep = mixc(body, 0, 84), mid = mixc(body, q.hi, 128);
+  switch (fin) {
+    case FI_GLOW: ca = mid; break;
+    case FI_RING: ca = body; body = q.hi; break;
+    case FI_HOLLOW: ca = mixc(body, 0, 214); break;
+    case FI_TARGET: cb = body; break;
+    case FI_HOLO: body = mixc(wave(time_ * 0.9f + (in > 0 ? 0 : 0.5f) + dy / q.ry * 1.6f), body, 64); break;
+    default: break;
+  }
+  if (swapped) { const uint32_t t = body; body = ink; ink = t; }
+  const bool wild = fin >= FI_PIXELS && fin != FI_TARGET && fin != FI_HOLLOW, snow = fx_ == FX_STATIC;
+  const int cell = (int)(7 * u) > 1 ? (int)(7 * u) : 1;
+  const float ux = q.c / q.rx, uy = dy * q.s / q.rx, vx = -q.s / q.ry, vy = dy * q.c / q.ry, px = q.rx;
+  int s[5] = {0, 0, 0, 0, 0};
   for (int x = q.x0; x <= q.x1; x++) {
-    int c = covE_[x];
-    if (!c) continue;
+    for (int i = 0; i < 5; i++) s[i] += lay_[i][x];
+    int c = s[E];
+    if (c <= 0) continue;
     if (c > 256) c = 256;
     covA_[x] = covA_[x] + c > 256 ? 256 : covA_[x] + c;
-    uint32_t col = base;
-    if (rim) { int k = covB_[x]; if (k > 256) k = 256; if (k) col = mixc(col, fin == 2 ? body : dark, k); }
-    else if (fin >= 6) {
-      const int32_t nx = (int32_t)(((x << 8) + 128 - q.cx - shx) * ix >> 16);
-      const int32_t d = (nx * nx + ny * ny) * q.iris >> 8;             // 65536 at the edge
+    uint32_t col = body;
+    if (snow) { uint32_t n = (uint32_t)(x / (cell / 2 + 1)) * 374761393u + (uint32_t)(y / (cell / 2 + 1)) * 668265263u + (uint32_t)(time_ * 24) * 2246822519u; n = (n ^ n >> 13) * 1274126177u; const uint32_t g = n >> 24; col = g << 16 | g << 8 | g; }
+    else if (wild) {
+      const float dx = x + 0.5f - shift - q.ex, nx = dx * ux + uy, ny = dx * vx + vy, d = nx * nx + ny * ny;
+      auto edge = [px](float d, float r) { return (int)(clampf(0.5f + (r * r - d) * px / (2 * r), 0, 1) * 256); };   // 256 inside a circle, 0 outside
       switch (fin) {
-        case 6: col = mixc(hue((nx + ny * 2) * 2 + phase_ * 2 + q.side * 160), 0xFFFFFF, 56); break;                  // holo
-        case 7: { const int gx = x / cell, gy = y / cell; const int32_t mx = ((gx * cell + cell / 2) * 256 - q.cx) / (q.rx >> 8 ? q.rx >> 8 : 1);
-                  col = x % cell == 0 || y % cell == 0 ? mixc(body, 0, 170) : (gx * 7 + gy * 5 + (mx > 0)) % 4 == 0 ? mid : (gx * 3 + gy * 11) % 5 == 0 ? acc : body; break; }   // pixels
-        case 8: { const int32_t m = (nx * nx + (ny - 10) * (ny - 10)) * q.iris >> 8, n = (nx + 14) * (nx + 14) + (ny - 34) * (ny - 34);                       // iris
-                  col = mixc(deep, body, edge(d, 54000)); col = mixc(col, mid, edge(m, 37000)); col = mixc(col, acc, edge(n, 15500)); break; }
-        case 9: col = mixc(acc, deep, edge(d, 50500)); col = mixc(col, acc, edge(d, 33500)); col = mixc(col, body, edge(d, 23500)); break;    // target
-        case 11: { const int k = (int)(d >> 8) + (int)(sinTab(phase_) >> 4);                                                                  // glow
-                   col = k < 70 ? mixc(0xFFFFFF, acc, k < 0 ? 0 : k * 256 / 70) : k < 170 ? mixc(acc, body, (k - 70) * 256 / 100) : mixc(body, deep, k > 256 ? 256 : (k - 170) * 3); break; }
-        case 12: { const int a = turn(nx, ny), z = (a * 11 >> 5) & 31, tri = z < 16 ? z : 31 - z;                                               // rays
-                   col = mixc(body, acc, tri * 15); col = mixc(mixc(deep, 0, 40), col, edge(d, 52000)); col = mixc(col, acc, edge(d, 16500)); break; }
-        case 13: { const int z = (turn(nx, ny) + (int)(d >> 6) - phase_) & 255; col = z < 128 ? body : acc; break; }                           // swirl
-        case 14: { const int32_t tx = nx * 5 / 128 + 40, ty = ny * 5 / 128 + 40; col = (tx + ty) & 1 ? body : acc; break; }                    // checker
-        case 15: { const int32_t s1 = ny + 92 - (nx * nx >> 9), up = nx * nx + (ny + 50) * (ny + 50);                                          // comic
-                   col = mixc(acc, body, edge(up, 62000)); const int sh = 128 + (int)(s1 * px >> 7); col = mixc(mixc(body, 0, 116), col, sh < 0 ? 0 : sh > 256 ? 256 : sh); break; }
+        case FI_PIXELS: { const int gx = x / cell, gy = y / cell; col = x % cell == 0 || y % cell == 0 ? mixc(body, 0, 170) : (gx * 7 + gy * 5) % 4 == 0 ? mid : (gx * 3 + gy * 11) % 5 == 0 ? q.hi : body; break; }
+        case FI_PLASMA: { const float k = d + 0.05f * sinf(time_ * 3); col = k < 0.27f ? mixc(0xFFFFFF, q.hi, (int)(k * 948)) : k < 0.66f ? mixc(q.hi, body, (int)((k - 0.27f) * 656)) : mixc(body, deep, (int)(clampf((k - 0.66f) * 3, 0, 1) * 256)); break; }
+        case FI_RAYS: { const int a = turn((int)(nx * 256), (int)(ny * 256)), z = (a * 11 >> 5) & 31, tri = z < 16 ? z : 31 - z; col = mixc(body, q.hi, tri * 15); col = mixc(mixc(deep, 0, 40), col, edge(d, 0.89f)); col = mixc(col, q.hi, edge(d, 0.46f)); break; }
+        case FI_SWIRL: { const int z = (turn((int)(nx * 256), (int)(ny * 256)) + (int)(d * 1024) - phase_) & 255; col = z < 128 ? body : q.hi; break; }
+        case FI_CHECKER: { const int tx = (int)floorf(nx * 3.2f + 40), ty = (int)floorf(ny * 3.7f + 40); col = (tx + ty) & 1 ? body : q.hi; if (fx_ == FX_DISCO) col = mixc(hue((tx * 53 + ty * 97) * 41 + phase_ * 5), 0xFFFFFF, 40); break; }
+        case FI_COMIC: { col = mixc(q.hi, body, edge(nx * nx + (ny + 0.19f) * (ny + 0.19f), 0.98f)); col = mixc(mixc(body, 0, 104), col, (int)(clampf(0.5f + (ny + 0.44f - nx * nx * 0.45f) * q.ry, 0, 1) * 256)); break; }
+        case FI_IRIS: { col = mixc(q.hi, body, (int)(clampf(ny * 0.62f + 0.55f, 0, 1) * 256)); col = mixc(mixc(body, 0, 96), col, edge(d, 0.90f)); break; }
+        default: break;
       }
     }
     row_[x] = c == 256 ? col : mixc(row_[x], col, c);
+    if (snow || fx_ == FX_DISCO) s[A] = s[B] = 0;
+    if (s[A] > 0) row_[x] = mixc(row_[x], ca, s[A] > 256 ? 256 : s[A]);
+    if (s[B] > 0) row_[x] = mixc(row_[x], cb, s[B] > 256 ? 256 : s[B]);
+    if (s[P] > 0) row_[x] = mixc(row_[x], ink, s[P] > 256 ? 256 : s[P]);
+    if (s[G] > 0) row_[x] = mixc(row_[x], 0xFFFFFF, s[G] > 256 ? 256 : s[G]);
+  }
+}
+
+// Green rain. A letter is 3 x 5 random dots, which at this size is all a letter ever was.
+void Pet::rowScreen(int y) {
+  const float u = size_ / 240.0f, cw = 12 * u, ch = 16 * u;
+  const int gy = (int)(y / ch), py = (int)((y - gy * ch) / (2.4f * u));
+  if (py > 4) return;
+  for (int x = 0; x < size_; x++) {
+    const int gx = (int)(x / cw), px = (int)((x - gx * cw) / (2.6f * u));
+    if (px > 2) continue;
+    const uint32_t h = (uint32_t)gx * 2654435761u;
+    const int head = (int)(fxT_ * (9 + (h >> 28)) + (h >> 20 & 31)) % 24, age = head - gy;
+    if (age < 0 || age > 9) continue;
+    const uint32_t g = ((uint32_t)(gx * 31 + gy * 17) + (uint32_t)(fxT_ * 6 + gx) * (age == 0)) * 2246822519u;
+    if (g >> (5 + py * 3 + px) & 1) row_[x] = age == 0 ? 0xD8FFE4 : mixc(0x00E060, 0x003A18, age * 26);
   }
 }
 
 void Pet::rowRGB(int y) {
-  for (int x = 0; x < size_; x++) row_[x] = cBack_;
+  const bool whole = fx_ == FX_MATRIX || fx_ == FX_WARP;
+  for (int x = 0; x < size_; x++) row_[x] = whole ? 0 : cBack_;
+  if (fx_ == FX_MATRIX) { rowScreen(y); return; }
   memset(covA_, 0, size_ * sizeof(uint16_t));
+  if (whole) { rowLayer(L_FRONT, y); return; }
   rowLayer(L_BACK, y);
   for (const EyeQ &q : eq_) if (y >= q.y0 && y <= q.y1) rowEye(q, y);
   rowLayer(L_PUPIL, y); rowLayer(L_GLINT, y); rowLayer(L_FRONT, y);
 }
 
 void Pet::rows(int &top, int &end) const {
+  if (fx_ == FX_MATRIX || fx_ == FX_WARP) { top = 0; end = size_; return; }
   int a = size_, b = 0;
   for (const EyeQ &q : eq_) { if (q.y0 < a) a = q.y0; if (q.y1 + 1 > b) b = q.y1 + 1; }
   for (int i = 0; i < blobs_; i++) { if (blob_[i].y0 < a) a = blob_[i].y0; if (blob_[i].y1 + 1 > b) b = blob_[i].y1 + 1; }
