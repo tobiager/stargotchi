@@ -10,7 +10,7 @@
 | Animation on the website, in `web/vendor/motion.js` | [GSAP](https://gsap.com) 3.15 with ScrollTrigger and SplitText, GreenSock | [GSAP standard licence](https://gsap.com/standard-license): free to use, but not an open-source licence |
 | Smooth scrolling, in `web/vendor/motion.js` | [Lenis](https://github.com/darkroomengineering/lenis), darkroom.engineering | MIT, below |
 | Vision in the browser, loaded only if you switch the camera on. Pinned to 0.10.21: newer versions send usage metrics to Google | [MediaPipe](https://github.com/google-ai-edge/mediapipe), Google | Apache-2.0 |
-| Installer in the browser | [ESP Web Tools](https://github.com/esphome/esp-web-tools) | Apache-2.0 |
+| Installer in the browser, in `web/vendor/installer/`, version 10.5.2 | [ESP Web Tools](https://github.com/esphome/esp-web-tools) | [Apache-2.0](web/vendor/installer/LICENSE.txt) |
 | Anybody, Instrument Sans, Martian Mono, in `web/fonts/` | The Anybody, Instrument Sans and Martian Mono project authors | [OFL 1.1](web/fonts/LICENSES.txt) |
 
 ## starboy-diy
