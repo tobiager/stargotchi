@@ -262,7 +262,11 @@ export function mesh(s, part, step = 0.5, field = makeField(s), exact = true) {
     if (a !== g[id(i, j + 1, k)] < 0) quad(vid[id(i - 1, j, k - 1)], vid[id(i - 1, j, k)], vid[id(i, j, k)], vid[id(i, j, k - 1)], !a);
     if (a !== g[id(i, j, k + 1)] < 0) quad(vid[id(i - 1, j - 1, k)], vid[id(i, j - 1, k)], vid[id(i, j, k)], vid[id(i - 1, j, k)], !a);
   }
-  if (exact) polish(pos, nor, field.column, fn, step);
+  if (exact) {
+    const raw = pos.slice(), taken = new Set(), spot = (i) => pos.slice(i, i + 3).map((v) => Math.round(v * 1000)).join(); polish(pos, nor, field.column, fn, step);
+    // Two corners polished onto the same spot would pinch the skin, and slicers complain. The second one stays a hair away.
+    for (let i = 0; i < pos.length; i += 3) { const to = pos.slice(i, i + 3); for (let t = 0.1; taken.has(spot(i)) && t < 1; t += 0.1) for (let k = 0; k < 3; k++) pos[i + k] = to[k] + (raw[i + k] - to[k]) * t; taken.add(spot(i)); }
+  }
   const up = Int32Array.from({ length: pos.length / 3 }, (_, i) => i), top = (i) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
   for (let i = 0; i < idx.length; i += 3) { up[top(idx[i])] = top(idx[i + 1]); up[top(idx[i + 1])] = top(idx[i + 2]); }
   const n = new Map(); for (const i of idx) n.set(top(i), (n.get(top(i)) || 0) + 1);
