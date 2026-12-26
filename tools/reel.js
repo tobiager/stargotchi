@@ -84,7 +84,7 @@ const SCENES = {
   // A technical sheet that draws itself, until the drawing opens its eyes.
   async sheet({ W, H, root, D }) {
     const blue = sheet(), K = await makeDrawing(), c = Object.assign(el("canvas", "position:absolute;inset:0;width:100%;height:100%"), { width: W * 1.5, height: H * 1.5 }), x = c.getContext("2d"), svg = el("div", "position:absolute;inset:0"), S = H * 0.98, real = Object.assign(el("canvas", `position:absolute;top:${(H - S) / 2}px;width:${S}px;height:${S}px`), { width: S * 1.5, height: S * 1.5 }), title = el("div", `position:absolute;left:52px;top:${H / 2 - 128}px;line-height:.86`, word("star", 92) + "<br>" + word("gotchi", 92)); root.append(blue); blue.append(c, svg, real, title); const cx = W * 0.625, p = pet(16, 3), END = 8;
-    const V = [{ x: cx, s: 1, turn: [0, 0, 0], eyes: false }, { x: W * 0.835, s: 0.46, y: -0.21, turn: [0, Math.PI / 2, 0] }, { x: W * 0.94, s: 0.46, y: -0.21, turn: [0, Math.PI, 0] }, { x: W * 0.888, s: 0.5, y: 0.25, turn: [0.5, -0.7, 0] }];
+    const V = [{ x: cx, s: 1, turn: [0, 0, 0], eyes: false }, { x: W * 0.82, s: 0.44, y: -0.21, turn: [0, Math.PI / 2, 0] }, { x: W * 0.915, s: 0.44, y: -0.21, turn: [0, Math.PI, 0] }, { x: W * 0.88, s: 0.48, y: 0.24, turn: [0.5, -0.7, 0] }];
     return { seconds: END, frame(t, dt) {
       const out = 1 - ease((t - 7.3) / 0.7), alive = ease((t - 4.2) / 0.7) * out; x.clearRect(0, 0, W * 1.5, H * 1.5);
       V.forEach((v, i) => { const k = ease((t - 0.3 - i * 0.45) / 1.1) * out; if (k <= 0) return; const w = S * v.s, step = { scene: { show: ["front", "back", "screen", "camera", "screws"], turn: v.turn, box: [92, 92, 0, 1.5], eyes: false } }; K.draw(step, 1, w, w, 1.5, { width: 1.5 }); x.save(); x.beginPath(); x.rect((v.x - w / 2) * 1.5, 0, w * 1.5 * k, H * 1.5); x.clip(); x.drawImage(K.canvas, (v.x - w / 2) * 1.5, (H / 2 + (v.y || 0) * H - w / 2) * 1.5, w * 1.5, w * 1.5); x.restore(); });
@@ -117,6 +117,12 @@ const SCENES = {
       for (let left = dt * 1000; left > 0; left -= 25) p.update(Math.min(25, left), { motion: [0, 0, 1], temp: 21, battery: clamp(v), power: on ? (v > 0.99 ? 2 : 1) : 0 });
       c.style.left = X - S / 2 + "px"; D.shoot("star", "chrome", c, { yaw: Math.sin(t * 1.1) * 0.12, pitch: 0.03, pet: p, ring: false, zoom: 1.02 });
     } };
+  },
+
+  // Four of them on the charger.
+  async power({ W, H, root, D }) {
+    const L = [[0.08, "chrome", 16], [0.36, "onyx", 24610], [0.62, "gold", 9128], [0.94, "coral", 1300]], S = 262, END = 5, gap = W / 4, C = L.map(([v, fin, look], i) => ({ v, fin, p: pet(look, i + 4), c: Object.assign(el("canvas", `position:absolute;top:${(H - S) / 2}px;left:${gap * (i + 0.5) - S / 2}px;width:${S}px;height:${S}px`), { width: S * 2, height: S * 2 }) })); C.forEach((o) => { root.append(o.c); for (let i = 0; i < 160; i++) o.p.update(25, { motion: [0, 0, 1], temp: 21, battery: o.v, power: 1 }); });
+    return { seconds: END, frame(t, dt) { C.forEach((o, i) => { const v = clamp(o.v + 0.06 * (0.5 - 0.5 * Math.cos(t / END * tau))); for (let q = dt * 1000; q > 0; q -= 25) o.p.update(Math.min(25, q), { motion: [Math.sin(t / END * tau + i) * 0.3, 0, 1], temp: 21, battery: v, power: v >= 0.995 ? 2 : 1 }); D.shoot("star", o.fin, o.c, { yaw: Math.sin(t / END * tau + i * 0.8) * 0.16, pitch: 0.03, pet: o.p, ring: false, zoom: 1.02 }); }); } };
   },
 
   // Six bodies, six colours. The one who is acting pushes the others aside.

@@ -22,7 +22,8 @@
   <a href="https://stargotchi.dev/#/build"><b>Build him</b></a> ·
   <a href="https://stargotchi.dev/#/eyes"><b>Faces</b></a> ·
   <a href="https://stargotchi.dev/#/studio"><b>Design yours</b></a> ·
-  <a href="https://github.com/tobiager/stargotchi/discussions"><b>Show and tell</b></a> ·
+  <a href="https://stargotchi.dev/#/app"><b>App</b></a> ·
+  <a href="#the-family"><b>Add yours</b></a> ·
   <a href="README.es.md">Español</a>
 </p>
 
@@ -30,11 +31,14 @@
 <summary><b>Contents</b></summary>
 
 - [He notices](#he-notices)
+- [He shows you how much he has left](#he-shows-you-how-much-he-has-left)
 - [He has moods](#he-has-moods)
 - [30,720 faces](#30720-faces)
+- [The family](#the-family)
 - [Two of them](#two-of-them)
 - [Any body you can draw](#any-body-you-can-draw)
 - [Make him out of metal](#make-him-out-of-metal)
+- [In your pocket and on your phone](#in-your-pocket-and-on-your-phone)
 - [Build him](#build-him)
 - [Camera or AMOLED](#camera-or-amoled)
 - [Try him before you buy anything](#try-him-before-you-buy-anything)
@@ -53,16 +57,27 @@ Nothing here needs a phone or a network. Everything happens inside the star.
 | You | Him | With |
 |---|---|---|
 | Come close | finds your face and follows it with his eyes | camera |
-| Thumbs up, thumbs down, a V, an open palm, one finger | reads the sign, and each one means something different to him | camera |
+| Thumbs up | shows you his battery | camera |
+| Thumbs down, a V, an open palm, one finger | reads the sign, and each one means something different to him | camera |
+| OK, call me, three fingers, four | winks, throws a party, surprises you, says good night | camera |
+| Turn off the light | opens his pupils wide and gets sleepy, and squints when it comes back | camera |
 | Shake him | gets dizzy, and if you keep going, angry | camera |
 | Poke or stroke his face | flinches, or melts | touch screen |
 | Shout | jumps | microphone |
 | Ignore him | dozes off after half a minute, and then falls asleep | |
 | Bring another star close | they say hello and swap faces | Bluetooth |
+| Plug him in, or leave a finger on his face | fills up with colour to the level he has | battery |
 | Let the battery run low | complains, once a minute | battery |
+| Hang him upside down | sulks | [motion sensor, optional](docs/en/extras.md#movement) |
 | Tilt him, go for a walk | looks where he is falling, counts your steps and throws a party every thousand | [motion sensor, optional](docs/en/extras.md#movement) |
 | Stroke him again, with a motor inside | purrs in your hand | [vibration motor, optional](docs/en/extras.md#purring) |
 | Take him out in the cold | shivers | [temperature sensor, optional](docs/en/extras.md#cold) |
+
+## He shows you how much he has left
+
+The colour is the level: red is nearly empty, yellow is half, green to the top is full. It tips when you tilt him, it bubbles while he charges, and his eyes float in it.
+
+<p align="center"><img src="media/battery.gif" width="880" alt="Four stars on the charger. A chrome one with a little red liquid at the bottom, a black one half full of orange, a gold one of lime green and a coral one full to the top in green, with bubbles going up"></p>
 
 ## He has moods
 
@@ -83,6 +98,14 @@ The first time he wakes up, he is born with one of them: 80 palettes, 24 looks f
 <p align="center"><a href="https://stargotchi.dev/#/eyes"><img src="media/eyes.gif" width="100%" alt="Forty-five faces turning over like a station board: cat eyes, swirls, star pupils, sunglasses, crowns, halos and more"></a></p>
 
 Don't like the one you got? Browse [all of them](https://stargotchi.dev/#/eyes), or mix your own: 14 pupils, 16 patterns, 15 things over the eyes, 15 for the head, 15 mouths, eyebrows, cheeks and any colours you want. That's over a trillion before you touch the colours. His looks and his character fit in a 42-character code you can send to a friend.
+
+## The family
+
+Everybody who joins is here, with the face they designed. **The green one is for you.**
+
+<p align="center"><a href="https://stargotchi.dev/#/people"><img src="media/wall.png" width="880" alt="The stars of the people who joined the project, and an empty outline with a plus for the next one"></a></p>
+
+It takes two minutes and no code: [design yours](https://stargotchi.dev/#/studio), press **Add him on GitHub** on [the family page](https://stargotchi.dev/#/people), and a robot draws him into this picture when he is merged. [How it works](community/README.md). If you build one for real, his photo goes [on the website](https://stargotchi.dev/#/people) too.
 
 ## Two of them
 
@@ -114,6 +137,26 @@ A balloon has no flat faces, which is what makes chrome look like chrome.
 - **Have it made.** A hollow version of the same body, about 170 g in stainless steel or 60 g in aluminium, ready to upload to a metal printing service.
 
 Both are in [the guide](docs/en/build.md#9-turn-him-into-metal).
+
+## In your pocket and on your phone
+
+<img src="media/app.gif" align="right" width="250" alt="The app on a phone: he is plugged in and fills up with green, then he is told to party and to fall in love, and gets a surprise face">
+
+He doesn't need a phone. But [the website installs as an app](https://stargotchi.dev/#/app), and from there you can:
+
+- see his battery, his mood, his steps and his friends, live
+- change his face without a cable
+- send him a kiss, a party or something rare
+- set how sleepy, how jumpy and how bright he is
+- read the manual without internet, screwdriver in hand
+
+**Nobody can take him over from the next table.** To link a phone you have to touch his face, and then type the six digits he shows. No account and no server: it goes from the phone to the star over Bluetooth.
+
+Linking works in Chrome and Edge, on Android and on computers. Apple doesn't let websites use Bluetooth on the iPhone: there the app installs and everything else works, but changing him takes a computer and a cable.
+
+[Try the app without a star](https://stargotchi.dev/#/app).
+
+<br clear="right">
 
 ## Build him
 
@@ -167,9 +210,11 @@ One program, two stars. The one with the camera is the main one.
 | Sees your face and your hands | yes | no |
 | Touch, sound, Bluetooth | yes | yes |
 | Movement and steps | with a $4 sensor | built in |
+| Battery level | worked out from the voltage | measured by its own chip |
 | Screen | 240 × 240 | 466 × 466, sharper and brighter |
 | Put together | five parts that click | one board and a battery |
 | About | $55 | $41 |
+| Step by step | [guide](docs/en/build.md) | [guide](docs/en/amoled.md) |
 
 ## Try him before you buy anything
 
@@ -179,10 +224,12 @@ The website runs the same program as the star, compiled for the browser. Freeze 
 
 | Page | What for |
 |---|---|
-| [Build it](https://stargotchi.dev/#/build) | the shopping list and the manual, in 3D |
+| [Build it](https://stargotchi.dev/#/build) | the shopping list and the manual of both stars, in 3D |
 | [Eyes](https://stargotchi.dev/#/eyes) | the 30,720 faces, by colour, rarity, number or code |
 | [Your pet](https://stargotchi.dev/#/studio) | sandbox, face, character, friends, and sending him over USB |
 | [Body](https://stargotchi.dev/#/shell) | shapes, drawing, size, engraving and the files to print |
+| [App](https://stargotchi.dev/#/app) | link him to your phone, or play without one |
+| [Family](https://stargotchi.dev/#/people) | the wall, and the ones somebody built |
 | [Install](https://stargotchi.dev/#/install) | put the program in him, check every part, and a live console |
 
 To run it on your computer, with [Node](https://nodejs.org) installed. There is nothing to build:
@@ -206,7 +253,7 @@ Plug him in, open [the console](https://stargotchi.dev/#/install/console) in Chr
 | `do party` · `fx galaxy` · `demo` | a mood, a rare effect, or everything he can do |
 | `pretend temp -5` | makes up a sense, to see what he does |
 | `set loud 0.7` · `set sleep 120` · `set bright 60` | how jumpy, how sleepy, how bright |
-| `camera off` · `meet off` · `motor off` | switches a sense off |
+| `camera off` · `meet off` · `motor off` · `phone off` | switches a sense off |
 
 [The whole list](docs/en/install.md#the-console).
 
@@ -216,6 +263,7 @@ Plug him in, open [the console](https://stargotchi.dev/#/install/console) in Chr
 flowchart LR
   A[camera, touch, mic,<br>motion, cold] --> S[Senses]
   B[another star] -->|DNA over Bluetooth| S
+  H[your phone] <-->|over Bluetooth| S
   S --> P[Pet<br>mood, reactions, springs]
   D[DNA<br>26 bytes] --> P
   P --> R[Renderer<br>one row at a time]
@@ -223,7 +271,7 @@ flowchart LR
   R --> L[round screen]
 ```
 
-- **One engine.** Plain C++17, no memory allocation, no hardware. The browser runs it as less than 120 KB of WebAssembly, and the star runs the same files.
+- **One engine.** Plain C++17, no memory allocation, no hardware. The browser runs it as 130 KB of WebAssembly, and the star runs the same files.
 - **Drawn, not played back.** There isn't a single picture or video in him. Eyes are ovals cut by eyelids, row by row, in thin strips sent straight to the screen.
 - **Dizzy without a motion sensor.** The camera image is cut into 64 squares. If nearly all of them change at once, several times in a row, the world isn't moving: he is.
 - **The body is a formula.** The front solves the equation of a stretched skin with air behind it. That is why it looks inflated, and why any outline works.
@@ -234,6 +282,7 @@ firmware/   screen, camera, touch, microphone and Bluetooth for the ESP32-S3
 web/        the website, with no build step
 hardware/   the body, ready to print
 docs/       every guide, in English and Spanish
+community/  the people: their stars and their photos
 tools/      tests, and everything that makes the files above, these films included
 ```
 
@@ -244,7 +293,8 @@ tools/      tests, and everything that makes the files above, these films includ
 | | |
 |---|---|
 | Engine | works, with tests |
-| Website | works |
+| Website | works, and installs as an app that opens without internet |
+| Linking a phone | the star's code and the app talk to each other on a computer, with tests. **Not yet over real Bluetooth** |
 | Program for the star | compiles for both boards. **Not yet run on a real one** |
 | Bodies | 48 shapes and sizes checked on the computer on every push: closed, in one piece, room for the parts, no thin walls. **Not yet printed, in plastic or metal** |
 
@@ -267,7 +317,13 @@ No. Each picture is looked at inside the chip and forgotten. He never joins your
 <details>
 <summary><b>What does he give away over Bluetooth?</b></summary>
 
-That he is there, and his looks: anyone nearby with a scanner can read his DNA. He doesn't accept connections, and nothing he receives is stored as his own. `meet off` keeps him quiet.
+That he is there, and his looks: anyone nearby with a scanner can read his DNA. Any phone can knock, but he only listens to the ones you linked by touching his face. Once linked, his address stays the same so your phone can find him, and what they say to each other isn't encrypted. `meet off` and `phone off` keep him quiet.
+</details>
+
+<details>
+<summary><b>Does it work with an iPhone?</b></summary>
+
+The website and the manual, yes, and you can install them. Linking him, no: Safari doesn't give websites access to Bluetooth. Use a computer, with Bluetooth or a cable.
 </details>
 
 <details>
@@ -284,16 +340,17 @@ Yes. Program, body and website are under the MIT licence. Do what you like, keep
 
 ## Help him grow
 
-Things he could do with a bit of help, from easy to hard:
+| You have | You could |
+|---|---|
+| **2 minutes** | [put your star on the wall](https://stargotchi.dev/#/people) |
+| **15 minutes** | [add a palette](docs/en/change.md#a-new-look-palette-or-thing-to-wear): it's one line |
+| **an hour** | [draw a new body](docs/en/change.md#the-body): it's circles and boxes |
+| **an evening** | make a hat, a pattern or a rare effect |
+| **a weekend** | **be the first to build one**, and tell everybody how it went |
 
-- [ ] A new body, palette, hat or rare effect: [one line of a table, most of the time](docs/en/change.md)
-- [ ] More hand signs. The camera model already knows three, four, OK and call me
-- [ ] A voice on the AMOLED star. The board has the amplifier and the plug, the code is missing
-- [ ] Growing up: a character that drifts with how you treat him
-- [ ] A phone app to dress him without a cable
-- [ ] A charging stand, a solar back
+There are bigger jobs waiting for somebody: a voice, new hand signs, a character that grows up, a charging stand. [All of them, and how to start](CONTRIBUTING.md).
 
-[How to contribute](CONTRIBUTING.md). And if he made you smile, give him a star. He would do the same.
+And if he made you smile, give him a star. He would do the same.
 
 <p align="center">
   <picture>

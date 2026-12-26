@@ -22,7 +22,8 @@
   <a href="https://stargotchi.dev/?lang=es#/build"><b>Armalo</b></a> ·
   <a href="https://stargotchi.dev/?lang=es#/eyes"><b>Caras</b></a> ·
   <a href="https://stargotchi.dev/?lang=es#/studio"><b>Diseñá el tuyo</b></a> ·
-  <a href="https://github.com/tobiager/stargotchi/discussions"><b>Mostrá el tuyo</b></a> ·
+  <a href="https://stargotchi.dev/?lang=es#/app"><b>App</b></a> ·
+  <a href="#la-familia"><b>Sumá el tuyo</b></a> ·
   <a href="README.md">English</a>
 </p>
 
@@ -30,11 +31,14 @@
 <summary><b>Contenido</b></summary>
 
 - [Se da cuenta de todo](#se-da-cuenta-de-todo)
+- [Te muestra cuánto le queda](#te-muestra-cuánto-le-queda)
 - [Tiene humores](#tiene-humores)
 - [30.720 caras](#30720-caras)
+- [La familia](#la-familia)
 - [De a dos](#de-a-dos)
 - [El cuerpo que puedas dibujar](#el-cuerpo-que-puedas-dibujar)
 - [Hacelo de metal](#hacelo-de-metal)
+- [En la mochila y en el teléfono](#en-la-mochila-y-en-el-teléfono)
 - [Armalo](#armalo)
 - [Cámara o AMOLED](#cámara-o-amoled)
 - [Probalo antes de comprar nada](#probalo-antes-de-comprar-nada)
@@ -53,16 +57,27 @@ Nada de esto necesita un teléfono ni una red. Todo pasa adentro de la estrella.
 | Vos | Él | Con |
 |---|---|---|
 | Te acercás | encuentra tu cara y la sigue con los ojos | cámara |
-| Pulgar arriba, pulgar abajo, una V, la palma, un dedo | entiende la seña, y cada una le significa algo distinto | cámara |
+| Pulgar arriba | te muestra la batería | cámara |
+| Pulgar abajo, una V, la palma, un dedo | entiende la seña, y cada una le significa algo distinto | cámara |
+| OK, llamame, tres dedos, cuatro | te guiña, arma una fiesta, te sorprende, te da las buenas noches | cámara |
+| Apagás la luz | se le agrandan las pupilas y le da sueño, y entrecierra los ojos cuando vuelve | cámara |
 | Lo sacudís | se marea y, si seguís, se enoja | cámara |
 | Le tocás o acariciás la cara | pega un respingo, o se derrite | pantalla táctil |
 | Gritás | salta | micrófono |
 | Lo ignorás | cabecea al medio minuto, y después se duerme | |
 | Le acercás otra estrella | se saludan y se cambian la cara | Bluetooth |
+| Lo enchufás, o le dejás un dedo en la cara | se llena de color hasta el nivel que tiene | batería |
 | Se le acaba la batería | se queja, una vez por minuto | batería |
+| Lo colgás cabeza abajo | se ofende | [sensor de movimiento, opcional](docs/es/extras.md#movimiento) |
 | Lo inclinás, salís a caminar | mira para donde se cae, cuenta tus pasos y hace una fiesta cada mil | [sensor de movimiento, opcional](docs/es/extras.md#movimiento) |
 | Lo volvés a acariciar, con un motor adentro | te ronronea en la mano | [motor de vibración, opcional](docs/es/extras.md#ronroneo) |
 | Lo sacás al frío | tirita | [sensor de temperatura, opcional](docs/es/extras.md#frío) |
+
+## Te muestra cuánto le queda
+
+El color es el nivel: rojo es casi nada, amarillo la mitad, y verde hasta arriba es lleno. Se inclina cuando lo inclinás, hace burbujas mientras carga y los ojos le flotan adentro.
+
+<p align="center"><img src="media/battery.gif" width="880" alt="Cuatro estrellas cargando. Una cromada con un poquito de líquido rojo en el fondo, una negra con naranja hasta la mitad, una dorada con verde lima y una coral llena de verde hasta arriba, con burbujas que suben"></p>
 
 ## Tiene humores
 
@@ -83,6 +98,14 @@ La primera vez que se despierta nace con una de ellas: 80 paletas, 24 miradas, d
 <p align="center"><a href="https://stargotchi.dev/?lang=es#/eyes"><img src="media/eyes.gif" width="100%" alt="Cuarenta y cinco caras que van cambiando como un cartel de estación: ojos de gato, espirales, pupilas de estrella, anteojos de sol, coronas, aureolas y más"></a></p>
 
 ¿No te gustó la que te tocó? Mirá [todas](https://stargotchi.dev/?lang=es#/eyes), o mezclá la tuya: 14 pupilas, 16 texturas, 15 cosas sobre los ojos, 15 para la cabeza, 15 bocas, cejas, cachetes y los colores que quieras. Da más de un billón antes de tocar los colores. Su aspecto y su carácter entran en un código de 42 caracteres que le podés mandar a un amigo.
+
+## La familia
+
+Acá están todos los que se sumaron, con la cara que diseñó cada uno. **La verde es para vos.**
+
+<p align="center"><a href="https://stargotchi.dev/?lang=es#/people"><img src="media/wall.png" width="880" alt="Las estrellas de la gente que se sumó al proyecto, y un contorno vacío con un más para la próxima"></a></p>
+
+Son dos minutos y nada de código: [diseñá la tuya](https://stargotchi.dev/?lang=es#/studio), apretá **Sumarlo en GitHub** en [la página de la familia](https://stargotchi.dev/?lang=es#/people), y cuando se acepta un robot la dibuja en esta imagen. [Cómo funciona](community/README.md#en-español). Si armás una de verdad, su foto también va [a la web](https://stargotchi.dev/?lang=es#/people).
 
 ## De a dos
 
@@ -114,6 +137,26 @@ Un globo no tiene caras planas, y eso es lo que hace que el cromo parezca cromo.
 - **Mandalo a hacer.** Una versión hueca del mismo cuerpo, de unos 170 g en acero inoxidable o 60 g en aluminio, lista para subir a un servicio de impresión en metal.
 
 Las dos están en [la guía](docs/es/build.md#9-pasalo-a-metal).
+
+## En la mochila y en el teléfono
+
+<img src="media/app.gif" align="right" width="250" alt="La app en un teléfono: lo enchufan y se llena de verde, después le piden una fiesta y un beso, y le toca una cara sorpresa">
+
+No necesita un teléfono. Pero [la web se instala como una app](https://stargotchi.dev/?lang=es#/app), y desde ahí podés:
+
+- ver la batería, el humor, los pasos y los amigos, en vivo
+- cambiarle la cara sin cable
+- mandarle un beso, una fiesta o algo raro
+- elegir qué tan dormilón, asustadizo y brillante es
+- leer el manual sin internet, con el destornillador en la mano
+
+**Nadie te lo puede manejar desde la mesa de al lado.** Para vincular un teléfono hay que tocarle la cara, y después escribir los seis números que muestra. Sin cuenta y sin servidor: va del teléfono a la estrella por Bluetooth.
+
+Vincularlo anda en Chrome y Edge, en Android y en computadoras. Apple no deja que las webs usen Bluetooth en el iPhone: ahí la app se instala y todo lo demás anda, pero para cambiarlo hace falta una computadora y un cable.
+
+[Probá la app sin tener una estrella](https://stargotchi.dev/?lang=es#/app).
+
+<br clear="right">
 
 ## Armalo
 
@@ -167,9 +210,11 @@ Un solo programa, dos estrellas. La principal es la de la cámara.
 | Te ve la cara y las manos | sí | no |
 | Tacto, sonido, Bluetooth | sí | sí |
 | Movimiento y pasos | con un sensor de USD 4 | incluido |
+| Nivel de batería | lo deduce del voltaje | lo mide su propio chip |
 | Pantalla | 240 × 240 | 466 × 466, más nítida y brillante |
 | Armado | cinco piezas que se enchufan | una placa y una batería |
 | Aprox. | USD 55 | USD 41 |
+| Paso a paso | [guía](docs/es/build.md) | [guía](docs/es/amoled.md) |
 
 ## Probalo antes de comprar nada
 
@@ -179,10 +224,12 @@ La web corre el mismo programa que la estrella, compilado para el navegador. Con
 
 | Página | Para qué |
 |---|---|
-| [Armalo](https://stargotchi.dev/?lang=es#/build) | la lista de compras y el manual, en 3D |
+| [Armalo](https://stargotchi.dev/?lang=es#/build) | la lista de compras y el manual de las dos estrellas, en 3D |
 | [Ojos](https://stargotchi.dev/?lang=es#/eyes) | las 30.720 caras, por color, rareza, número o código |
 | [Tu mascota](https://stargotchi.dev/?lang=es#/studio) | pruebas, cara, carácter, amigos y mandársela por USB |
 | [Carcasa](https://stargotchi.dev/?lang=es#/shell) | formas, dibujo, tamaño, grabado y los archivos para imprimir |
+| [App](https://stargotchi.dev/?lang=es#/app) | vincularlo a tu teléfono, o jugar sin tener uno |
+| [Familia](https://stargotchi.dev/?lang=es#/people) | el muro, y los que alguien armó |
 | [Instalar](https://stargotchi.dev/?lang=es#/install) | ponerle el programa, revisar cada pieza y una consola en vivo |
 
 Para correrla en tu computadora, con [Node](https://nodejs.org) instalado. No hay nada que compilar:
@@ -206,7 +253,7 @@ Enchufalo, abrí [la consola](https://stargotchi.dev/?lang=es#/install/console) 
 | `do party` · `fx galaxy` · `demo` | un humor, un efecto raro o todo lo que sabe hacer |
 | `pretend temp -5` | inventa un sentido, para ver qué hace |
 | `set loud 0.7` · `set sleep 120` · `set bright 60` | qué tan asustadizo, qué tan dormilón, cuánto brillo |
-| `camera off` · `meet off` · `motor off` | apaga un sentido |
+| `camera off` · `meet off` · `motor off` · `phone off` | apaga un sentido |
 
 [La lista completa](docs/es/install.md#la-consola).
 
@@ -216,6 +263,7 @@ Enchufalo, abrí [la consola](https://stargotchi.dev/?lang=es#/install/console) 
 flowchart LR
   A[cámara, tacto, micrófono,<br>movimiento, frío] --> S[Sentidos]
   B[otra estrella] -->|ADN por Bluetooth| S
+  H[tu teléfono] <-->|por Bluetooth| S
   S --> P[Mascota<br>humor, reacciones, resortes]
   D[ADN<br>26 bytes] --> P
   P --> R[Dibujo<br>de a una fila]
@@ -223,7 +271,7 @@ flowchart LR
   R --> L[pantalla redonda]
 ```
 
-- **Un solo motor.** C++17 puro, sin reservar memoria y sin nada de hardware. El navegador lo corre como WebAssembly, en menos de 120 KB, y la estrella corre los mismos archivos.
+- **Un solo motor.** C++17 puro, sin reservar memoria y sin nada de hardware. El navegador lo corre como WebAssembly, en 130 KB, y la estrella corre los mismos archivos.
 - **Dibujado, no grabado.** No lleva ni una imagen ni un video adentro. Los ojos son óvalos cortados por párpados, fila por fila, en tiras finitas que van derecho a la pantalla.
 - **Se marea sin sensor de movimiento.** La imagen de la cámara se corta en 64 cuadraditos. Si cambian casi todos a la vez, varias veces seguidas, no se mueve el mundo: se mueve él.
 - **El cuerpo es una fórmula.** El frente resuelve la ecuación de una piel estirada con aire atrás. Por eso parece inflado, y por eso sirve cualquier contorno.
@@ -234,6 +282,7 @@ firmware/   pantalla, cámara, tacto, micrófono y Bluetooth para el ESP32-S3
 web/        la web, sin paso de compilación
 hardware/   el cuerpo, listo para imprimir
 docs/       todas las guías, en inglés y español
+community/  la gente: sus estrellas y sus fotos
 tools/      las pruebas y todo lo que genera los archivos de arriba, estas películas incluidas
 ```
 
@@ -244,7 +293,8 @@ tools/      las pruebas y todo lo que genera los archivos de arriba, estas pelí
 | | |
 |---|---|
 | Motor | anda, con pruebas |
-| Web | anda |
+| Web | anda, y se instala como una app que abre sin internet |
+| Vincular un teléfono | el código de la estrella y la app se hablan en una computadora, con pruebas. **Todavía no por Bluetooth de verdad** |
 | Programa de la estrella | compila para las dos placas. **Todavía no corrió en una de verdad** |
 | Cuerpos | 48 formas y tamaños revisados en la computadora en cada cambio: cerrados, de una pieza, con lugar para todo y sin paredes finas. **Todavía sin imprimir, ni en plástico ni en metal** |
 
@@ -267,7 +317,13 @@ No. Mira cada imagen adentro del chip y la olvida. Nunca se conecta a tu Wi-Fi, 
 <details>
 <summary><b>¿Qué cuenta por Bluetooth?</b></summary>
 
-Que está ahí, y cómo es: cualquiera que esté cerca con un escáner puede leer su ADN. No acepta conexiones, y nada de lo que recibe se guarda como propio. `meet off` lo deja callado.
+Que está ahí, y cómo es: cualquiera que esté cerca con un escáner puede leer su ADN. Cualquier teléfono puede golpear la puerta, pero solo les hace caso a los que vinculaste tocándole la cara. Una vez vinculado, su dirección queda fija para que tu teléfono lo encuentre, y lo que se dicen no va cifrado. `meet off` y `phone off` lo dejan callado.
+</details>
+
+<details>
+<summary><b>¿Anda con un iPhone?</b></summary>
+
+La web y el manual sí, y los podés instalar. Vincularlo no: Safari no les da Bluetooth a las webs. Usá una computadora, con Bluetooth o con cable.
 </details>
 
 <details>
@@ -284,16 +340,17 @@ Sí. Programa, cuerpo y web tienen licencia MIT. Hacé lo que quieras, dejando l
 
 ## Ayudalo a crecer
 
-Cosas que podría hacer con un poco de ayuda, de fácil a difícil:
+| Tenés | Podrías |
+|---|---|
+| **2 minutos** | [poner tu estrella en el muro](https://stargotchi.dev/?lang=es#/people) |
+| **15 minutos** | [sumar una paleta](docs/es/change.md#una-mirada-una-paleta-o-un-accesorio-nuevo): es una línea |
+| **una hora** | [dibujar un cuerpo nuevo](docs/es/change.md#el-cuerpo): son círculos y cajas |
+| **una noche** | hacer un gorro, una textura o un efecto raro |
+| **un fin de semana** | **ser el primero en armar uno**, y contarles a todos cómo te fue |
 
-- [ ] Un cuerpo, una paleta, un sombrero o un efecto raro nuevo: [casi siempre es una línea de una tabla](docs/es/change.md)
-- [ ] Más señas con la mano. El modelo de la cámara ya conoce tres, cuatro, OK y llamame
-- [ ] Voz en la estrella AMOLED. La placa trae el amplificador y la ficha, falta el código
-- [ ] Que crezca: un carácter que cambie según cómo lo trates
-- [ ] Una app de teléfono para vestirlo sin cable
-- [ ] Una base de carga, una tapa solar
+Hay trabajos más grandes esperando a alguien: una voz, señas nuevas, un carácter que crezca, una base de carga. [Todos, y cómo empezar](CONTRIBUTING.es.md).
 
-[Cómo colaborar](CONTRIBUTING.md). Y si te sacó una sonrisa, dejale una estrella. Él haría lo mismo.
+Y si te sacó una sonrisa, dejale una estrella. Él haría lo mismo.
 
 <p align="center">
   <picture>

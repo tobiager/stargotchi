@@ -2,8 +2,8 @@
 
     python3 tools/film.py <what> <folder>      (needs: pip install playwright, and Chrome)
 
-banner blueprint eyes reactions effects bodies metal meet sandbox maker    media/<what>.gif
-family wall                                                                two more banners
+banner blueprint eyes reactions effects battery bodies metal meet sandbox maker app    media/<what>.gif
+family wall plan apart sheet liquid shine                                              more banners
 cover steps                                                                web/cover.png, and the drawings for tools/make_steps.py
 
 The frames land in the folder. With gifski installed they also become <folder>/<what>.gif.
@@ -13,8 +13,9 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 root, what, out = Path(__file__).resolve().parent.parent, sys.argv[1], Path(sys.argv[2]); out.mkdir(parents=True, exist_ok=True)
 REEL = {"banner": ("name", 1280, 440, 20, 1200, 84), "family": ("family", 1280, 520, 13, 1000, 72), "wall": ("wall", 1280, 520, 16, 1100, 78), "eyes": ("eyes", 1000, 556, 15, 800, 66), "bodies": ("bodies", 960, 700, 12, 780, 60),
-        "metal": ("metal", 960, 560, 14, 820, 74), "meet": ("meet", 960, 430, 14, 680, 66), "reactions": ("feels", 960, 600, 15, 860, 74), "effects": ("effects", 1040, 456, 15, 900, 74)}
-GIF = {"blueprint": (20, 1100, 82), "sandbox": (12, 840, 70), "maker": (12, 880, 76), **{k: v[3:] for k, v in REEL.items()}}
+        "metal": ("metal", 960, 560, 14, 820, 74), "meet": ("meet", 960, 430, 14, 680, 66), "reactions": ("feels", 960, 600, 15, 860, 74), "effects": ("effects", 1040, 456, 15, 900, 74), "battery": ("power", 1040, 300, 15, 880, 78),
+        "plan": ("plan", 1280, 440, 25, 1100, 82), "apart": ("apart", 1280, 440, 25, 1100, 82), "sheet": ("sheet", 1280, 480, 25, 1100, 82), "shine": ("chrome", 1280, 440, 25, 1100, 82), "liquid": ("fill", 1280, 440, 25, 1100, 82)}
+GIF = {"blueprint": (20, 1100, 82), "sandbox": (12, 840, 70), "maker": (12, 880, 76), "app": (12, 340, 84), **{k: v[3:] for k, v in REEL.items()}}
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(root / "web"))); threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -28,15 +29,15 @@ def story(s):
     return KEYS[-1][1]
 def tour(b, what, out):
     """Somebody using the site, with a cursor."""
-    W,H=1120,640; g = b.new_page(viewport={'width': W, 'height': H}); g.clock.install()
-    g.goto(URL + '#/' + {'maker':'shell','sandbox':'studio'}[what])
+    W,H=(390,780) if what=='app' else (1120,640); g = b.new_page(viewport={'width': W, 'height': H}, device_scale_factor=2 if what=='app' else 1, has_touch=what=='app', is_mobile=what=='app'); g.clock.install()
+    g.goto(URL + '#/' + {'maker':'shell','sandbox':'studio','app':'app'}[what])
     def settle(n=60,ms=50):
         for _ in range(n): g.clock.run_for(33); g.wait_for_timeout(ms)
     settle(90)
     g.add_style_tag(content="html{scrollbar-width:none}#gh{visibility:hidden}#cur{position:fixed;z-index:9999;left:0;top:0;width:30px;pointer-events:none;filter:drop-shadow(0 2px 5px #000a)}")
     g.evaluate("""()=>{const c=document.createElement('div');c.id='cur';c.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 2l15 11-7 1.2L8.6 21z" fill="#fff" stroke="#07080c" stroke-width="1.6" stroke-linejoin="round"/></svg>';document.body.append(c)}""")
     n = 0; at = [700, 420]
-    def cur(): g.evaluate("([x,y])=>{document.getElementById('cur').style.transform=`translate(${x-4}px,${y-2}px)`}", at)
+    def cur(): g.evaluate("([x,y])=>{document.getElementById('cur').style.transform=`translate(${x-4}px,${y-2}px)`}", at) if what!='app' else None
     def frame():
         nonlocal n
         cur(); g.clock.run_for(1000//12)
@@ -54,7 +55,13 @@ def tour(b, what, out):
         q=g.locator(sel).first.bounding_box(); return q['x']+q['width']*dx,q['y']+q['height']*dy
     def click(sel,s=.5):
         go(*mid(sel),s); press(True); frame(); press(False); frame()
-    if what=='sandbox':
+    if what=='app':
+        g.add_style_tag(content="#cur{display:none}.note{height:0;margin:0!important;padding:0!important;border:0!important;overflow:hidden}"); say=lambda x: g.locator(f'main button:text-is("{x}")').first
+        def tap(x,s):
+            say(x).evaluate("b=>{b.style.transition='none';b.style.scale='.93'}"); frame(); say(x).evaluate("b=>b.click()"); frame(); wait(s)
+        say("Try it without one").evaluate("b=>b.click()"); settle(50); wait(.8); tap("Plug him in",2.2); tap("Unplug him",.5); tap("Party",1.6); tap("Send a kiss",1.4)
+        g.evaluate("document.querySelector('.dice').click()"); wait(1.4)
+    elif what=='sandbox':
         wait(.5); go(*mid('#panel input[type=range]',.59),.5); press(True); go(*mid('#panel input[type=range]',.08),.6); press(False); wait(1.4); press(True); go(*mid('#panel input[type=range]',.59),.4); press(False); wait(.3)
         click('button:text-is("Shake")',.4); wait(1.5); click('button:text-is("Shout")',.4); wait(1.1); click('#roll',.6); wait(1.0); click('#roll',.1); wait(1.0); click('#roll',.1); wait(1.2)
     else:
@@ -94,7 +101,7 @@ with sync_playwright() as p:
         scene, W, H, fps, *_ = REEL[what]; pg = b.new_page(viewport={"width": W, "height": H}); pg.goto(URL + "icon.svg"); pg.goto(URL + "#/install"); pg.wait_for_timeout(2000)
         pg.add_script_tag(content=(root / "tools/reel.js").read_text(), type="module"); pg.wait_for_function("window.reelReady"); pg.evaluate("w => { window.WORDMARK = w }", (root / "media/logo/wordmark.svg").read_text())
         for i in range(round(pg.evaluate("([n,w,h]) => reel(n,w,h)", [scene, W, H]) * fps)): pg.evaluate("([i,f]) => shot(i,f)", [i, fps]); pg.screenshot(path=str(out / f"{i:04d}.png"))
-    elif what in ("sandbox", "maker"): tour(b, what, out)
+    elif what in ("sandbox", "maker", "app"): tour(b, what, out)
     else:
         pg = b.new_page(viewport={"width": 800, "height": 600}); pg.goto(URL + "icon.svg"); pg.goto(URL + "#/build"); pg.wait_for_timeout(3000)
         ids = pg.evaluate("""(async()=>{const D=await (await import('./js/drawing.js')).makeDrawing(),M=await import('./js/steps.js'),S=[];for(const v of ['camera','amoled'])S.push(...M.STEPS(v).filter(s=>s.scene).map(s=>({...s,v,key:(v==='amoled'?'amoled_':'')+s.id})));window.shot=async(id,u)=>{const s=S.find(x=>x.key===id);await D.version(s.v);if(s.scene.eyes)for(let i=0;i<17;i++)D.live(i*33);D.draw(s,u,900,800,1);return D.canvas.toDataURL('image/png')};return S.map(s=>s.key)})()""")
@@ -102,5 +109,9 @@ with sync_playwright() as p:
             for u in (0, 1): (out / f"{i}_{u * 100:03d}.png").write_bytes(base64.b64decode(pg.evaluate("([i,u])=>shot(i,u)", [i, u]).split(",")[1]))
         print(*ids)
     b.close()
+if what == "app":                                                                                              # a phone around it
+    from PIL import Image, ImageDraw
+    mask = Image.new("L", (2 * 830, 2 * 1610)); ImageDraw.Draw(mask).rounded_rectangle([0, 0, 1659, 3219], 180, fill=255); inner = Image.new("L", (1560, 3120)); ImageDraw.Draw(inner).rounded_rectangle([0, 0, 1559, 3119], 132, fill=255); mask, inner = mask.resize((830, 1610), Image.LANCZOS), inner.resize((780, 1560), Image.LANCZOS)
+    for f in out.glob("[0-9]*.png"): im, page = Image.new("RGBA", (830, 1610)), Image.open(f).convert("RGB").resize((780, 1560)); im.paste("#2b3040", (0, 0), mask); im.paste(page, (25, 25), inner); im.save(f)
 if what in GIF and shutil.which("gifski"):
     fps, w, q = GIF[what]; subprocess.run(["gifski", "--quiet", "--fps", str(fps), "--width", str(w), "--quality", str(q), "-o", str(out / f"{what}.gif"), *map(str, sorted(out.glob("[0-9]*.png")))], check=True); print(out / f"{what}.gif")
