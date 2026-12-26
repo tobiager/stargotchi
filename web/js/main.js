@@ -11,11 +11,12 @@ async function route() {
   const [, view = "", ...more] = location.hash.split("/"), rest = more.join("/"), id = pages[view] ? view : "home", mine = ++turn;
   closeMenu();
   if (now?.id !== id) {
+    document.body.classList.add("busy");
     now?.page?.leave?.(); now = { id };
     $$("main").forEach((m) => (m.hidden = m.dataset.view !== id)); document.body.dataset.view = id; top();
     $$("#nav a").forEach((a) => a.getAttribute("href") === "#/" + id ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
     const page = await pages[id](); if (mine !== turn) return;
-    now.page = page; await page.enter?.(rest); ScrollTrigger.refresh();
+    now.page = page; await page.enter?.(rest); if (mine === turn) document.body.classList.remove("busy"); ScrollTrigger.refresh();
   } else now.page?.enter?.(rest);
   document.title = titles()[id];
 }

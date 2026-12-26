@@ -171,6 +171,7 @@ function meet() { $("#pair").classList.add("near"); setTimeout(() => { pair[0].p
 // ── the first seconds: the lamp comes on, he opens his eyes ──
 function intro() {
   const h = $("#title"), G = $("#giant"), done = () => { wake = 1; }; if (calm() || store.get("seen") === "1" && scrollY > 40) { done(); return; }
+  if (performance.now() > 1500) { const w = { v: 0 }; gsap.to(w, { v: 1, duration: 1.7, ease: "power3.out", onUpdate: () => (wake = w.v), onComplete: done }); S.me.pet.react(4); return; }   // a slow connection: the words have been read already, so only he comes in
   store.set("seen", "1"); S.me.pet.react(13); $("#stick").classList.add("asleep"); const w = { v: 0 };
   const tl = gsap.timeline({ onComplete: done }).to(".beam,.floor", { opacity: 1, duration: 0.9, ease: "power1.inOut" }, 0.15).to(w, { v: 1, duration: 1.7, ease: "power3.out", onUpdate: () => (wake = w.v) }, 0.25)
     .fromTo(G, { fontStretch: "50%", fontWeight: 200, opacity: 0 }, { fontStretch: "150%", fontWeight: 900, opacity: 1, duration: 1.7, ease: "elastic.out(1,.55)" }, 0.55).from(".hero .side > *", { y: 26, opacity: 0, stagger: 0.1 }, 1.15).from("#top > *", { y: -18, opacity: 0, stagger: 0.04, clearProps: "all" }, 1.2).add(() => { $("#stick").classList.remove("asleep"); S.me.pet.react(4); }, 1.2);
