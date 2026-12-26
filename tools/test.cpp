@@ -166,6 +166,12 @@ int main() {
     P.begin(defaultDna(), 3); P.tune.rareS = 0; bounce(P, 1.85f, 0.32f, 10); P.steps.today = 995; bool party = false; for (int i = 0; i < 12 && !party; i++) { bounce(P, 1.85f, 0.32f, 0.54f); party = P.fx() == FX_STARS || P.reaction() == RE_HAPPY; }
     CHECK(party, "no party at a thousand steps"); }
 
+  // ── a sensor that says "not a number": he ignores it, and goes on ──
+  { const float bad[3] = {NAN, INFINITY, -INFINITY}; P.begin(defaultDna(), 3); run(P, calm, 1); std::vector<uint32_t> is(120 * 120);
+    for (float x : bad) { Senses s; s.hasMotion = s.hasTemp = s.touch = s.face = true; s.ax = s.ay = s.az = s.tempC = s.tx = s.ty = s.fx = s.fy = s.loud = s.battery = s.light = x; run(P, s, 0.5f); s = calm; s.ax = x; s.hasMotion = true; run(P, s, 0.5f); }
+    run(P, calm, 6); P.prepare(120); P.renderRGBA(is.data(), 0, 120); int lit = 0; for (uint32_t c : is) lit += (c & 0xFFFFFF) != 0;
+    CHECK(lit > 1500, "after nonsense from the sensors only %d pixels of his face are left", lit); }
+
   // ── a week of nonsense: nothing may blow up ──
   Rng r(99); std::vector<uint32_t> px(240 * 240);
   P.begin(rollDna(1), 5);

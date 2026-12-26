@@ -90,7 +90,19 @@ void Pet::meet(const Dna &other) {
   trigger(EV_PEER);
 }
 
-void Pet::update(const Senses &s, uint32_t dtMs) {
+// A broken sensor (or a browser) can hand over "not a number", and one of those never leaves the averages below. What makes no sense wasn't felt.
+static Senses sane(Senses s) {
+  if (!isfinite(s.ax) || !isfinite(s.ay) || !isfinite(s.az)) s.hasMotion = false;
+  if (!isfinite(s.tempC)) s.hasTemp = false;
+  if (!isfinite(s.tx) || !isfinite(s.ty)) s.touch = false;
+  if (!isfinite(s.fx) || !isfinite(s.fy)) s.face = false;
+  if (!isfinite(s.loud)) s.loud = 0;
+  if (!isfinite(s.battery)) s.battery = -1;
+  if (!isfinite(s.light)) s.light = -1;
+  return s;
+}
+void Pet::update(const Senses &felt, uint32_t dtMs) {
+  const Senses s = sane(felt);
   if (dtMs > 200) dtMs = 200;
   now_ = s;
   const float dt = dtMs * 0.001f;

@@ -187,7 +187,7 @@ export class Ink {
 
 /** Puts the camera where a box of w x h millimetres fits, in a window of any shape. */
 export function fit(camera, W, H, w, h, cx = 0, cy = 0) {
-  camera.aspect = W / H; camera.updateProjectionMatrix();
+  camera.aspect = W > 0 && H > 0 ? W / H : 1; camera.updateProjectionMatrix();
   const t = Math.tan((camera.fov * Math.PI) / 360), d = Math.max(h / 2 / t, w / 2 / t / camera.aspect);
   camera.position.set(cx, cy, d); camera.lookAt(cx, cy, 0); return d;
 }

@@ -66,7 +66,8 @@ export function hands(S, node, { onTurn } = {}) {
   let g = null; const ray = (e) => {
     const b = node.getBoundingClientRect(), p = new T.Vector3(), o = S.now?.face; if (!o) return [9, 9];
     const at = (x, y) => { p.set(x, y, 0).applyMatrix4(o.matrixWorld).project(S.camera); return [b.left + (p.x + 1) / 2 * b.width, b.top + (1 - p.y) / 2 * b.height]; };
-    const c = at(0, 0), r = at(S.now.settings.window / 2, 0), R = Math.hypot(r[0] - c[0], r[1] - c[1]) || 1; return [(e.clientX - c[0]) / R, (e.clientY - c[1]) / R];
+    const c = at(0, 0), r = at(S.now.settings.window / 2, 0), R = Math.hypot(r[0] - c[0], r[1] - c[1]) || 1, q = [(e.clientX - c[0]) / R, (e.clientY - c[1]) / R];
+    return Number.isFinite(q[0] + q[1]) ? q : [9, 9];                                // before his first frame there is no place to measure from: that hand is far away
   };
   node.addEventListener("pointermove", (e) => {
     const [x, y] = ray(e);
