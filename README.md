@@ -1,12 +1,10 @@
 <p align="center">
-  <a href="https://stargotchi.dev/"><img src="media/banner.gif" width="100%" alt="The word stargotchi with a chrome star in place of the o. He looks left and right, the letters squeeze to make room, and he spins into gold, pearl and black"></a>
+  <a href="https://stargotchi.dev/"><img src="media/banner.gif" width="100%" alt="Stargotchi: build a star that looks back at you. About $55 in parts, no soldering, open source. A star that is half blueprint and half chrome, with big green eyes, while a line of light turns one into the other"></a>
 </p>
 
-<h3 align="center">Build a star that looks back at you.</h3>
-
 <p align="center">
-  An open-source pocket pet with a screen for a face, a camera for an eye and a temper of his own.<br>
-  About $55 in parts. No soldering. No account, no internet.
+  A pocket pet with a screen for a face, a camera for an eye and a temper of his own.<br>
+  Buy the parts, print the body, click it all together. No account, no internet.
 </p>
 
 <p align="center">
@@ -352,12 +350,8 @@ There are bigger jobs waiting for somebody: a voice, new hand signs, a character
 
 And if he made you smile, give him a star. He would do the same.
 
-<p align="center">
-  <img src="media/logo/star.svg" width="96" alt="A chrome star with two green eyes"><br>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="media/logo/wordmark-dark.svg">
-    <img src="media/logo/wordmark-light.svg" width="420" alt="stargotchi, with an o that blinks">
-  </picture>
-</p>
-
 <p align="center"><sub>MIT licence. An independent project, inspired by the Tamagotchi and by the current wave of pocket pets, and not affiliated with any brand that sells them.<br>Libraries and fonts: <a href="THIRD_PARTY.md">THIRD_PARTY.md</a>. Made in Argentina.</sub></p>
+
+<p align="center">
+  <a href="https://stargotchi.dev/"><img src="media/lens.gif" width="100%" alt="The word stargotchi with a chrome star in place of the o. A magnifying glass goes over it, and through the glass you see the blueprint and the pieces inside"></a>
+</p>

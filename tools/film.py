@@ -2,8 +2,9 @@
 
     python3 tools/film.py <what> <folder>      (needs: pip install playwright, and Chrome)
 
-banner blueprint eyes reactions effects battery bodies metal meet sandbox maker app    media/<what>.gif
-family wall plan apart sheet liquid shine open lens swap pour rise hello               more banners
+banner banner.es lens blueprint eyes reactions effects battery bodies metal meet sandbox maker app    media/<what>.gif
+name family wall plan apart sheet liquid shine open swap pour rise     more banners, see media/brand
+social                                                                 0000.png is the picture GitHub shows when somebody shares the link
 cover steps                                                                web/cover.png, and the drawings for tools/make_steps.py
 
 The frames land in the folder. With gifski installed they also become <folder>/<what>.gif.
@@ -12,10 +13,10 @@ import base64, functools, http.server, math, os, shutil, subprocess, sys, thread
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 root, what, out = Path(__file__).resolve().parent.parent, sys.argv[1], Path(sys.argv[2]); out.mkdir(parents=True, exist_ok=True)
-REEL = {"banner": ("name", 1280, 440, 20, 1200, 84), "family": ("family", 1280, 520, 13, 1000, 72), "wall": ("wall", 1280, 520, 16, 1100, 78), "eyes": ("eyes", 1000, 556, 15, 800, 66), "bodies": ("bodies", 960, 700, 12, 780, 60),
+REEL = {"banner": ("hello", 1280, 520, 20, 1100, 80), "banner.es": ("hola", 1280, 520, 20, 1100, 80), "social": ("hello", 1280, 640, 1, 1280, 80), "name": ("name", 1280, 440, 20, 1200, 84), "family": ("family", 1280, 520, 13, 1000, 72), "wall": ("wall", 1280, 520, 16, 1100, 78), "eyes": ("eyes", 1000, 556, 15, 800, 66), "bodies": ("bodies", 960, 700, 12, 780, 60),
         "metal": ("metal", 960, 560, 14, 820, 74), "meet": ("meet", 960, 430, 14, 680, 66), "reactions": ("feels", 960, 600, 15, 860, 74), "effects": ("effects", 1040, 456, 15, 900, 74), "battery": ("power", 1040, 300, 15, 880, 78),
         "plan": ("plan", 1280, 440, 25, 1100, 82), "apart": ("apart", 1280, 440, 25, 1100, 82), "sheet": ("sheet", 1280, 480, 25, 1100, 82), "shine": ("chrome", 1280, 440, 25, 1100, 82), "liquid": ("fill", 1280, 440, 25, 1100, 82),
-        "open": ("open", 1280, 440, 20, 1100, 80), "lens": ("lens", 1280, 440, 20, 1100, 80), "swap": ("swap", 1280, 440, 20, 1000, 72), "pour": ("pour", 1280, 440, 20, 1100, 80), "rise": ("rise", 1280, 500, 20, 1100, 80), "hello": ("hello", 1280, 520, 20, 1100, 80)}
+        "open": ("open", 1280, 440, 20, 1100, 80), "lens": ("lens", 1280, 440, 20, 1100, 80), "swap": ("swap", 1280, 440, 20, 1000, 72), "pour": ("pour", 1280, 440, 20, 1100, 80), "rise": ("rise", 1280, 500, 20, 1100, 80)}
 GIF = {"blueprint": (20, 1100, 82), "sandbox": (12, 840, 70), "maker": (12, 880, 76), "app": (12, 340, 84), **{k: v[3:] for k, v in REEL.items()}}
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -100,7 +101,7 @@ with sync_playwright() as p:
                 pg.evaluate("([t,p,b])=>sgHome.shot(t,p,b)", [2000 + s * 1000, story(s), ease((s - 8.9) / 1.4)]); pg.screenshot(path=str(out / f"{i:04d}.png"))
     elif what in REEL:
         scene, W, H, fps, *_ = REEL[what]; pg = b.new_page(viewport={"width": W, "height": H}); pg.goto(URL + "icon.svg"); pg.goto(URL + "#/install"); pg.wait_for_timeout(2000)
-        pg.add_script_tag(content=(root / "tools/reel.js").read_text(), type="module"); pg.wait_for_function("window.reelReady"); pg.evaluate("w => { window.WORDMARK = w }", (root / "media/logo/wordmark.svg").read_text())
+        pg.add_script_tag(content=(root / "tools/reel.js").read_text(), type="module"); pg.wait_for_function("window.reelReady"); pg.evaluate("w => { window.WORDMARK = w }", (root / "media/brand/logos/wordmark.svg").read_text())
         for i in range(round(pg.evaluate("([n,w,h]) => reel(n,w,h)", [scene, W, H]) * fps)): pg.evaluate("([i,f]) => shot(i,f)", [i, fps]); pg.screenshot(path=str(out / f"{i:04d}.png"))
     elif what in ("sandbox", "maker", "app"): tour(b, what, out)
     else:

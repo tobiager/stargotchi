@@ -206,8 +206,9 @@ const SCENES = {
   },
 
   // What it is, in one look: half plan, half real.
-  async hello({ W, H, root, D }) {
-    const S = 520, cx = W * 0.79, cy = H / 2 - 2, half = (L) => { const n = L(), say = (y, html, css = "") => n.append(el("div", `position:absolute;left:54px;top:${y}px;white-space:nowrap;${css}`, html)); say(46, word("stargotchi", 34, 150)); const T = ["Build a star", "that looks", "back at you."]; T.forEach((q, i) => say(118 + i * 88, `<span style="font:900 92px/1 Anybody;font-variation-settings:'wdth' 112,'wght' 900;letter-spacing:-.02em;color:#fff">${q}</span>`)); say(H - 74, "about $55 in parts &nbsp;/&nbsp; no soldering &nbsp;/&nbsp; open source", "font:500 19px Martian;color:#fff"); root.append(n); return n; };
+  async hello({ W, H, root, D }, es = false) {
+    const S = 520, off = (H - 520) / 2, cx = W * 0.79, cy = H / 2 - 2, T = es ? ["Armá una", "estrella que", "te devuelve", "la mirada."] : ["Build a star", "that looks", "back at you."], size = es ? 78 : 92, step = es ? 79 : 88, foot = es ? "unos USD 55 en piezas &nbsp;/&nbsp; sin soldar &nbsp;/&nbsp; código abierto" : "about $55 in parts &nbsp;/&nbsp; no soldering &nbsp;/&nbsp; open source";
+    const half = (L) => { const n = L(), say = (y, html, css = "") => n.append(el("div", `position:absolute;left:54px;top:${y + off}px;white-space:nowrap;${css}`, html)); say(46, word("stargotchi", 34, 150)); T.forEach((q, i) => say((es ? 106 : 118) + i * step, `<span style="font:900 ${size}px/1 Anybody;font-variation-settings:'wdth' 112,'wght' 900;letter-spacing:-.02em;color:#fff">${q}</span>`)); say(446, foot, `font:500 ${es ? 18 : 19}px Martian;color:#fff`); root.append(n); return n; };
     const blue = half(sheet), dark = half(night), real = sharp(S), K = await makeDrawing(), dims = el("div", "position:absolute;inset:0"), line = ray(W, H), p = pet(16, 2), box = framed(D, "star"), END = 9; K.canvas.style.cssText = `position:absolute;width:${S}px;height:${S}px`; blue.append(dims, K.canvas); dark.append(real); root.append(line); put(real, cx, cy, S); put(K.canvas, cx, cy, S);
     return { seconds: END, frame(t, dt) {
       const c = 0.79, x = t < 3 ? mix(c, -0.14, ease((t - 0.9) / 1.8)) : t < 6.6 ? mix(-0.14, 1.14, ease((t - 4.3) / 2.1)) : mix(1.14, c, ease((t - 7.2) / 1.5)), yaw = Math.sin(t / END * tau) * 0.34, mm = S / box[1];
@@ -215,6 +216,7 @@ const SCENES = {
       const L = cx - 36.5 * mm, R = cx + 36.5 * mm, y = H - 20; dims.innerHTML = `<svg width="${W}" height="${H}" style="position:absolute;inset:0" fill="none" stroke="#fff" stroke-width="1.6"><path d="M${L} ${y}H${R}M${L} ${y - 8}v16M${R} ${y - 8}v16"/><path d="M${cx} 0V${H}M${L - 40} ${cy + 4}H${R + 40}" stroke-dasharray="14 5 3 5" stroke-width="1" opacity=".6"/><rect x="${cx - 48}" y="${y - 11}" width="96" height="22" fill="#1646d6" stroke="none"/><text x="${cx}" y="${y + 5}" text-anchor="middle" fill="#fff" stroke="none" font-family="Martian" font-size="15" font-weight="500">73.0 mm</text></svg>`; dark.style.clipPath = between(x, 1.4, W); line.at(x);
     } };
   },
+  hola: (o) => SCENES.hello(o, true),
 
   // Six bodies, six colours. The one who is acting pushes the others aside.
   async family({ W, H, root, D }) {

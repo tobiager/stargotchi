@@ -1,12 +1,10 @@
 <p align="center">
-  <a href="https://stargotchi.dev/?lang=es"><img src="media/banner.gif" width="100%" alt="La palabra stargotchi con una estrella cromada en lugar de la o. Mira a un lado y al otro, las letras se aprietan para hacerle lugar, y gira hasta quedar dorada, nacarada y negra"></a>
+  <a href="https://stargotchi.dev/?lang=es"><img src="media/banner.es.gif" width="100%" alt="Stargotchi: armá una estrella que te devuelve la mirada. Unos USD 55 en piezas, sin soldar, código abierto. Una estrella mitad plano y mitad cromo, con grandes ojos verdes, mientras una línea de luz convierte una en la otra"></a>
 </p>
 
-<h3 align="center">Armá una estrella que te devuelve la mirada.</h3>
-
 <p align="center">
-  Una mascota de bolsillo de código abierto, con una pantalla de cara, una cámara de ojo y carácter propio.<br>
-  Unos USD 55 en piezas. Sin soldar. Sin cuenta, sin internet.
+  Una mascota de bolsillo con una pantalla de cara, una cámara de ojo y carácter propio.<br>
+  Comprás las piezas, imprimís el cuerpo y las enchufás. Sin cuenta y sin internet.
 </p>
 
 <p align="center">
@@ -352,12 +350,8 @@ Hay trabajos más grandes esperando a alguien: una voz, señas nuevas, un carác
 
 Y si te sacó una sonrisa, dejale una estrella. Él haría lo mismo.
 
-<p align="center">
-  <img src="media/logo/star.svg" width="96" alt="Una estrella cromada con dos ojos verdes"><br>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="media/logo/wordmark-dark.svg">
-    <img src="media/logo/wordmark-light.svg" width="420" alt="stargotchi, con una o que pestañea">
-  </picture>
-</p>
-
 <p align="center"><sub>Licencia MIT. Un proyecto independiente, inspirado en el Tamagotchi y en la ola actual de mascotas de bolsillo, sin relación con ninguna marca que las venda.<br>Bibliotecas y fuentes: <a href="THIRD_PARTY.md">THIRD_PARTY.md</a>. Hecho en Argentina.</sub></p>
+
+<p align="center">
+  <a href="https://stargotchi.dev/?lang=es"><img src="media/lens.gif" width="100%" alt="La palabra stargotchi con una estrella cromada en lugar de la o. Le pasa por encima una lupa, y a través del vidrio se ven el plano y las piezas de adentro"></a>
+</p>
