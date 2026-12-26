@@ -4,9 +4,10 @@
 
 Checks that nothing breaks, that he is there and stays there, and that every part gets drawn.
 """
-import asyncio, os, subprocess, sys, time, urllib.request
+import asyncio, faulthandler, os, subprocess, sys, time, urllib.request
 from pathlib import Path
 from playwright.async_api import async_playwright
+faulthandler.dump_traceback_later(280, exit=False)
 root, bad = Path(__file__).resolve().parent.parent, []
 srv = subprocess.Popen(["node", str(root / "tools/serve.mjs")], env={**os.environ, "PORT": "8199"}, stdout=subprocess.DEVNULL); URL = "http://localhost:8199/"
 def check(ok, what):
@@ -17,7 +18,10 @@ async def visit(b, w, h, touch, level):
     g.on("pageerror", lambda e: errors.append(str(e)[:300]))
     async def hand():
         i = 0
-        while moving: i += 1; await g.mouse.move(w * (.3 + i % 40 / 100), h * (.3 + i % 23 / 100)); await asyncio.sleep(.008)
+        while moving:
+            i += 1
+            try: await asyncio.wait_for(g.mouse.move(w * (.3 + i % 40 / 100), h * (.3 + i % 23 / 100)), 5); await asyncio.sleep(.008)
+            except Exception: await asyncio.sleep(.1)
     task = None if touch else asyncio.create_task(hand())
     await g.goto(f"{URL}?level={level}"); await g.wait_for_function("window.sgHome?.S?.star && !document.body.classList.contains('busy')", timeout=60000); await g.wait_for_timeout(3500); moving = False
     if task: await task

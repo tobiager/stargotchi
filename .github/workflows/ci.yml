@@ -5,6 +5,7 @@ on:
   release: { types: [published] }
   workflow_dispatch:
 permissions: { contents: read }
+concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: "${{ github.event_name != 'release' }}" }
 
 jobs:
   engine:
@@ -26,13 +27,14 @@ jobs:
 
   page:
     runs-on: ubuntu-latest
+    timeout-minutes: 7
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: pip install --break-system-packages playwright
       - name: The first page works while somebody moves the mouse
-        run: python3 tools/check_page.py
+        run: google-chrome --version && timeout 300 python3 -u tools/check_page.py
 
   firmware:
     runs-on: ubuntu-latest
