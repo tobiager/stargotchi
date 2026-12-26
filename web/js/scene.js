@@ -29,7 +29,7 @@ export async function unpack(url, names) {
 }
 const packs = {};
 /** The ready-made body for one of SHAPES. */
-export const packed = async (name) => (name === "star" ? (await (packs.star ||= unpack("star.bin", ["star"]))).star : (await (packs.rest ||= unpack("bodies.bin", SHAPES.filter((x) => x !== "star"))))[name]);
+export const packed = async (name) => (name === "amoled" ? (await (packs.amoled ||= unpack("amoled.bin", ["amoled"]))).amoled : name === "star" ? (await (packs.star ||= unpack("star.bin", ["star"]))).star : (await (packs.rest ||= unpack("bodies.bin", SHAPES.filter((x) => x !== "star"))))[name]);
 export const packedStar = () => packed("star");
 
 // The first six are metal: paint, or the real thing. The rest are plastics as they come off the printer.
@@ -97,13 +97,16 @@ export function buildStar({ shell = {}, finish = "chrome", eyes, step = 0.7, geo
     for (const a of [-1, 1]) scr.add(m(box(2.5, 18, 3.6, 0.1), M.black, a * 7.62, 0, -4.3));
     scr.add(m(box(4.2, 4.2, 1, 0.1), M.black, 0, 12.5, -3), m(box(6, 4.4, 3, 0.2), M.white, -11.6, -9.6, -4), m(box(3.6, 2.4, 1.6, 0.2), M.steel, 12.4, 9.4, -3.3));
   }
-  group("brain", 0, 0, s.zg - 7.6, m(plate(17.8, 21, 1.1, 1.8), M.pcb), m(box(9, 7.4, 3.2, 0.9, 3), M.steel, 0, -8.6, -2.1), m(box(11, 10.4, 1.7, 0.4), M.steel, 0, 3.4, -1.4),
+  if (s.board === "amoled") group("brain", 0, 0, s.zg - 6.2,                                        // one round board does it all
+    m(disc(23.4, 1.2), M.pcb), m(box(9, 7.4, 3.2, 0.9, 3), M.steel, 0, -19.6, -2.1), m(box(17, 13, 2, 0.4), M.steel, -6, 6, -1.6), m(box(8, 8, 1.1, 0.2), M.black, 11, 9, -1.1), m(box(5, 5, 1, 0.2), M.black, 12.5, -3, -1.1), m(box(4.6, 3.4, 1.4, 0.2), M.gold, -15, -7, -1.2),
+    m(box(6.4, 4, 3, 0.2), M.white, 13, -11.5, -2), m(box(15, 5, 2.6, 0.2), M.black, -4, -9, -1.9), ...[-1, 1].map((a) => m(box(3.4, 1.8, 1.6, 0.3), M.steel, a * 8.4, -20.4, -1.2)));
+  else group("brain", 0, 0, s.zg - 7.6, m(plate(17.8, 21, 1.1, 1.8), M.pcb), m(box(9, 7.4, 3.2, 0.9, 3), M.steel, 0, -8.6, -2.1), m(box(11, 10.4, 1.7, 0.4), M.steel, 0, 3.4, -1.4),
     ...[-1, 1].flatMap((a) => [...Array(7).keys()].map((i) => m(disc(0.8, 1.24, 12), M.gold, a * 7.62, -7.62 + i * 2.54, 0))), ...[-1, 1].map((a) => m(box(2, 1.4, 1, 0.2), M.steel, a * 6.3, -9.2, -0.9)));
   group("sense", 0, 0, s.zg - 11.6, m(plate(17.8, 13.4, 1, 1.4), M.pcb, 0, 2), m(box(11, 10, 1.6, 0.2), M.steel, -1.4, 0.6, -1.2), m(box(3, 2, 0.9, 0.1), M.gold, 6.6, 5.6, -0.9), m(box(8, 2.6, 1.3, 0.1), M.white, 0, 7.4, -1.1), m(box(8, 1, 1.4, 0.1), M.black, 0, 8.5, -1.1));
   group("camera", s.lens[0], s.lens[1], s.h - 7.6, m(box(8.4, 8.4, 3.4, 0.4), M.black), m(disc(3.15, 3.2, 40), M.black, 0, 0, 3), m(new T.TorusGeometry(2.2, 0.35, 12, 40), M.steel, 0, 0, 4.6), m(disc(1.8, 0.5, 32), M.lens, 0, 0, 4.5));
   const ribbon = (pts, w = 7.6) => { const c = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p))), n = 40, pos = [], idx = []; for (let i = 0; i <= n; i++) { const p = c.getPoint(i / n), t = c.getTangent(i / n), nz = [0, -t.z, t.y]; for (const [a, b] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) pos.push(p.x + a * w / 2, p.y + nz[1] * 0.12 * b, p.z + nz[2] * 0.12 * b); if (i < n) for (let q = 0; q < 4; q++) { const u = i * 4 + q, v = i * 4 + (q + 1) % 4; idx.push(u, v, v + 4, u, v + 4, u + 4); } } const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(new Float32Array(pos), 3)); g.setIndex(idx); const h = g.toNonIndexed(); h.computeVertexNormals(); return h; };
   group("ribbon", 0, 0, 0, m(ribbon([[s.lens[0], s.lens[1] - 4, s.h - 8.6], [s.lens[0] * 0.9, s.lens[1] - 8.6, s.h - 9.8], [s.lens[0] * 0.4, 12.6, s.zg - 11], [0, 10.6, s.zg - 13], [0, 7.6, s.zg - 13.3]]), M.flex));
-  group("battery", 0, 0, -s.h + s.wall + 3.1, m(box(34, 24.6, 5.4, 1.4, 4), M.batt, 0, -0.6), m(box(34.2, 3.6, 5.5, 1.2, 4), M.tape, 0, 10.6),
+  group("battery", 0, 0, -s.h + s.wall + 3.1, ...(s.board === "amoled" ? [m(box(39, 29, 5.6, 1.4, 4), M.batt, 0, -0.6), m(box(39.2, 3.6, 5.7, 1.2, 4), M.tape, 0, 12.6)] : [m(box(34, 24.6, 5.4, 1.4, 4), M.batt, 0, -0.6), m(box(34.2, 3.6, 5.5, 1.2, 4), M.tape, 0, 10.6)]),
     m(tube([[4, 12, 0], [7, 14.6, 1.5], [12, 14, 3.6], [15.6, 9, 4.4], [14, 4, 4.6]], 0.55), M.red), m(tube([[1.6, 12, 0], [4, 15.8, 1], [12.6, 16, 3], [17.4, 9.5, 4], [15.8, 4, 4.6]], 0.55), M.black), m(box(5, 5, 2.6, 0.3), M.white, 14.9, 2, 4.6));
   P.screws = [];
   for (const [x, y] of f.screws) { const g = new T.Group(); g.add(m(disc(0.95, 8, 16), M.steel, 0, 0, 0.6), m(disc(1.9, 1.4, 24), M.steel, 0, 0, -3.9), m(new T.CylinderGeometry(1, 1, 0.3, 6).rotateX(Math.PI / 2), M.black, 0, 0, -4.6)); g.position.set(x, y, 0.2); g.home = g.position.clone(); root.add(g); P.screws.push(g); }

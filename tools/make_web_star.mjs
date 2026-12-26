@@ -21,6 +21,7 @@ function pack(shape, step, triangles, slack, more = {}) {
 }
 const save = (file, b) => { writeFileSync(file, b); console.log(file, (b.length / 1024).toFixed(0), "KB"); };
 save("web/star.bin", pack("star", 0.28, 30000, 0.06));
+save("web/amoled.bin", pack("star", 0.42, 9000, 0.2, { board: "amoled" }));
 save("web/bodies.bin", Buffer.concat(SHAPES.filter((x) => x !== "star").map((x) => pack(x, 0.42, 9000, 0.25))));
 
 if (process.argv[2] === "star") process.exit();

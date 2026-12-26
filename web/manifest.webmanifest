@@ -1,0 +1,15 @@
+{
+  "id": "/", "name": "Stargotchi", "short_name": "Stargotchi",
+  "description": "Your pocket star: his battery, his mood, his face, and the manual to build him.",
+  "start_url": "./?app=1#/app", "scope": "./", "display": "standalone", "background_color": "#07080c", "theme_color": "#07080c",
+  "categories": ["entertainment", "lifestyle", "utilities"],
+  "icons": [
+    { "src": "icons/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "My star", "url": "./#/app" }, { "name": "Build him", "url": "./#/build" }, { "name": "Eyes", "url": "./#/eyes" }
+  ]
+}

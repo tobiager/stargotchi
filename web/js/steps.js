@@ -1,10 +1,13 @@
-// The manual, one page per step. docs/ is written from this same file (tools/make_docs.mjs).
+// The manual, one page per step, for the two stars: STEPS("camera") and STEPS("amoled"). docs/ is written from this same file (tools/make_docs.mjs).
 //   scene: how the 3D drawing moves. show: which pieces. from: where the moving ones start, in mm.
 //          hot: pieces painted yellow. turn: angle. box: width, height and centre of what must fit.
 import { t } from "./lang.js";
 
 const HALF = Math.PI;
-export const STEPS = () => [
+export const VERSIONS = () => [["camera", t("With camera", "Con cámara"), t("Five parts that click together. He sees your face and your hands.", "Cinco piezas que se enchufan. Te ve la cara y las manos.")], ["amoled", t("AMOLED", "AMOLED"), t("One board and a battery. A sharper screen, steps from day one, no camera.", "Una placa y una batería. Pantalla más nítida, cuenta pasos de entrada, sin cámara.")]];
+export const STEPS = (version = "camera") => (version === "amoled" ? amoled() : camera());
+
+const camera = () => [
   {
     id: "buy", title: t("Buy the parts", "Comprá las piezas"), time: t("10 minutes, then wait for the post", "10 minutos, y a esperar el correo"), list: true,
     lead: t("Five things. The prices are in US dollars, without shipping, and checked on 25 December 2026. Tick what you already have.", "Cinco cosas. Los precios están en dólares, sin envío, revisados el 25 de diciembre de 2026. Marcá lo que ya tengas."),
@@ -97,12 +100,11 @@ export const STEPS = () => [
     lead: t("Hang him from your bag and take him out. These are the finishing touches.", "Colgalo de la mochila y sacalo a pasear. Estos son los últimos retoques."),
     scene: { show: "all", from: { ring: [0, 26, 0] }, hot: ["ring"], turn: [0.1, -0.35, -0.04], box: [92, 104, 0, 8], eyes: true },
     does: [
-      t("Give him a name and a face on <a href='#/studio'>the pet page</a>, and send them over the cable.", "Ponele nombre y cara en <a href='#/studio'>la página de tu mascota</a> y mandáselos por el cable."),
+      t("Install <a href='#/app'>the app</a> on your phone and link him: battery, mood and steps, and a new face whenever you like, without a cable.", "Instalá <a href='#/app'>la app</a> en el teléfono y vinculalo: batería, humor y pasos, y una cara nueva cuando quieras, sin cable."),
       t("Is he looking sideways? Type <code>set rotate 1</code> in <a href='#/install/console'>the console</a>. Or 2, or 3.", "¿Mira de costado? Escribí <code>set rotate 1</code> en <a href='#/install/console'>la consola</a>. O 2, o 3."),
       t("Take a photo and <a href='https://github.com/tobiager/stargotchi/discussions'>show him to everybody</a>.", "Sacale una foto y <a href='https://github.com/tobiager/stargotchi/discussions'>mostráselo a todo el mundo</a>."),
     ],
-    tip: t("Want more? A motion sensor, a purr and a sense of cold are described in the extras.", "¿Querés más? El sensor de movimiento, el ronroneo y el frío están explicados en los extras."),
-    extras: true,
+    tip: t("Want more? A motion sensor, a purr and a sense of cold are <a href='#/build/extras'>the last step</a>.", "¿Querés más? El sensor de movimiento, el ronroneo y el frío están en <a href='#/build/extras'>el último paso</a>."),
   },
   {
     id: "metal", title: t("Turn him into metal", "Pasalo a metal"), time: t("optional: an afternoon and a day to dry, or a courier", "opcional: una tarde y un día de secado, o un correo"),
@@ -125,4 +127,39 @@ export const STEPS = () => [
     ],
     links: [["Craftcloud", "https://craftcloud3d.com/en/lp/metal-3d-printing"], ["JLC3DP", "https://jlc3dp.com/capabilities/3d-printing-service/selective-laser-melting"], ["Sculpteo", "https://sculpteo.com/en/services/metal-3d-printing-service/"]],
   },
+  extras("camera"),
 ];
+
+// ── a purr, a sense of balance, a sense of cold ──
+function extras(v) {
+  const cam = v === "camera";
+  return {
+    id: "extras", title: t("Give him more senses", "Dale más sentidos"), time: t("optional: half an hour with a soldering iron", "opcional: media hora con un soldador"),
+    lead: t("The only part with soldering. He looks for every sensor when he starts, so there is nothing to set up: fit it, switch him on and press <b>Check the parts</b> on <a href='#/install'>the install page</a>.", "Lo único que lleva soldadura. Al arrancar busca todos los sensores, así que no hay nada que configurar: ponelo, prendelo y apretá <b>Revisar las piezas</b> en <a href='#/install'>la página de instalación</a>."),
+    parts: [
+      cam && { title: t("Balance: tilting and counting steps", "Equilibrio: inclinación y pasos"), wires: { left: "MPU6050 / QMI8658", right: "XIAO", rows: [["VCC", "3V3", "#ff5a4d"], ["GND", "GND", "#0b0d14"], ["SDA", "D4", "#ffc42e"], ["SCL", "D5", "#3df2b0"]] }, does: [
+        t("Get a small <b>MPU6050</b> or <b>QMI8658</b> board, about $4.", "Conseguí una plaquita <b>MPU6050</b> o <b>QMI8658</b>, de unos USD 4."), t("Solder four thin wires to the top of the XIAO's pins, as in the drawing. The screen uses the same two data wires, and that's fine.", "Soldá cuatro cables finos en la parte de arriba de los pines de la XIAO, como en el dibujo. La pantalla usa los mismos dos cables de datos, y está bien así."), t("Tape it flat to the back, so it moves with him. If he looks the wrong way when you tilt him, type <code>set imurotate 1</code>. Or 2, or 3.", "Pegala plana en la tapa, para que se mueva con él. Si mira para el lado equivocado cuando lo inclinás, escribí <code>set imurotate 1</code>. O 2, o 3.")] },
+      { title: t("A purr", "Un ronroneo"), wires: { left: t("Motor board", "Placa del motor"), right: cam ? "XIAO" : t("8-pin header", "Conector de 8 pines"), rows: [["VCC", cam ? "3V3" : "3 · 3V3", "#ff5a4d"], ["GND", cam ? "GND" : "2 · GND", "#0b0d14"], ["IN", cam ? "D2" : "6 · GPIO17", "#3df2b0"]] }, does: [
+        t("Get a vibration motor <b>board</b> with three pins, about $2. The board has the transistor a motor needs: never wire a bare motor to a pin.", "Conseguí una <b>placa</b> con motor de vibración de tres pines, de unos USD 2. La placa trae el transistor que el motor necesita: nunca conectes un motor pelado a un pin."), t("Wire it as in the drawing and stick it inside the back with foam tape.", "Conectala como en el dibujo y pegala adentro de la tapa con cinta de espuma."), ...(cam ? [t("That pin is also the display's memory card: leave the slot empty.", "Ese pin es también el de la tarjeta de memoria de la pantalla: dejá la ranura vacía.")] : [])] },
+      { title: t("Feeling the cold", "Sentir el frío"), wires: cam ? { left: "SHT40", right: "XIAO", rows: [["VCC", "3V3", "#ff5a4d"], ["GND", "GND", "#0b0d14"], ["SDA", "D4", "#ffc42e"], ["SCL", "D5", "#3df2b0"]] } : { left: "DS18B20", right: t("8-pin header", "Conector de 8 pines"), rows: [["VDD", "3 · 3V3", "#ff5a4d"], ["GND", "2 · GND", "#0b0d14"], ["DQ", "7 · GPIO18", "#3df2b0"]], note: t("4.7 kΩ between DQ and 3V3", "4,7 kΩ entre DQ y 3V3") }, does: [
+        cam ? t("Get an <b>SHT40</b> board, about $5. It shares its data wires with the screen.", "Conseguí una placa <b>SHT40</b>, de unos USD 5. Comparte los cables de datos con la pantalla.") : t("Get a <b>DS18B20</b>, about $2, and a 4.7 kΩ resistor.", "Conseguí un <b>DS18B20</b>, de unos USD 2, y una resistencia de 4,7 kΩ."), t("Put it by the three small holes in the side point, away from the battery, which is warm.", "Ponelo al lado de los tres agujeritos de la punta del costado, lejos de la batería, que es tibia."), t("Compare with a real thermometer and fix the difference with <code>set tempoffset -3</code>.", "Compará con un termómetro de verdad y corregí la diferencia con <code>set tempoffset -3</code>.")] },
+    ].filter(Boolean),
+    care: t("Unplug the battery and the USB cable before you solder. Every time.", "Desenchufá la batería y el USB antes de soldar. Siempre."),
+  };
+}
+
+// ── the AMOLED star: the same body and the same manners, fewer parts ──
+function amoled() {
+  const S = Object.fromEntries(camera().map((s) => [s.id, s])), all = ["screen", "brain"];
+  return [
+    { ...S.buy, lead: t("Three things. The board brings the screen, the touch, the microphone, the motion sensor and the charger. Prices in US dollars, without shipping, checked on 25 December 2026.", "Tres cosas. La placa ya trae la pantalla, el táctil, el micrófono, el sensor de movimiento y el cargador. Precios en dólares, sin envío, revisados el 25 de diciembre de 2026.") },
+    { ...S.print, does: [t("Print <b>the ring</b>. The board has to drop in without force and without rattling. The pocket is made for the version <b>with case</b>, 51 mm across.", "Imprimí <b>el anillo</b>. La placa tiene que entrar sin forzar y sin bailar. El hueco es para la versión <b>con carcasa</b>, de 51 mm."), ...S.print.does.slice(1)] },
+    { ...S.wake, lead: t("Do this first: if the board is going to complain, let it be before the body is around it.", "Hacé esto primero: si la placa se va a quejar, que sea antes de tener el cuerpo puesto."), scene: { show: [...all, "cable"], from: { cable: [0, -26, 0] }, hot: ["cable"], turn: [0.16, -0.5, 0], box: [104, 104, 0, -8], eyes: true }, does: [
+      t("Plug the board into a computer with the USB-C cable.", "Conectá la placa a una computadora con el cable USB-C."), t("Open <a href='#/install'>the install page</a> in Chrome or Edge, choose <b>AMOLED</b> and press the button.", "Abrí <a href='#/install'>la página de instalación</a> en Chrome o Edge, elegí <b>AMOLED</b> y apretá el botón."), t("He opens his eyes. Press <b>Check the parts</b>: motion, touch and microphone should answer. Shake him, he deserves it.", "Abre los ojos. Apretá <b>Revisar las piezas</b>: tienen que contestar el movimiento, el táctil y el micrófono. Sacudilo, se lo merece.")], tip: t("Nothing on the screen? Hold the <b>BOOT</b> button while you plug the cable in, and install again.", "¿No aparece nada? Mantené apretado el botón <b>BOOT</b> mientras enchufás el cable e instalá otra vez.") },
+    { ...S.heart, lead: t("The battery plugs into the small socket on the back of the board, an MX1.25. This is the only step where hurrying can break something.", "La batería va en la fichita de atrás de la placa, una MX1.25. Es el único paso donde apurarse puede romper algo."), scene: { show: [...all, "battery"], from: { battery: [0, -6, -30] }, hot: ["battery"], turn: [0.42, HALF - 0.66, 0], box: [112, 96, 0, 4] }, does: [S.heart.does[0], t("Plug the battery in, with the USB cable out.", "Enchufá la batería, con el cable USB desconectado."), t("Press the power button on the edge of the board. Hold your finger still on his face: the liquid shows how much he has.", "Apretá el botón de encendido del borde de la placa. Dejale el dedo quieto en la cara: el líquido te muestra cuánta tiene.")] },
+    { ...S.body, time: t("5 minutes", "5 minutos"), scene: { show: ["front", ...all], from: { screen: [0, 0, -44], brain: [0, 0, -44] }, hot: all, turn: [0.5, HALF - 0.5, 0], box: [132, 116, 0, 4] }, does: [t("Drop the board into the round pocket, screen first, with the USB-C port towards the gap at the bottom.", "Apoyá la placa en el hueco redondo, con la pantalla primero y el puerto USB-C hacia la ranura de abajo."), t("Look at him from the front: the picture should be centred in the window.", "Miralo de frente: la imagen tiene que quedar centrada en la ventana.")] },
+    { ...S.close, scene: { show: ["front", ...all, "battery", "back", "screws"], from: { back: [0, 0, -40], battery: [0, 0, -22], screws: [0, 0, -66] }, hot: ["back", "screws"], turn: [0.42, HALF - 0.7, 0], box: [150, 120, 0, 4] }, does: S.close.does.slice(1) },
+    { ...S.meet, scene: { ...S.meet.scene, box: [104, 116, 0, 8] }, does: [S.meet.does[0], t("Is he upside down? Type <code>set rotate 2</code> in <a href='#/install/console'>the console</a>. This screen only turns half way, so the port goes at the top or at the bottom.", "¿Está cabeza abajo? Escribí <code>set rotate 2</code> en <a href='#/install/console'>la consola</a>. Esta pantalla solo gira media vuelta, así que el puerto va arriba o abajo."), S.meet.does[2]] },
+    S.metal, extras("amoled"),
+  ];
+}

@@ -17,6 +17,16 @@ export const PARTS = [
     en: "The body, printed, and four M2 × 8 screws", es: "El cuerpo impreso y cuatro tornillos M2 × 8",
     noteEn: "27 cm³ of plastic, less with 15% infill. No printer? Send the files to a print shop or a makerspace.", noteEs: "27 cm³ de plástico, menos con 15% de relleno. ¿No tenés impresora? Mandá los archivos a una casa de impresión 3D." },
 ];
+export const PARTS_AMOLED = [
+  { id: "board", price: 31.99, url: "https://www.waveshare.com/esp32-s3-touch-amoled-1.75.htm",
+    en: "Waveshare ESP32-S3-Touch-AMOLED-1.75, with case", es: "Waveshare ESP32-S3-Touch-AMOLED-1.75, con carcasa",
+    noteEn: "SKU 31262, 51 mm across. The bare board (31261) is smaller: measure it and change the hole for the screen on the body page.", noteEs: "SKU 31262, de 51 mm. La placa pelada (31261) es más chica: medila y cambiá el hueco de la pantalla en la página de la carcasa." },
+  { id: "battery2", price: 7, about: true, search: "LiPo 3.7V 500mAh 503040 MX1.25",
+    en: "LiPo battery 3.7 V, 500 mAh, MX1.25 plug", es: "Batería LiPo 3,7 V, 500 mAh, ficha MX1.25",
+    noteEn: "With protection board. Up to 6 × 30 × 40 mm.", noteEs: "Con plaquita de protección. Hasta 6 × 30 × 40 mm." },
+  { ...PARTS.find((p) => p.id === "body"), id: "body2" },
+];
+export const partsFor = (v) => (v === "amoled" ? PARTS_AMOLED : PARTS), extrasFor = (v) => EXTRAS.filter((e) => v !== "amoled" || (e.id !== "motion" && e.id !== "temp")).concat(v === "amoled" ? [{ id: "temp2", price: 2, about: true, solder: 4, en: "DS18B20 temperature sensor and a 4.7 kΩ resistor", es: "Sensor de temperatura DS18B20 y una resistencia de 4,7 kΩ", noteEn: "He shivers when it is cold.", noteEs: "Tirita cuando hace frío." }] : []);
 export const EXTRAS = [
   { id: "motion", price: 4, about: true, solder: 4, en: "Motion sensor (QMI8658 or MPU6050 board)", es: "Sensor de movimiento (placa QMI8658 o MPU6050)", noteEn: "Tilting, counting steps, and feeling a shake even in the dark.", noteEs: "Inclinación, contar pasos y notar las sacudidas aunque esté oscuro." },
   { id: "buzz", price: 2, about: true, solder: 3, en: "Vibration motor board", es: "Placa con motor de vibración", noteEn: "He purrs in your hand.", noteEs: "Ronronea en tu mano." },
@@ -24,4 +34,4 @@ export const EXTRAS = [
   { id: "ring", price: 1, about: true, solder: 0, en: "Key ring or carabiner", es: "Llavero o mosquetón", noteEn: "Up to 3.5 mm thick.", noteEs: "De hasta 3,5 mm de grosor." },
 ];
 export const price = (p) => (p.about ? "~" : "") + "$" + (Number.isInteger(p.price) ? p.price : p.price.toFixed(2));
-export const total = (ids = []) => PARTS.concat(EXTRAS.filter((e) => ids.includes(e.id))).reduce((a, p) => a + p.price, 0);
+export const total = (ids = [], v = "camera") => partsFor(v).concat(extrasFor(v).filter((e) => ids.includes(e.id))).reduce((a, p) => a + p.price, 0);

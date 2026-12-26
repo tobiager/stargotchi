@@ -8,21 +8,29 @@
 <meta name="theme-color" content="#07080c">
 <meta property="og:title" content="Stargotchi: a pocket pet you build yourself">
 <meta property="og:description" content="Buy the parts, print the body, wake him up. Step-by-step 3D guide, no soldering.">
-<meta property="og:image" content="cover.png">
+<meta property="og:url" content="https://stargotchi.dev/">
+<meta property="og:image" content="https://stargotchi.dev/cover.png">
+<link rel="canonical" href="https://stargotchi.dev/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stargotchi">
 <link rel="preload" href="fonts/anybody-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 <header id="top">
-  <a class="logo" href="#/" aria-label="Stargotchi, home" data-es-label="Stargotchi, inicio">stargotchi</a>
+  <a class="logo" href="#/" aria-label="Stargotchi, home" data-es-label="Stargotchi, inicio"><img src="icon.svg" alt="" width="34" height="34">stargotchi</a>
   <nav id="nav" aria-label="Main" data-es-label="Principal">
     <a href="#/build" data-es="Armalo">Build it</a>
     <a href="#/eyes" data-es="Ojos">Eyes</a>
     <a href="#/studio" data-es="Tu mascota">Your pet</a>
     <a href="#/shell" data-es="Carcasa">Body</a>
-    <a href="#/install" data-es="Instalar">Install</a>
+    <a href="#/app" data-es="App">App</a>
+    <a href="#/people" data-es="Familia">Family</a>
   </nav>
   <button id="lang" type="button" aria-label="Cambiar a español" data-es-label="Switch to English" data-es="EN">ES</button>
   <a class="gh" id="gh" href="https://github.com/tobiager/stargotchi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6l2.9 6.8 7.4.6-5.6 4.8 1.7 7.2L12 17.2 5.6 21l1.7-7.2L1.7 9l7.4-.6z"/></svg><span data-es="Estrella en GitHub">Star on GitHub</span></a>
@@ -86,14 +94,37 @@
     </div>
   </section>
 
+  <section class="fuel" id="fuel">
+    <div class="pit">
+      <canvas id="fuelCanvas" aria-hidden="true"></canvas>
+      <div class="float" id="fuelStar" aria-hidden="true"></div>
+      <p class="level" id="fuelLevel" aria-hidden="true">0</p>
+      <div class="wrap">
+        <h2 data-air data-es="Rojo es hambre, verde es panza llena">Red is hungry, green is full</h2>
+        <p class="lead" data-up data-es="Enchufalo y se llena delante tuyo. ¿Querés saber cuánto le queda? Hacele pulgar arriba, o dejale el dedo quieto en la cara.">Plug him in and he fills up in front of you. Want to know how much he has left? Give him a thumbs up, or rest your finger on his face.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="meet" id="meetBox">
     <div class="wrap two">
       <div>
         <h2 data-air data-es="Acercá dos y se contagian la cara">Put two together and they swap faces</h2>
-        <p class="lead" data-up data-es="Cada uno va susurrando su ADN por Bluetooth. Cuando otro pasa cerca, se saludan y por un rato se prestan los ojos. Sin teléfono, sin cuenta, sin internet.">Each one whispers his DNA over Bluetooth. When another passes by they say hello, and borrow each other's eyes for a while. No phone, no account, no internet.</p>
+        <p class="lead" data-up data-es="Cada uno va susurrando su ADN por Bluetooth. Cuando otro pasa cerca, se saludan y por un rato se prestan los ojos. Sin cuenta y sin internet.">Each one whispers his DNA over Bluetooth. When another passes by they say hello, and borrow each other's eyes for a while. No account, no internet.</p>
         <p class="go" data-up><button class="btn m" id="meetGo" type="button" data-es="Acercarlos">Bring them close</button></p>
       </div>
       <div class="pair" id="pair" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="phone" id="phone">
+    <div class="wrap two">
+      <div class="handset" data-up><img src="app.webp" width="780" height="1500" loading="lazy" alt="The app: the star with his battery, his mood, his steps and his friends" data-alt-es="La app: la estrella con su batería, su humor, sus pasos y sus amigos"></div>
+      <div>
+        <h2 data-air data-es="Y si querés, en el teléfono">And on your phone, if you like</h2>
+        <p class="lead" data-up data-es="La página se instala como una app. Vinculás el tuyo con los seis números que te muestra, y ves la batería, el humor y los pasos, o le cambiás la cara sin cable. Va directo de uno a otro: sin cuenta y sin internet.">This page installs like an app. Link yours with the six numbers he shows you, and see his battery, his mood and his steps, or change his face without a cable. It goes straight from one to the other: no account, no internet.</p>
+        <p class="go" data-up><a class="btn m" href="#/app" data-es="Abrir la app">Open the app</a></p>
+      </div>
     </div>
   </section>
 
@@ -123,7 +154,7 @@
 <!-- ───────────────────────── the manual ───────────────────────── -->
 <main data-view="build" hidden>
   <div class="manual">
-    <aside><p class="mono" data-es="El manual">The manual</p><ol id="steps"></ol></aside>
+    <aside><p class="mono" data-es="El manual">The manual</p><div class="pick" id="pick" role="group" aria-label="Which star" data-es-label="Qué estrella"></div><ol id="steps"></ol></aside>
     <article id="step"></article>
   </div>
 </main>
@@ -155,6 +186,17 @@
   </div>
 </main>
 
+<!-- ───────────────────────── my star ───────────────────────── -->
+<main data-view="app" hidden>
+  <div class="studio">
+    <div class="booth"><div class="stage" id="appStage"></div></div>
+    <div class="desk" id="appDesk"></div>
+  </div>
+</main>
+
+<!-- ───────────────────────── the family ───────────────────────── -->
+<main data-view="people" hidden><div class="wrap" id="people"></div></main>
+
 <!-- ───────────────────────── install and console ───────────────────────── -->
 <main data-view="install" hidden><div class="wrap" id="installer"></div></main>
 
@@ -163,7 +205,7 @@
   <p class="giant" aria-hidden="true">stargotchi</p>
   <div class="wrap foot">
     <p data-es="Hecho en Argentina. Código abierto con licencia MIT. Proyecto independiente, sin relación con las marcas que venden mascotas digitales.">Made in Argentina. Open source under the MIT licence. An independent project, not affiliated with any brand that sells digital pets.</p>
-    <p class="links"><a href="https://github.com/tobiager/stargotchi">GitHub</a> <a href="https://github.com/tobiager/stargotchi/blob/main/docs/en/README.md" id="docsLink" data-es="Documentación">Docs</a> <a href="https://github.com/tobiager/stargotchi/discussions" data-es="Mostrá el tuyo">Show yours</a> <a href="https://github.com/tobiager/stargotchi/blob/main/THIRD_PARTY.md" data-es="Licencias">Licences</a></p>
+    <p class="links"><a href="#/install" data-es="Instalar el programa">Install the program</a> <a href="https://github.com/tobiager/stargotchi">GitHub</a> <a href="https://github.com/tobiager/stargotchi/blob/main/docs/en/README.md" id="docsLink" data-es="Documentación">Docs</a> <a href="https://github.com/tobiager/stargotchi/discussions" data-es="Mostrá el tuyo">Show yours</a> <a href="https://github.com/tobiager/stargotchi/blob/main/THIRD_PARTY.md" data-es="Licencias">Licences</a></p>
   </div>
 </footer>
 <div id="toast" role="status"></div>

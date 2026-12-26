@@ -12,6 +12,7 @@ import { gsap, ScrollTrigger, arrivals, balloon, lenis } from "./smooth.js";
 import { makeWall } from "./wall.js";
 import { FX } from "./fxnames.js";
 import * as snap from "./snap.js";
+import { makeFuel } from "./fuel.js";
 
 let S, on = false, W = 0, H = 0, wake = 0; const st = { p: 0, back: 0 }, story = $("#story"), stageBox = $("#homeStage"), MINT = "#3df2b0";
 const PIECES = () => [
@@ -24,7 +25,7 @@ const PIECES = () => [
 ];
 const POKES = () => [
   ["shake", t("Shake him", "Sacudilo"), t("The camera sees the room spin.", "La cámara ve girar todo.")], ["stroke", t("Stroke him", "Acarícialo"), t("Touch screen.", "Pantalla táctil.")], ["loud", t("Shout", "Gritale"), t("The microphone jumps.", "El micrófono pega un salto.")],
-  ["face", t("Come closer", "Acercate"), t("The camera found a face.", "La cámara encontró una cara.")], ["like", t("Thumbs up", "Pulgar arriba"), t("The camera reads your hand.", "La cámara te lee la mano.")], ["peace", t("Peace", "Dedos en V"), t("The camera reads your hand.", "La cámara te lee la mano.")], ["dislike", t("Thumbs down", "Pulgar abajo"), t("The camera reads your hand. He takes it personally.", "La cámara te lee la mano. Se lo toma personal.")],
+  ["face", t("Come closer", "Acercate"), t("The camera found a face.", "La cámara encontró una cara.")], ["like", t("Thumbs up", "Pulgar arriba"), t("The camera reads your hand, and he shows you his battery.", "La cámara te lee la mano, y él te muestra la batería.")], ["plug", t("Plug him in", "Enchufalo"), t("He fills up in front of you. Red is hungry, green is full.", "Se llena delante tuyo. Rojo es hambre, verde es panza llena.")], ["peace", t("Peace", "Dedos en V"), t("The camera reads your hand.", "La cámara te lee la mano.")], ["dislike", t("Thumbs down", "Pulgar abajo"), t("The camera reads your hand. He takes it personally.", "La cámara te lee la mano. Se lo toma personal.")],
   ["walk", t("Go for a walk", "Salí a caminar"), t("With the optional motion sensor he counts your steps, and throws a party every thousand.", "Con el sensor de movimiento, que es opcional, cuenta tus pasos y hace una fiesta cada mil.")], ["sleep", t("Ignore him", "Ignoralo"), t("He dozes off when nobody pays attention.", "Se duerme si nadie le da bola.")],
 ];
 const NAMES = () => ({ star: t("Star", "Estrella"), heart: t("Heart", "Corazón"), cat: t("Cat", "Gato"), ghost: t("Ghost", "Fantasma"), bunny: t("Bunny", "Conejo"), flower: t("Flower", "Flor") });
@@ -42,14 +43,14 @@ function words() {
   $("#receipt").replaceChildren(el("tbody", {}, ...PARTS.map((x) => el("tr", {}, el("td", { textContent: t(x.en, x.es) }), el("td", { textContent: price(x) }))))); $("#receipt").append(el("caption", { textContent: t("US dollars, without shipping or taxes. Checked on 25 December 2026.", "En dólares, sin envío ni impuestos. Revisado el 25 de diciembre de 2026.") }));
   $("#bandNames").replaceChildren(...[t("Printed", "Impresa"), t("Sanded", "Lijada"), t("Primed", "Imprimación"), t("Gloss black", "Negro brillante"), t("Chrome", "Cromo")].map((x) => el("li", { textContent: x })));
   $$("#rail .card").forEach((c) => { const n = c.dataset.body; if (n) { $("h3", c).textContent = NAMES()[n]; $(".btn", c).textContent = t("Pick this one", "Elegir este"); } }); railWords();
-  import("./steps.js").then(({ STEPS }) => $("#mini").replaceChildren(...STEPS().slice(1, -1).map((s) => el("li", {}, el("a", { href: "#/build/" + s.id, textContent: s.title })))));
+  import("./steps.js").then(({ STEPS }) => $("#mini").replaceChildren(...STEPS().slice(1, -2).map((s) => el("li", {}, el("a", { href: "#/build/" + s.id, textContent: s.title })))));
 }
 let busy = 0, jolt = -9e9, hop = -9e9, lean = -9e9;
 function poke(k, say) {
-  const x = S.extra, now = performance.now(); $("#aliveSay").textContent = say; clearTimeout(busy); x.face = null; x.walk = k === "walk";
+  const x = S.extra, now = performance.now(); $("#aliveSay").textContent = say; clearTimeout(busy); gsap.killTweensOf(x); x.power = 0; x.battery = 0.8; x.face = null; x.walk = k === "walk";
   if (k === "shake") { x.shake = 1000; jolt = now; } else if (k === "stroke") S.me.pet.trigger(EV.stroke); else if (k === "loud") { x.loudT = 180; hop = now; }
   else if (k === "face") { x.face = [0, 0]; busy = setTimeout(() => (x.face = null), 3500); S.me.pet.trigger(EV.face); lean = now; }
-  else if (k === "walk") busy = setTimeout(() => (x.walk = false), 9000); else if (k === "sleep") S.me.pet.react(13); else { x.gesture = EV[k]; x.gestureT = 700; }
+  else if (k === "walk") busy = setTimeout(() => (x.walk = false), 9000); else if (k === "plug") { x.battery = 0.12; x.power = 1; x.fill = false; const up = gsap.to(x, { battery: 1, duration: 7, delay: 0.6, ease: "none" }); busy = setTimeout(() => { up.kill(); x.power = 0; x.battery = 0.8; }, 10500); } else if (k === "sleep") S.me.pet.react(13); else { x.gesture = EV[k]; x.gestureT = 700; }
 }
 
 // ── the star ──
@@ -122,12 +123,12 @@ function overlays() {
 }
 
 // ── everything that moves, once per frame ──
-let wall, wallOn = false, pairOn = false, shelfOn = false, bandsOn = false, metalP = 0, pair = [], met = 0, lastPair = 0;
+let fuel, fuelOn = false, wall, wallOn = false, pairOn = false, shelfOn = false, bandsOn = false, metalP = 0, pair = [], met = 0, lastPair = 0;
 function frame(now) {
   if (!on) return; requestAnimationFrame(frame);
   const y = story.getBoundingClientRect(), seen = y.bottom > -40; document.body.classList.toggle("past", y.bottom < 70);
   S.live(now); if (seen) { measure(); if (S.ok) paint(now); overlays(); }
-  if (wallOn) wall.draw(now, scrollY); if (shelfOn) shelf(now); if (bandsOn) bands(now);
+  if (wallOn) wall.draw(now, scrollY); if (fuelOn) fuel.draw(now); if (shelfOn) shelf(now); if (bandsOn) bands(now);
   if (pairOn && now - lastPair > 40) { const ms = Math.min(90, now - lastPair); lastPair = now; for (const c of pair) { c.pet.update(ms, { motion: [0, 0, 1], temp: 21, battery: 0.7 }); c.pet.draw(c.b.screen); } }
 }
 
@@ -185,7 +186,7 @@ async function setup() {
   $("#reroll").onclick = () => wall.shuffle(); $("#meetGo").onclick = meet;
   $("#bands").addEventListener("pointermove", (e) => { const b = e.target.getBoundingClientRect(); bandAim = (e.clientX - b.left) / b.width; }); $("#bands").addEventListener("pointerleave", () => (bandAim = null));
   watch($("#wall"), (v) => (wallOn = v), { rootMargin: "60px" }); watch($("#shelf"), (v) => { shelfOn = v; if (v) dark ??= null, openDark(); }, { rootMargin: "300px" }); watch($("#metal"), (v) => { bandsOn = v; if (v) openDark(); }, { rootMargin: "300px" });
-  watch($("#pair"), (v) => { pairOn = v; if (v && !met) { met = 1; setTimeout(meet, 1100); } }, { threshold: 0.35 });
+  watch($("#fuel"), (v) => { fuelOn = v; if (v) fuel ||= makeFuel(); }, { rootMargin: "200px" }); watch($("#pair"), (v) => { pairOn = v; if (v && !met) { met = 1; setTimeout(meet, 1100); } }, { threshold: 0.35 });
   if (!S.ok) { wake = 1; const b = miniStar({ size: 360 }); stageBox.append(b); b.ready.then(() => { S.eyes.className = "eyes"; S.eyes.style.cssText = b.screen.style.cssText; b.screen.replaceWith(S.eyes); }); return; } hands(S, stageBox, { onTurn: (dx) => (turnY += dx * 0.008) });
 }
 let opening; const openDark = () => (opening ||= snap.studio().then((d) => (dark = d)).catch((e) => console.warn("no portraits here", e)));

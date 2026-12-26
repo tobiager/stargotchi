@@ -10,6 +10,7 @@ const english = new WeakMap(), watchers = [];
 export const onLang = (f) => { watchers.push(f); f(); };
 export function translate(root = document) {
   root.querySelectorAll("[data-es]").forEach((n) => { if (!english.has(n)) english.set(n, n.innerHTML); n.innerHTML = lang === "es" ? n.dataset.es : english.get(n); });
+  root.querySelectorAll("[data-alt-es]").forEach((n) => { n.dataset.altEn ||= n.alt; n.alt = lang === "es" ? n.dataset.altEs : n.dataset.altEn; });
   root.querySelectorAll("[data-es-label]").forEach((n) => { if (!n.dataset.enLabel) n.dataset.enLabel = n.getAttribute("aria-label") || ""; n.setAttribute("aria-label", lang === "es" ? n.dataset.esLabel : n.dataset.enLabel); });
 }
 export function setLang(l) { lang = l; store.set("lang", l); document.documentElement.lang = l; translate(); watchers.forEach((f) => f()); }

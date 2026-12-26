@@ -2,3 +2,8 @@ node_modules/
 firmware/build/
 build/
 .DS_Store
+web/people.json
+web/files.json
+web/people/
+web/firmware/
+.vercel
