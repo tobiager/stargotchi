@@ -353,6 +353,7 @@ There are bigger jobs waiting for somebody: a voice, new hand signs, a character
 And if he made you smile, give him a star. He would do the same.
 
 <p align="center">
+  <img src="media/logo/star.svg" width="96" alt="A chrome star with two green eyes"><br>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="media/logo/wordmark-dark.svg">
     <img src="media/logo/wordmark-light.svg" width="420" alt="stargotchi, with an o that blinks">

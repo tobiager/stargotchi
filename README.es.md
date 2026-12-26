@@ -353,6 +353,7 @@ Hay trabajos más grandes esperando a alguien: una voz, señas nuevas, un carác
 Y si te sacó una sonrisa, dejale una estrella. Él haría lo mismo.
 
 <p align="center">
+  <img src="media/logo/star.svg" width="96" alt="Una estrella cromada con dos ojos verdes"><br>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="media/logo/wordmark-dark.svg">
     <img src="media/logo/wordmark-light.svg" width="420" alt="stargotchi, con una o que pestañea">

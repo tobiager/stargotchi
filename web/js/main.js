@@ -23,6 +23,7 @@ const menu = $("#menu"); const closeMenu = () => { document.body.classList.remov
 menu.onclick = () => { const o = document.body.classList.toggle("open"); menu.setAttribute("aria-expanded", o); hold(o); };
 $("#lang").onclick = () => { setLang(lang === "en" ? "es" : "en"); document.title = titles()[now.id]; };
 onLang(() => ($("#docsLink").href = `https://github.com/tobiager/stargotchi/blob/main/docs/${lang}/README.md`));
+for (const a of document.querySelectorAll("[data-doc]")) { const en = a.href; onLang(() => (a.href = lang === "es" ? new URL(a.dataset.doc, "https://github.com/tobiager/stargotchi/blob/main/docs/es/").href : en)); }                    // guides open in the language of the page
 translate(); addEventListener("hashchange", route); route();
 import("./peek.js").then((m) => m.start());
 if ("serviceWorker" in navigator && isSecureContext) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
