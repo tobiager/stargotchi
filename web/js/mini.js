@@ -3,7 +3,7 @@ import { el } from "./lang.js";
 import { sketch, SHAPES } from "./shell.js";
 import { still } from "./snap.js";
 import { OUTLINES } from "./outlines.js";
-const drawn = {};
+const drawn = {}; let where;
 /** body: a name from SHAPES, or everything the body maker knows about one. */
 export function sketchOf(body = "star") {
   const o = typeof body === "string" ? { shape: body } : body, plain = !(o.size && o.size !== 1) && o.eye == null && o.board !== "amoled" && o.camera !== false && o.loop !== false;
@@ -27,7 +27,9 @@ export function miniStar({ body = "star", finish = "chrome", size = 200, tag = "
   };
   if (own || !SHAPES.includes(name)) { box.ready = Promise.resolve(flat()); return box; }
   c.style.opacity = 0;
-  box.ready = still(name, finish, size > 220 ? 560 : 340).then((s) => { const p = el("canvas", { width: s.canvas.width, height: s.canvas.height, className: "body" }); p.getContext("2d").drawImage(s.canvas, 0, 0); box.prepend(p); c.style.width = `${(200 * s.r).toFixed(2)}%`; c.style.left = `${(s.x * 100).toFixed(2)}%`; c.style.top = `${(s.y * 100).toFixed(2)}%`; c.style.opacity = 1; return box; }).catch(flat);                       // no 3D in this browser
+  const on = (b, { x, y, r }) => { box.prepend(b); c.style.width = `${(200 * r).toFixed(2)}%`; c.style.left = `${(x * 100).toFixed(2)}%`; c.style.top = `${(y * 100).toFixed(2)}%`; c.style.opacity = 1; return box; };
+  const photo = async () => { const at = await (where ||= fetch("stills/at.json").then((r) => r.json())), b = el("img", { src: `stills/${name}-${finish}.webp`, className: "body", alt: "" }); await b.decode(); return on(b, at[name]); };   // no 3D in this browser: a picture taken in one that has it
+  box.ready = still(name, finish, size > 220 ? 560 : 340).then((s) => { const p = el("canvas", { width: s.canvas.width, height: s.canvas.height, className: "body" }); p.getContext("2d").drawImage(s.canvas, 0, 0); return on(p, s); }).catch(photo).catch(flat);
 
   return box;
 }

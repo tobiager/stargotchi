@@ -5,6 +5,7 @@
 banner banner.es lens blueprint eyes reactions effects battery bodies metal meet sandbox maker app    media/<what>.gif
 name family wall plan apart sheet liquid shine open swap pour rise     more banners, see media/brand
 social                                                                 0000.png is the picture GitHub shows when somebody shares the link
+stills                                                                 web/stills: every body in every finish, for browsers without 3D
 cover steps                                                                web/cover.png, and the drawings for tools/make_steps.py
 
 The frames land in the folder. With gifski installed they also become <folder>/<what>.gif.
@@ -99,6 +100,15 @@ with sync_playwright() as p:
                 s = i / FPS
                 if s in (0.4, 9.2): pg.evaluate("sgHome.S.me.pet.react(4)")
                 pg.evaluate("([t,p,b])=>sgHome.shot(t,p,b)", [2000 + s * 1000, story(s), ease((s - 8.9) / 1.4)]); pg.screenshot(path=str(out / f"{i:04d}.png"))
+    elif what == "stills":
+        import io, json; from PIL import Image
+        pg = b.new_page(); pg.goto(URL + "icon.svg"); pg.goto(URL + "#/install"); pg.wait_for_timeout(2000); (root / "web/stills").mkdir(exist_ok=True)
+        every, finishes = pg.evaluate("(async()=>[(await import('./js/shell.js')).SHAPES,Object.keys((await import('./js/scene.js')).FINISHES)])()"); at = {}
+        for n in every:
+            for f in finishes:
+                r = pg.evaluate("([n,f])=>import('./js/snap.js').then(m=>m.still(n,f,520)).then(s=>({x:s.x,y:s.y,r:s.r,u:s.canvas.toDataURL('image/png')}))", [n, f]); at[n] = {k: round(r[k], 5) for k in "xyr"}
+                Image.open(io.BytesIO(base64.b64decode(r["u"].split(",")[1]))).save(root / f"web/stills/{n}-{f}.webp", quality=80, method=6)
+        (root / "web/stills/at.json").write_text(json.dumps(at)); print(len(every) * len(finishes), "pictures")
     elif what in REEL:
         scene, W, H, fps, *_ = REEL[what]; pg = b.new_page(viewport={"width": W, "height": H}); pg.goto(URL + "icon.svg"); pg.goto(URL + "#/install"); pg.wait_for_timeout(2000)
         pg.add_script_tag(content=(root / "tools/reel.js").read_text(), type="module"); pg.wait_for_function("window.reelReady"); pg.evaluate("w => { window.WORDMARK = w }", (root / "media/brand/logos/wordmark.svg").read_text())
