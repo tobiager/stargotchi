@@ -84,7 +84,7 @@ void Pet::playFx(Fx f, float seconds) {
 
 void Pet::meet(const Dna &other) {
   friend_ = other; clampDna(friend_);
-  friendMs_ = 10 * 60 * 1000;            // wears a bit of his friend for ten minutes
+  friendMs_ = FRIEND_MS;
   gazeX_ = rng_.below(2) ? 0.9f : -0.9f; gazeY_ = 0; gazeIn_ = 2;
   cool_[EV_PEER] = 0;
   trigger(EV_PEER);
@@ -95,11 +95,18 @@ void Pet::update(const Senses &s, uint32_t dtMs) {
   const float dt = dtMs * 0.001f;
   time_ += dt; idleS_ += dt; battery_ = s.battery;
   if (time_ > 3600) time_ -= 3600;
-  if (friendMs_ > 0) friendMs_ -= dtMs;
+  if (friendMs_ > 0) {                     // the faces change behind a blink
+    const int32_t was = friendMs_; friendMs_ -= dtMs;
+    const auto passes = [&](int32_t at) { return was > at + 110 && friendMs_ <= at + 110; };
+    if ((passes(LEND_FROM) || passes(LEND_TO)) && !dozing()) blinkT_ = 0;
+  }
   for (auto &c : cool_) if (c > 0) c -= dt;
   anger_ = clampf(anger_ - dt * 0.12f, 0, 99);
   stress_ = clampf(stress_ - dt * (0.02f + dna_.trait[TR_COURAGE] * 0.004f), 0, 1);
   joy_ += (0.55f - joy_) * dt * 0.01f;
+  if (battery_ >= 0 && battery_ < 0.15f && cur_ == RE_NOTHING && !fx_ && !dozing() && (lowIn_ -= dt) <= 0) {   // hungry: he says so once a minute, and still goes to sleep on time
+    const float idle = idleS_; lowIn_ = 60; react(RE_BATTERY); idleS_ = idle;
+  }
 
   // ── motion ──
   if (s.hasMotion) {

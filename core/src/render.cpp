@@ -415,7 +415,8 @@ void Pet::addMouth(float m, float y, float u) {
 void Pet::prepare(int size) {
   if (!profReady) initProfiles();
   size_ = size > MAX_W ? MAX_W : size;
-  buildFrame();
+  if (!lentEyes()) return buildFrame();
+  const Dna own = dna_; dna_ = friend_; buildFrame(); dna_ = own;      // only what he looks like; who he is never changes
 }
 
 // The rare effects that sit on the eyes. p runs at the pace of a slow breath.
@@ -460,7 +461,7 @@ void Pet::buildFrame() {
   const Palette *pal = dna_.palette ? &PALETTES[dna_.palette - 1] : nullptr;
   cBody_ = pal ? pal->body : rgb12to24(dna_.body); cAcc_ = pal ? pal->hi : rgb12to24(dna_.hi);
   cInk_ = pal ? pal->pupL : rgb12to24(dna_.ink); cInk2_ = pal ? pal->pupR : dna_.odd ? cAcc_ : cInk_; cBack_ = rgb12to24(dna_.back);
-  if (friendMs_ > 0) cAcc_ = friend_.palette ? PALETTES[friend_.palette - 1].body : rgb12to24(friend_.body);   // the bit of his friend he's wearing
+  if (friendMs_ > 0 && !lentEyes()) cAcc_ = friend_.palette ? PALETTES[friend_.palette - 1].body : rgb12to24(friend_.body);   // the bit of his friend he's wearing
   uint8_t fin = dna_.finish;
   const int tint = (int)(unit(p_[P_TINT]) * 256);
   if (tint > 0) { cBody_ = mixc(cBody_, tint_, tint); cAcc_ = mixc(cAcc_, tint_, tint * 3 / 4); if (tint > 120 && fin == FI_HOLO) fin = FI_SOLID; }

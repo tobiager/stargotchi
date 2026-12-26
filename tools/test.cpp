@@ -128,7 +128,12 @@ int main() {
   P.begin(defaultDna(), 3); run(P, calm, 1); P.meet(rollDna(9));
   CHECK(P.wearingFriend() && P.reaction() == P.dna().react[EV_PEER], "meeting someone gives '%s'", reactionName(P.reaction()));
   CHECK(same(P.dna(), defaultDna()), "meeting someone must never overwrite who he is");
+  CHECK(!P.lentEyes(), "he keeps his own eyes while they say hello"); run(P, calm, 6); CHECK(P.lentEyes() && same(P.dna(), defaultDna()), "then they swap faces, and he is still himself");
+  run(P, calm, 14); CHECK(!P.lentEyes() && P.wearingFriend(), "he gives the eyes back and keeps a touch of colour");
   run(P, calm, 601, 100); CHECK(!P.wearingFriend(), "the souvenir should fade after ten minutes");
+
+  { P.begin(defaultDna(), 3); Senses low = calm; low.battery = 0.5f; run(P, low, 5); CHECK(P.reaction() == RE_NOTHING, "half a battery is nothing to complain about");
+    low.battery = 0.1f; run(P, low, 3.2f); CHECK(P.reaction() == RE_BATTERY, "a low battery gives '%s'", reactionName(P.reaction())); run(P, low, 200); CHECK(P.asleep(), "a hungry star should still fall asleep"); }
 
   Senses cold = calm; cold.hasTemp = true; cold.tempC = 3; P.begin(defaultDna(), 3); run(P, cold, 0.2f);
   CHECK(P.reaction() == RE_SHIVER, "cold gives '%s'", reactionName(P.reaction()));

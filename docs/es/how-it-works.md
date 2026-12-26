@@ -53,7 +53,7 @@ Nace con una de 30.720 caras, de 80 paletas, 24 miradas y 16 accesorios, y a vec
 
 ## Encuentros
 
-Cada estrella repite un aviso Bluetooth de 31 bytes, lo máximo que entra: una marca, `S` y su ADN. Escucha a las demás más o menos el 6% del tiempo. Si hay una más o menos al alcance del brazo, se saludan, y cada una se pone el color de la otra por diez minutos.
+Cada estrella repite un aviso Bluetooth de 31 bytes, lo máximo que entra: una marca, `S` y su ADN. Escucha a las demás más o menos el 6% del tiempo. Si hay una más o menos al alcance del brazo, se saludan, se cambian la cara por un cuarto de minuto, y cada una se queda con un toque del color de la otra por diez minutos.
 
 No hay emparejamiento ni conexión, y nada de lo que recibe se guarda como propio. Lo único que queda es un número por cada estrella conocida, para contar amigos.
 

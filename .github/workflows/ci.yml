@@ -43,7 +43,7 @@ jobs:
 
   site:
     needs: [engine, firmware]
-    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.event_name == 'release')
+    if: ${{ !github.event.repository.private && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.event_name == 'release') }}   # the website goes up once the project is public
     runs-on: ubuntu-latest
     permissions: { contents: read, pages: write, id-token: write }
     environment: { name: github-pages, url: "${{ steps.pages.outputs.page_url }}" }

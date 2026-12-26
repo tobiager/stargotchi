@@ -50,7 +50,8 @@ class Pet {
   bool  dozing() const { return sleep_ > 0.3f; }
   float joy() const { return joy_; }
   float buzz() const;                    // 0..1, for a vibration motor
-  bool  wearingFriend() const { return friendMs_ > 0; }
+  bool  wearingFriend() const { return friendMs_ > 0; }                                  // a touch of the friend's colour, for ten minutes
+  bool  lentEyes() const { return friendMs_ <= LEND_FROM && friendMs_ > LEND_TO; }        // and at first, the friend's whole face
 
   // Draws rows [y0, y0+rows) of a size x size screen. Call once with the whole
   // screen or many times with thin strips: the result is identical.
@@ -98,13 +99,14 @@ class Pet {
   void rowEye(const EyeQ &q, int y);
   void rowScreen(int y);
 
+  static constexpr int32_t FRIEND_MS = 600000, LEND_FROM = FRIEND_MS - 2600, LEND_TO = FRIEND_MS - 17000;
   Dna   dna_{};
   Dna   friend_{};
   Rng   rng_{1};
   float p_[P_COUNT]{}, v_[P_COUNT]{}, t_[P_COUNT]{};
   Reaction cur_ = RE_NOTHING;
   float curT_ = 0, curLen_ = 0, strength_ = 1;
-  float joy_ = 0.6f, stress_ = 0, sleep_ = 0, idleS_ = 0, time_ = 0, battery_ = -1;
+  float joy_ = 0.6f, stress_ = 0, sleep_ = 0, idleS_ = 0, time_ = 0, battery_ = -1, lowIn_ = 3;
   float gazeX_ = 0, gazeY_ = 0, gazeIn_ = 1, actIn_ = 6, blinkIn_ = 2, blinkT_ = -1;
   int   act_ = 0; float actT_ = 0;
   bool  again_ = false;

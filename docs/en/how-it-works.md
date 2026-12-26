@@ -53,7 +53,7 @@ He is born with one of 30,720 looks, from 80 palettes, 24 faces and 16 things to
 
 ## Meeting
 
-Each star repeats a 31-byte Bluetooth advertisement, the most that fits: a marker, `S` and its DNA. It listens for others about 6% of the time. If one is within roughly arm's length, they greet, and each borrows the other's colour for ten minutes.
+Each star repeats a 31-byte Bluetooth advertisement, the most that fits: a marker, `S` and its DNA. It listens for others about 6% of the time. If one is within roughly arm's length, they greet, swap faces for a quarter of a minute, and each keeps a touch of the other's colour for ten minutes.
 
 There is no pairing and no connection, and nothing received is ever stored as his own. The only thing kept is a number for each star met, so he can count friends.
 
