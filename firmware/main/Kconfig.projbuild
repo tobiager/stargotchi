@@ -1,0 +1,32 @@
+menu "Stargotchi"
+
+choice SG_BOARD
+    prompt "Which one are you building?"
+    default SG_BOARD_CAMERA
+    config SG_BOARD_CAMERA
+        bool "Camera: XIAO ESP32S3 Sense + Seeed Round Display (camera)"
+    config SG_BOARD_AMOLED
+        bool "AMOLED: Waveshare ESP32-S3-Touch-AMOLED-1.75"
+endchoice
+
+config SG_CAMERA
+    bool "See faces and hand gestures"
+    depends on SG_BOARD_CAMERA
+    default y
+
+config SG_MEET
+    bool "Meet other pets over Bluetooth"
+    default y
+
+config SG_MOTOR_PIN
+    int "Vibration motor pin, through a transistor (-1 for none)"
+    default 3 if SG_BOARD_CAMERA
+    default 17 if SG_BOARD_AMOLED
+    default -1
+
+config SG_DS18B20_PIN
+    int "DS18B20 temperature sensor pin (-1 for none)"
+    default 18 if SG_BOARD_AMOLED
+    default -1
+
+endmenu

@@ -1,0 +1,178 @@
+// The star in 3D: every piece, two ways of drawing it (as if it were real, and in ink), and how it comes apart.
+import * as T from "../vendor/three.js";
+import { settings, makeField, mesh } from "./shell.js";
+
+export const BLUE = "#1747c9", YELLOW = "#ffd23f", INK = "#102aa0", PAPER = "#f3efe4";
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const calm = () => reduced;
+export const ease = (t) => (t = Math.min(1, Math.max(0, t)), t * t * (3 - 2 * t));
+export const snap = (t) => { t = Math.min(1, Math.max(0, t)) - 1; return 1 + 2.15 * t ** 3 + 1.15 * t ** 2; };
+export const lerp = (a, b, t) => a + (b - a) * t;
+
+/** A geometry from the formula of the shell. `step` is the detail in millimetres. */
+export function shellGeometry(opts, part, step = 0.7, field) {
+  const m = mesh(opts.R ? opts : settings(opts), part, step, field), g = new T.BufferGeometry();
+  g.setAttribute("position", new T.BufferAttribute(m.position, 3)); g.setAttribute("normal", new T.BufferAttribute(m.normal, 3));
+  g.setIndex(new T.BufferAttribute(m.index, 1));
+  return g;
+}
+
+/** The default star, ready made (tools/make_web_star.mjs). */
+export async function packedStar(url = "star.bin") {
+  const b = await (await fetch(url)).arrayBuffer(), out = {}; let o = 0;
+  for (const part of ["front", "back"]) {
+    const [nv, ni] = new Uint32Array(b, o, 2); o += 8;
+    const p = new Int16Array(b, o, nv * 3); o += nv * 6; const i = new Uint16Array(b, o, ni); o += ni * 2; const n = new Int8Array(b, o, nv * 3); o += nv * 3; o = (o + 3) & ~3;
+    const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(Float32Array.from(p, (v) => v / 400), 3)); g.setAttribute("normal", new T.BufferAttribute(new Int8Array(n), 3, true)); g.setIndex(new T.BufferAttribute(new Uint16Array(i), 1));
+    out[part] = g;
+  }
+  return out;
+}
+
+export const FINISHES = {
+  clear: { color: "#eaf6ff", transmission: 1, roughness: 0.1, thickness: 2, ior: 1.3, attenuationColor: "#8fe0ff", attenuationDistance: 40 },
+  smoke: { color: "#a7b0c4", transmission: 1, roughness: 0.14, thickness: 3, ior: 1.3, attenuationColor: "#39415a", attenuationDistance: 9 },
+  grape: { color: "#dccbff", transmission: 1, roughness: 0.12, thickness: 3, ior: 1.3, attenuationColor: "#7a3cff", attenuationDistance: 9 },
+  lime: { color: "#e6ffd0", transmission: 1, roughness: 0.12, thickness: 3, ior: 1.3, attenuationColor: "#58c322", attenuationDistance: 9 },
+  sun: { color: "#ffc42e", roughness: 0.38 },
+  coral: { color: "#ff6f59", roughness: 0.38 },
+  cream: { color: "#f4ead2", roughness: 0.42 },
+  night: { color: "#1b2350", roughness: 0.34 },
+  chrome: { color: "#e6ebf5", metalness: 1, roughness: 0.1 },
+};
+export function shellMaterial(name) {
+  const f = FINISHES[name] || FINISHES.clear;
+  const m = new T.MeshPhysicalMaterial({ ...f, clearcoat: f.metalness ? 0 : 0.6, clearcoatRoughness: 0.12, side: T.FrontSide });
+  if (f.transmission) {                                   // real plastic glows at the edges and is a little milky: say so
+    const milk = new T.Color(f.attenuationColor).lerp(new T.Color("#fff"), 0.4);
+    m.onBeforeCompile = (h) => {
+      h.uniforms.milk = { value: milk };
+      h.fragmentShader = h.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 milk;")
+        .replace("#include <opaque_fragment>", "{ float r = 1. - abs(dot(normalize(vNormal), normalize(vViewPosition))); outgoingLight = mix(outgoingLight, milk, .13 + .62 * pow(r, 2.6)); }\n#include <opaque_fragment>");
+    };
+  }
+  return m;
+}
+function parts() {
+  const std = (color, metalness, roughness, o) => new T.MeshPhysicalMaterial({ color, metalness, roughness, ...o });
+  return {
+    pcb: std("#0b1226", 0, 0.4, { clearcoat: 0.4 }), black: std("#101116", 0, 0.42), glass: std("#05060a", 0, 0.06, { clearcoat: 1 }), gold: std("#e9ab45", 1, 0.3),
+    steel: std("#c9cfda", 1, 0.26), white: std("#eeece4", 0, 0.5), flex: std("#b4601c", 0, 0.4), batt: std("#aab2c2", 0.75, 0.42), tape: std("#d07a10", 0, 0.35, { clearcoat: 0.4 }),
+    red: std("#d8261c", 0, 0.45), lens: std("#1a1c52", 0.1, 0.04, { clearcoat: 1 }), blue: std("#2c5be8", 0, 0.4),
+  };
+}
+
+/** Everything in its real place inside the star. Returns named groups, each with .home. */
+export function buildStar({ shell = {}, finish = "clear", eyes, step = 0.7, geo } = {}) {
+  const s = settings(shell), f = makeField(s), M = parts(), root = new T.Group(), P = {};
+  const m = (geo, mat, x = 0, y = 0, z = 0) => { const o = new T.Mesh(geo, mat); o.position.set(x, y, z); return o; };
+  const box = (w, h, d, r = 0.3, seg = 2) => new T.RoundedBoxGeometry(w, h, d, seg, Math.min(r, w / 2, h / 2, d / 2));
+  const disc = (r, h, seg = 64) => new T.CylinderGeometry(r, r, h, seg).rotateX(Math.PI / 2);
+  const plate = (w, h, d, r) => { const q = new T.Shape(), a = w / 2, b = h / 2; q.moveTo(-a + r, -b); q.lineTo(a - r, -b); q.quadraticCurveTo(a, -b, a, -b + r); q.lineTo(a, b - r); q.quadraticCurveTo(a, b, a - r, b); q.lineTo(-a + r, b); q.quadraticCurveTo(-a, b, -a, b - r); q.lineTo(-a, -b + r); q.quadraticCurveTo(-a, -b, -a + r, -b); return new T.ExtrudeGeometry(q, { depth: d, bevelEnabled: false, curveSegments: 6 }).translate(0, 0, -d / 2); };
+  const tube = (pts, r) => new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p))), 40, r, 8);
+  const group = (name, x, y, z, ...kids) => { const g = new T.Group(); g.name = name; g.position.set(x, y, z); g.home = g.position.clone(); g.add(...kids); root.add(g); P[name] = g; return g; };
+
+  const skin = shellMaterial(finish);
+  // the window's edge, turned on a lathe: crisper than the mesh, same measurements
+  const lathe = (q, seg = 128) => { const pos = [], nor = [], idx = []; q.forEach(([r, z], i) => { const [a, b] = [q[Math.max(0, i - 1)], q[Math.min(q.length - 1, i + 1)]], n = [a[1] - b[1], b[0] - a[0]], L = Math.hypot(...n) || 1; for (let k = 0; k <= seg; k++) { const w = k / seg * Math.PI * 2, c = Math.cos(w), v = Math.sin(w); pos.push(r * c, r * v, z); nor.push(n[0] / L * c, n[0] / L * v, n[1] / L); if (i && k) { const e = i * (seg + 1) + k, g = e - seg - 1; idx.push(g - 1, g, e, g - 1, e, e - 1); } } }); const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute("normal", new T.BufferAttribute(new Float32Array(nor), 3)); g.setIndex(idx); return g; };
+  const w0 = s.window / 2, rim = m(lathe([[w0 - 0.08, s.zg - 0.4], [w0 - 0.06, s.zg + 0.02], [w0 + s.face - 0.35, s.h - 0.33], [w0 + s.face - 0.1, s.h - 0.02], [w0 + s.face + 0.35, s.h + 0.05], [w0 + s.face + 1, s.h + 0.05]]), skin);
+  group("front", 0, 0, 0, m(geo ? geo.front : shellGeometry(s, "front", step, f), skin), rim); rim.userData.inkAs = P.front.children[0]; rim.renderOrder = 1;
+  group("back", 0, 0, 0, m(geo ? geo.back : shellGeometry(s, "back", step, f), skin));
+
+  const k = s.R / 19.9, face = m(new T.CircleGeometry(s.window / 2, 72), new T.MeshBasicMaterial({ map: eyes || null, color: eyes ? "#fff" : "#000", toneMapped: false }), 0, 0, 0.02);
+  face.name = "face";
+  const shine = m(new T.CircleGeometry(s.window / 2 + 1.6, 72), new T.MeshPhysicalMaterial({ color: "#000", roughness: 0.08, transparent: true, blending: T.AdditiveBlending, depthWrite: false }), 0, 0, 0.06); shine.userData.noInk = true;
+  const scr = group("screen", 0, 0, s.zg, face, shine, m(disc(19.4 * k, 1.4), M.glass, 0, 0, -0.72), m(disc(19.5 * k, 1.1), M.pcb, 0, 0, -2));
+  if (s.board === "camera") {
+    for (const a of [-1, 1]) scr.add(m(box(2.5, 18, 3.6, 0.1), M.black, a * 7.62, 0, -4.3));
+    scr.add(m(box(4.2, 4.2, 1, 0.1), M.black, 0, 12.5, -3), m(box(6, 4.4, 3, 0.2), M.white, -11.6, -9.6, -4), m(box(3.6, 2.4, 1.6, 0.2), M.steel, 12.4, 9.4, -3.3));
+  }
+  group("brain", 0, 0, s.zg - 7.6, m(plate(17.8, 21, 1.1, 1.8), M.pcb), m(box(9, 7.4, 3.2, 0.9, 3), M.steel, 0, -8.6, -2.1), m(box(11, 10.4, 1.7, 0.4), M.steel, 0, 3.4, -1.4),
+    ...[-1, 1].flatMap((a) => [...Array(7).keys()].map((i) => m(disc(0.8, 1.24, 12), M.gold, a * 7.62, -7.62 + i * 2.54, 0))), ...[-1, 1].map((a) => m(box(2, 1.4, 1, 0.2), M.steel, a * 6.3, -9.2, -0.9)));
+  group("sense", 0, 0, s.zg - 11.6, m(plate(17.8, 13.4, 1, 1.4), M.pcb, 0, 2), m(box(11, 10, 1.6, 0.2), M.steel, -1.4, 0.6, -1.2), m(box(3, 2, 0.9, 0.1), M.gold, 6.6, 5.6, -0.9), m(box(8, 2.6, 1.3, 0.1), M.white, 0, 7.4, -1.1), m(box(8, 1, 1.4, 0.1), M.black, 0, 8.5, -1.1));
+  group("camera", s.lens[0], s.lens[1], s.h - 7.6, m(box(8.4, 8.4, 3.4, 0.4), M.black), m(disc(3.15, 3.2, 40), M.black, 0, 0, 3), m(new T.TorusGeometry(2.2, 0.35, 12, 40), M.steel, 0, 0, 4.6), m(disc(1.8, 0.5, 32), M.lens, 0, 0, 4.5));
+  const ribbon = (pts, w = 7.6) => { const c = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p))), n = 40, pos = [], idx = []; for (let i = 0; i <= n; i++) { const p = c.getPoint(i / n), t = c.getTangent(i / n), nz = [0, -t.z, t.y]; for (const [a, b] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) pos.push(p.x + a * w / 2, p.y + nz[1] * 0.12 * b, p.z + nz[2] * 0.12 * b); if (i < n) for (let q = 0; q < 4; q++) { const u = i * 4 + q, v = i * 4 + (q + 1) % 4; idx.push(u, v, v + 4, u, v + 4, u + 4); } } const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(new Float32Array(pos), 3)); g.setIndex(idx); const h = g.toNonIndexed(); h.computeVertexNormals(); return h; };
+  group("ribbon", 0, 0, 0, m(ribbon([[s.lens[0], s.lens[1] - 4, s.h - 8.6], [s.lens[0] * 0.9, s.lens[1] - 8.6, s.h - 9.8], [s.lens[0] * 0.4, 12.6, s.zg - 11], [0, 10.6, s.zg - 13], [0, 7.6, s.zg - 13.3]]), M.flex));
+  group("battery", 0, 0, -s.h + s.wall + 3.1, m(box(34, 24.6, 5.4, 1.4, 4), M.batt, 0, -0.6), m(box(34.2, 3.6, 5.5, 1.2, 4), M.tape, 0, 10.6),
+    m(tube([[4, 12, 0], [7, 14.6, 1.5], [12, 14, 3.6], [15.6, 9, 4.4], [14, 4, 4.6]], 0.55), M.red), m(tube([[1.6, 12, 0], [4, 15.8, 1], [12.6, 16, 3], [17.4, 9.5, 4], [15.8, 4, 4.6]], 0.55), M.black), m(box(5, 5, 2.6, 0.3), M.white, 14.9, 2, 4.6));
+  P.screws = [];
+  for (const [x, y] of f.screws) { const g = new T.Group(); g.add(m(disc(0.95, 8, 16), M.steel, 0, 0, 0.6), m(disc(1.9, 1.4, 24), M.steel, 0, 0, -3.9), m(new T.CylinderGeometry(1, 1, 0.3, 6).rotateX(Math.PI / 2), M.black, 0, 0, -4.6)); g.position.set(x, y, 0.2); g.home = g.position.clone(); root.add(g); P.screws.push(g); }
+  if (s.loop) { const g = group("ring", 0, s.lug + 8.2, 0, m(new T.TorusGeometry(8.6, 0.85, 16, 64).rotateY(Math.PI / 2), M.steel)); g.rotation.y = 0.14; }
+  if (s.board !== "camera" || !s.camera) for (const n of ["camera", "ribbon", "sense"]) { root.remove(P[n]); delete P[n]; }
+  return Object.assign(P, { root, face, skin, settings: s, field: f });
+}
+/** u: 0 together, 1 apart. */
+const APART = { front: [92, 0], ring: [92, 0], screen: [40, 0.1], brain: [14, 0.24], camera: [-9, 0.16], ribbon: [-9, 0.16], sense: [-9, 0.2], battery: [-44, 0.1], back: [-78, 0], screws: [-106, 0] };
+export function explode(star, u, k = 1) {
+  for (const [n, [d, late]] of Object.entries(APART)) for (const g of [].concat(star[n] || [])) g.position.z = g.home.z + d * k * (u > late ? snap((u - late) / (1 - 0.24)) : 0);
+}
+
+/** A photo studio made of light: dark floor, blue horizon, bright ceiling, a few lamps. */
+export function studioLight(renderer, scene, strength = 1) {
+  const s = new T.Scene(), sky = new T.Mesh(new T.CircleGeometry(1, 3), new T.MeshBasicMaterial());
+  s.remove(sky);
+  const dome = new T.Mesh(new T.RoundedBoxGeometry(200, 200, 200, 1, 1), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false,
+    vertexShader: "varying vec3 p; void main(){ p = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+    fragmentShader: "varying vec3 p; void main(){ float y = normalize(p).y; vec3 a = vec3(.015,.04,.14), b = vec3(.12,.30,.85), c = vec3(.80,.92,1.05); vec3 k = mix(a, b, smoothstep(-.30, .02, y)); k = mix(k, c, smoothstep(.02, .75, y)); gl_FragColor = vec4(k, 1.); }" }));
+  s.add(dome);
+  const lamp = (x, y, z, w, h, p) => { const o = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(p, p, p * 1.05), side: T.DoubleSide })); o.position.set(x, y, z); o.lookAt(0, 0, 0); s.add(o); };
+  lamp(-60, 55, 50, 46, 26, 7); lamp(75, 20, 45, 16, 60, 3.4); lamp(10, 70, -40, 60, 20, 5); lamp(0, -60, 50, 50, 10, 0.8);
+  const g = new T.PMREMGenerator(renderer), rt = g.fromScene(s, 0.02, 1, 300);
+  scene.environment = rt.texture; scene.environmentIntensity = strength;
+  const key = new T.DirectionalLight("#fff", 1.6); key.position.set(-120, 160, 160); scene.add(key);
+  g.dispose();
+}
+
+/** Draws a scene the way a manual would: flat paper, ink outlines, and one colour for the piece that matters. */
+export class Ink {
+  constructor(renderer) {
+    this.r = renderer; this.ids = new WeakMap(); this.n = 1; this.rt = new T.WebGLRenderTarget(4, 4, { minFilter: T.NearestFilter, magFilter: T.NearestFilter, depthBuffer: true });
+    this.quad = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({
+      depthTest: false, depthWrite: false, transparent: true,
+      uniforms: { t: { value: this.rt.texture }, px: { value: new T.Vector2() }, w: { value: 1 }, ink: { value: new T.Color() }, base: { value: new T.Color() }, dim: { value: new T.Color() }, hot: { value: new T.Color() }, fill: { value: 1 }, alpha: { value: 1 } },
+      vertexShader: "varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }",
+      fragmentShader: `varying vec2 u; uniform sampler2D t; uniform vec2 px; uniform float w, fill, alpha; uniform vec3 ink, base, dim, hot;
+        float line(vec2 p) {
+          vec4 c = texture2D(t, p); float e = 0.;
+          for (int i = 0; i < 6; i++) { float a = float(i) * 1.0472; vec4 n = texture2D(t, p + vec2(cos(a), sin(a)) * px * w);
+            e = max(e, step(.002, abs(n.a - c.a))); if (c.a > .001 && n.a > .001) e = max(e, .85 * smoothstep(.20, .34, distance(n.rgb, c.rgb))); }
+          return e; }
+        void main() {
+          float e = (line(u + px * vec2(-.5, -.5)) + line(u + px * vec2(.5, -.5)) + line(u + px * vec2(-.5, .5)) + line(u + px * vec2(.5, .5))) * .25;
+          vec4 c = texture2D(t, u); float on = step(.001, c.a);
+          vec3 n = normalize(c.rgb * 2. - 1.); float shade = smoothstep(.05, .35, dot(n, normalize(vec3(-.45, .55, .7))));
+          vec3 b = mix(dim, base, shade); if (c.a > .5) b = mix(hot * .86, hot, shade);
+          float a = max(e, on * fill); vec3 col = mix(b, ink, e);
+          gl_FragColor = vec4(col, a * alpha);
+          #include <colorspace_fragment>
+        }` }));
+    this.quad.frustumCulled = false; this.stage = new T.Scene(); this.stage.add(this.quad); this.cam = new T.PerspectiveCamera(); this.size = new T.Vector2();
+  }
+  material(mesh) {
+    let m = this.ids.get(mesh);
+    if (!m) { m = new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { id: { value: 0 }, cut: { value: 1e6 }, m: { value: new T.Matrix4() } }, vertexShader: "varying vec3 n; varying float up; uniform mat4 m; void main(){ n = normalMatrix * normal; up = (m * vec4(position, 1.)).z; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }", fragmentShader: "varying vec3 n; varying float up; uniform float id, cut; void main(){ if (up > cut) discard; vec3 k = normalize(n) * (gl_FrontFacing ? 1. : -1.); gl_FragColor = vec4(k * .5 + .5, id); }", blending: T.NoBlending }); m.my = (this.n++ % 118) + 1; this.ids.set(mesh, m); }
+    return m;
+  }
+  /** hide: groups to look through. hot: groups painted in the highlight colour. */
+  draw(scene, camera, { ink = "#fff", base = "#fff", dim = "#dfe6f6", hot = YELLOW, hotOnes = [], hide = [], fill = 1, alpha = 1, width = 1.3 } = {}) {
+    const r = this.r, q = this.quad.material.uniforms, bg = scene.background, env = scene.environment;
+    r.getDrawingBufferSize(this.size); const W = this.size.x, H = this.size.y; if (this.rt.width !== W || this.rt.height !== H) this.rt.setSize(W, H);
+    const hotSet = new Set(); hotOnes.forEach((g) => g && g.traverse((o) => hotSet.add(o)));
+    const seen = hide.filter((g) => g && g.visible); seen.forEach((g) => (g.visible = false));
+    const swap = [], shy = []; scene.traverseVisible((o) => { if (o.isMesh) { if (o.userData.noInk) { o.visible = false; shy.push(o); return; } const m = this.material(o); if (o.userData.inkAs) m.my = this.material(o.userData.inkAs).my; m.uniforms.cut.value = this.cut ?? 1e6; if (this.cut != null) { o.parent.updateMatrix(); o.updateMatrix(); m.uniforms.m.value.multiplyMatrices(o.parent.matrix, o.matrix); } m.uniforms.id.value = (m.my + (hotSet.has(o) ? 128 : 0)) / 255; swap.push([o, o.material]); o.material = m; } });
+    scene.background = null; const ca = r.getClearAlpha(), sc = r.getScissorTest(), ac = r.autoClear;
+    r.setScissorTest(false); r.setRenderTarget(this.rt); r.setClearAlpha(0); r.autoClear = true; r.clear(); r.render(scene, camera); r.setRenderTarget(null); r.setClearAlpha(ca); r.setScissorTest(sc);
+    swap.forEach(([o, m]) => (o.material = m)); shy.forEach((o) => (o.visible = true)); seen.forEach((g) => (g.visible = true)); scene.background = bg; scene.environment = env;
+    const lin = (u, c) => u.value.set(c);
+    lin(q.ink, ink); lin(q.base, base); lin(q.dim, dim); lin(q.hot, hot); q.fill.value = fill; q.alpha.value = alpha; q.w.value = width * r.getPixelRatio() * 0.75; q.px.value.set(1 / W, 1 / H);
+    r.autoClear = false; r.render(this.stage, this.cam); r.autoClear = ac;
+  }
+}
+
+/** Puts the camera where a box of w x h millimetres fits, in a window of any shape. */
+export function fit(camera, W, H, w, h, cx = 0, cy = 0) {
+  camera.aspect = W / H; camera.updateProjectionMatrix();
+  const t = Math.tan((camera.fov * Math.PI) / 360), d = Math.max(h / 2 / t, w / 2 / t / camera.aspect);
+  camera.position.set(cx, cy, d); camera.lookAt(cx, cy, 0); return d;
+}
+export { T };

@@ -1,0 +1,60 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+  release: { types: [published] }
+  workflow_dispatch:
+permissions: { contents: read }
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: tools/test.sh
+      - run: python3 tools/check_site.py
+      - name: Every body closes and the parts go in
+        run: node tools/check_bodies.mjs 0.8
+      - name: The files to print close
+        run: node tools/make_shell.mjs /tmp/body step=0.4 | tee /tmp/body.txt && ! grep -q "NOT CLOSED" /tmp/body.txt
+
+  firmware:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.1
+    strategy:
+      fail-fast: false
+      matrix: { board: [camera, amoled] }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        shell: bash
+        run: |
+          git config --global --add safe.directory '*'
+          . "$IDF_PATH/export.sh"
+          firmware/build.sh ${{ matrix.board }}
+          mkdir out
+          cp firmware/build/${{ matrix.board }}/bootloader/bootloader.bin out/${{ matrix.board }}-bootloader.bin
+          cp firmware/build/${{ matrix.board }}/partition_table/partition-table.bin out/${{ matrix.board }}-partitions.bin
+          cp firmware/build/${{ matrix.board }}/stargotchi.bin out/${{ matrix.board }}.bin
+      - uses: actions/upload-artifact@v4
+        with: { name: "firmware-${{ matrix.board }}", path: out }
+
+  site:
+    needs: [engine, firmware]
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.event_name == 'release')
+    runs-on: ubuntu-latest
+    permissions: { contents: read, pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.pages.outputs.page_url }}" }
+    concurrency: { group: pages }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: web/firmware, pattern: firmware-*, merge-multiple: true }
+      - run: python3 tools/make_installer.py "${{ github.event.release.tag_name || github.sha }}"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: web }
+      - id: pages
+        uses: actions/deploy-pages@v4

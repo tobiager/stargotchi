@@ -1,0 +1,27 @@
+# Problemas y soluciones
+
+← [Todas las guías](README.md)
+
+Empezá por `status` en la [consola](install.md#la-consola): dice qué encuentra y qué no.
+
+| Qué pasa | Qué mirar |
+|---|---|
+| Pantalla negra, pero `status` contesta | Llavecita KE en ON, interruptor prendido, placa enchufada para el lado correcto y hasta el fondo |
+| Pantalla negra y no contesta | Un cable que solo carga. Probá otro, y después conectalo manteniendo BOOT |
+| Colores cambiados o en negativo | Elegiste mal la versión al instalar |
+| Imagen de costado | `set rotate 1`, `2` o `3` |
+| `camera not found` | El cable de la cámara: traba cerrada, contactos del lado correcto, bien adentro |
+| Me ve mal | Luz en tu cara, entre medio metro y un metro. Busca una mano por vez, así que sostené la seña un segundo |
+| Mira para otro lado | La cámara quedó al revés. Girala |
+| `touch not found` | Empujá la placa hasta el fondo en la pantalla |
+| `motion not found` | Es normal en la estrella con cámara sin el [extra](extras.md#movimiento). Igual nota las sacudidas por la cámara |
+| Está siempre mareado | Con sensor de movimiento, `set shake 1.2`. Sin sensor, algo se mueve todo el tiempo frente a la cámara |
+| La estrella no cierra | Las placas y las baterías varían. Medí lo que va adentro y poné esa profundidad en [la página de la carcasa](https://tobiager.github.io/stargotchi/#/shell) |
+| La pantalla baila o no entra | Cambiá el hueco de la pantalla en esa misma página, de a 0,2 mm, e imprimí solo el anillo hasta que ande |
+| Nunca se duerme | Hay mucho ruido: `set loud 0.8` |
+| Dos estrellas se ignoran | Acercalas y revisá que las dos tengan `meet on`. Se saludan una vez cada diez minutos |
+| `ERR that code has a typo in it` | Copialo de nuevo. |
+| `battery unknown` | Llavecita KE en ON |
+| Se calienta | Algo de calor al cargar o con la cámara prendida es esperable. Si no podés dejar el dedo apoyado, desconectalo y buscá un corto |
+
+¿Sigue sin andar? Abrí un issue con una foto y todo lo que muestra `status`.

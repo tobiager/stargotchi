@@ -1,0 +1,14 @@
+# Fetched automatically the first time you build.
+dependencies:
+  idf: ">=5.4"
+  espressif/esp_lcd_gc9a01: "^2.0.4"
+  espressif/esp_lcd_co5300:
+    version: "^2.0.0"
+  espressif/esp32-camera:
+    version: "^2.1.0"
+  espressif/human_face_detect:
+    version: "~0.5.3"
+  espressif/hand_detect:
+    version: "~0.2.2"
+  espressif/hand_gesture_recognition:
+    version: "~0.2.2"
