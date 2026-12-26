@@ -212,7 +212,7 @@ void Pet::update(const Senses &s, uint32_t dtMs) {
   particles(dt);
 }
 
-// Being plugged in, being full, being unplugged. The number stays a moment, the liquid as long as the cable.
+// Being plugged in, being full, being unplugged. The liquid stays as long as the cable, and a moment after.
 void Pet::feelPower(const Senses &s, float dt) {
   if (!powerInit_) { powerInit_ = true; power_ = s.power; if (power_) sayS_ = 4; }
   if (s.power != power_) {

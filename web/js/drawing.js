@@ -14,9 +14,10 @@ export async function makeDrawing({ alpha = true } = {}) {
   let face = new T.Mesh(star.face.geometry, star.face.material); face.matrixAutoUpdate = false; const only = new T.Scene(); only.add(face);   // the eyes keep their colours
   const names = ["front", "back", "screen", "brain", "sense", "camera", "ribbon", "battery", "screws", "ring", "cable"], groups = (n) => [].concat(star[n] || []);
   let drag = [0, 0], last = 0;
-  /** "camera" or "amoled": which of the two stars is on the table. */
+  /** "camera", "amoled" or the name of a body: who is on the table. */
   async function version(v) {
     if (v === "amoled" && !stars.amoled) stars.amoled = buildStar({ shell: { board: "amoled" }, geo: await packed("amoled"), eyes: tex });
+    if (v === "star") v = "camera"; if (!stars[v]) stars[v] = buildStar({ shell: { shape: v }, geo: await packed(v), eyes: tex });
     if (stars[v] === star) return; scene.remove(root); star = stars[v]; root = star.root; k = star.settings; scene.add(root); star.cable = cable; root.add(cable); cable.position.set(0, v === "amoled" ? -7 : -1.6, k.zg - (v === "amoled" ? 8.4 : 9.7)); cable.home = cable.position.clone();
     only.remove(face); face = new T.Mesh(star.face.geometry, star.face.material); face.matrixAutoUpdate = false; only.add(face);
   }
@@ -41,7 +42,9 @@ export async function makeDrawing({ alpha = true } = {}) {
   }
   return {
     canvas, draw, pet, version,
-    live(now) { const ms = Math.min(60, now - last || 16); last = now; pet.update(ms, { motion: [0, 0, 1], temp: 21, battery: 0.8 }); pet.draw(eyes); tex.needsUpdate = true; },
+    get settings() { return k; },
+    /** Moves his own pet, or borrows the eyes of `who`. */
+    live(now, who) { if (who) { who.draw(eyes); tex.needsUpdate = true; return; } const ms = Math.min(60, now - last || 16); last = now; pet.update(ms, { motion: [0, 0, 1], temp: 21, battery: 0.8 }); pet.draw(eyes); tex.needsUpdate = true; },
     turnable(node) { let g = null; node.addEventListener("pointerdown", (e) => { g = [e.clientX, e.clientY]; try { node.setPointerCapture(e.pointerId); } catch (_) {} }); node.addEventListener("pointermove", (e) => { if (!g) return; drag[0] += (e.clientX - g[0]) * 0.009; drag[1] = Math.max(-1, Math.min(1, drag[1] + (e.clientY - g[1]) * 0.006)); g = [e.clientX, e.clientY]; }); const up = () => (g = null); node.addEventListener("pointerup", up); node.addEventListener("pointercancel", up); },
     reset() { drag = [0, 0]; },
   };

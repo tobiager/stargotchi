@@ -103,7 +103,7 @@ class Pet {
   void addHead(float mid, float top, float u);
   void addMouth(float mid, float y, float u);
   uint32_t trim(uint32_t own) const { return dna_.trim ? rgb12to24(dna_.trim) : own; }
-  void addNumber(uint32_t n, int digits, bool percent, float cx, float cy, float h, uint32_t color, uint32_t edge);
+  void addNumber(uint32_t n, int digits, float cx, float cy, float h, uint32_t color, uint32_t edge);
   void addTank(float u);
   void rowTank(int y);
   void feelPower(const Senses &s, float dt);
@@ -141,7 +141,7 @@ class Pet {
   Blob  blob_[128]; int blobs_ = 0;
   float pt_[900][2]; int pts_ = 0;
   uint32_t cBody_ = 0, cAcc_ = 0, cInk_ = 0, cInk2_ = 0, cBack_ = 0;
-  // The liquid that shows his battery: how high it is, how much it splashes, how long the number stays
+  // The liquid that shows his battery: how high it is, how much it splashes, how long it stays after a change
   float tank_ = 0, tankV_ = 0, slosh_ = 0, sayS_ = 0, codeS_ = 0; uint32_t code_ = 0, cTank_ = 0;
   uint8_t power_ = 0; bool powerInit_ = false, tankOn_ = false;
   float tankY_ = 0, tankM_ = 0, tankA_ = 0;          // this frame's surface, slope and waves, in pixels

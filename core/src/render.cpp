@@ -455,17 +455,15 @@ void Pet::addFx(const Eye &e, float u) {
   }
 }
 
-// A number in big round figures, centred, with a dark edge so it reads over any liquid.
-void Pet::addNumber(uint32_t n, int digits, bool percent, float cx, float cy, float h, uint32_t color, uint32_t edge) {
+// A number in big round figures, centred, with a dark edge.
+void Pet::addNumber(uint32_t n, int digits, float cx, float cy, float h, uint32_t color, uint32_t edge) {
   uint8_t g[8]; int k = 0;
   do { g[k++] = n % 10; n /= 10; } while (k < 7 && (n || k < digits));
   float w = 0; for (int i = 0; i < k; i++) w += DIGITS[g[i]].width + 0.10f;
-  const float small = 0.62f; w += percent ? DIGITS[10].width * small + 0.04f : -0.10f;
+  w -= 0.10f;
   for (int pass = 0; pass < 2; pass++) {
     float x = cx - w * h / 2; const float off = pass ? 0 : h * 0.075f;
-    auto put = [&](const Digit &d, float s, float y) { for (int j = 0; j < d.polys; j++) addPoly(L_FRONT, DIGIT_PTS + d.p[j].at, d.p[j].n, x, y + off, s, s, 0, pass ? color : edge, pass ? 1 : 0.55f); x += d.width * s; };
-    for (int i = k - 1; i >= 0; i--) { put(DIGITS[g[i]], h, cy); x += 0.10f * h; }
-    if (percent) put(DIGITS[10], h * small, cy + h * (1 - small) * 0.5f);
+    for (int i = k - 1; i >= 0; i--) { const Digit &d = DIGITS[g[i]]; for (int j = 0; j < d.polys; j++) addPoly(L_FRONT, DIGIT_PTS + d.p[j].at, d.p[j].n, x, cy + off, h, h, 0, pass ? color : edge, pass ? 1 : 0.55f); x += (d.width + 0.10f) * h; }
   }
 }
 
@@ -510,7 +508,7 @@ void Pet::buildFrame() {
   const float u = size_ / 240.0f;
   blobs_ = pts_ = 0;
   if (codeS_ > 0) {                                                                                   // two rows of three, as big as they go
-    addNumber(code_ / 1000, 3, false, size_ * 0.5f, size_ * 0.5f - 37 * u, 62 * u, 0xFFFFFF, 0x1646D6); addNumber(code_ % 1000, 3, false, size_ * 0.5f, size_ * 0.5f + 37 * u, 62 * u, 0x3DF2B0, 0x1646D6);
+    addNumber(code_ / 1000, 3, size_ * 0.5f, size_ * 0.5f - 37 * u, 62 * u, 0xFFFFFF, 0x1646D6); addNumber(code_ % 1000, 3, size_ * 0.5f, size_ * 0.5f + 37 * u, 62 * u, 0x3DF2B0, 0x1646D6);
     return;
   }
   phase_ = (int)(time_ * 220);
@@ -610,8 +608,7 @@ void Pet::buildFrame() {
   addHead(mid, topY, hu);
   if (fx_) for (auto &x : e) addFx(x, u);
   addWear(e[0], e[1], u);
-  const bool telling = tank_ > 0.005f && battery_ >= 0 && (cur_ == RE_BATTERY || sayS_ > 0);        // the number goes where his mouth is
-  if (!telling) addMouth(mid + p_[P_LOOKX] * 3 * u, (e[0].cy + e[1].cy) * 0.5f + e[0].ry + 14 * u, u);
+  addMouth(mid + p_[P_LOOKX] * 3 * u, (e[0].cy + e[1].cy) * 0.5f + e[0].ry + 14 * u, u);
 
   // ── things floating around him ──
   const float c = size_ * 0.5f;
@@ -630,7 +627,6 @@ void Pet::buildFrame() {
       default: addBlob(L_FRONT, PF_SPARK, x, y, s, s, q.color, a); break;
     }
   }
-  if (telling) addNumber((uint32_t)(clampf(battery_ < clampf(tank_, 0, 1) || power_ == 2 ? battery_ : tank_, 0, 1) * 100 + 0.5f), 1, true, c, c + 74 * u, 40 * u, 0xFFFFFF, 0x04060C);
 }
 
 // Paints one row of every blob that belongs to a layer.

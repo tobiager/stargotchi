@@ -3,7 +3,7 @@
     python3 tools/film.py <what> <folder>      (needs: pip install playwright, and Chrome)
 
 banner blueprint eyes reactions effects battery bodies metal meet sandbox maker app    media/<what>.gif
-family wall plan apart sheet liquid shine                                              more banners
+family wall plan apart sheet liquid shine open lens swap pour rise hello               more banners
 cover steps                                                                web/cover.png, and the drawings for tools/make_steps.py
 
 The frames land in the folder. With gifski installed they also become <folder>/<what>.gif.
@@ -14,7 +14,8 @@ from playwright.sync_api import sync_playwright
 root, what, out = Path(__file__).resolve().parent.parent, sys.argv[1], Path(sys.argv[2]); out.mkdir(parents=True, exist_ok=True)
 REEL = {"banner": ("name", 1280, 440, 20, 1200, 84), "family": ("family", 1280, 520, 13, 1000, 72), "wall": ("wall", 1280, 520, 16, 1100, 78), "eyes": ("eyes", 1000, 556, 15, 800, 66), "bodies": ("bodies", 960, 700, 12, 780, 60),
         "metal": ("metal", 960, 560, 14, 820, 74), "meet": ("meet", 960, 430, 14, 680, 66), "reactions": ("feels", 960, 600, 15, 860, 74), "effects": ("effects", 1040, 456, 15, 900, 74), "battery": ("power", 1040, 300, 15, 880, 78),
-        "plan": ("plan", 1280, 440, 25, 1100, 82), "apart": ("apart", 1280, 440, 25, 1100, 82), "sheet": ("sheet", 1280, 480, 25, 1100, 82), "shine": ("chrome", 1280, 440, 25, 1100, 82), "liquid": ("fill", 1280, 440, 25, 1100, 82)}
+        "plan": ("plan", 1280, 440, 25, 1100, 82), "apart": ("apart", 1280, 440, 25, 1100, 82), "sheet": ("sheet", 1280, 480, 25, 1100, 82), "shine": ("chrome", 1280, 440, 25, 1100, 82), "liquid": ("fill", 1280, 440, 25, 1100, 82),
+        "open": ("open", 1280, 440, 20, 1100, 80), "lens": ("lens", 1280, 440, 20, 1100, 80), "swap": ("swap", 1280, 440, 20, 1000, 72), "pour": ("pour", 1280, 440, 20, 1100, 80), "rise": ("rise", 1280, 500, 20, 1100, 80), "hello": ("hello", 1280, 520, 20, 1100, 80)}
 GIF = {"blueprint": (20, 1100, 82), "sandbox": (12, 840, 70), "maker": (12, 880, 76), "app": (12, 340, 84), **{k: v[3:] for k, v in REEL.items()}}
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass

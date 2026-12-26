@@ -1,4 +1,4 @@
-"""Draws the numbers he shows on his screen (battery, linking code) and writes core/src/digits.h.
+"""Draws the numbers he shows on his screen (the code that links a phone) and writes core/src/digits.h.
 
     python3 tools/make_digits.py      (needs: pip install shapely)
 
@@ -21,8 +21,7 @@ S = {"0": [[*arc(M, U + .22, W, .22, 180, 360, 10), *arc(M, D - .22, W, .22, 0, 
      "6": [[(.46, U), *arc(M, .64, W, .225, 205, 565, 18)]],
      "7": [[(L, U), (R, U), (.27, D)]],
      "8": [[*arc(M, .315, W * .88, .18, 0, 360, 16)], [*arc(M, .665, W, .20, 0, 360, 16)]],
-     "9": [[(.22, D), *arc(M, .36, W, .225, 25, 385, 18)]],
-     "%": [[*arc(.22, .28, .085, .105, 0, 360, 8)], [*arc(.62, .72, .085, .105, 0, 360, 8)], [(.60, .17), (.24, .83)]]}
+     "9": [[(.22, D), *arc(M, .36, W, .225, 25, 385, 18)]]}
 def outline(strokes, pen):
     g = unary_union([LineString(s).buffer(pen, quad_segs=6) for s in strokes]).simplify(0.0035); out = []
     for q in (g.geoms if hasattr(g, "geoms") else [g]):
@@ -34,12 +33,12 @@ def outline(strokes, pen):
         out.append(ring[:-1] if ring[0] == ring[-1] else ring)
     return out
 rows, index, pts = [], [], 0
-for ch in "0123456789%":
-    polys = outline(S[ch], T if ch != "%" else .085); x1 = max(p[0] for q in polys for p in q); entry = []
+for ch in "0123456789":
+    polys = outline(S[ch], T); x1 = max(p[0] for q in polys for p in q); entry = []
     for q in polys: entry.append((pts, len(q))); pts += len(q); rows.append(", ".join(f"{{{x:.3f}f, {y - .5:.3f}f}}" for x, y in q))
     index.append((ch, x1, entry))
     print(ch, round(x1, 2), [n for _, n in entry])
 out = ["// The numbers he shows. Made by tools/make_digits.py, don't edit by hand.", "#pragma once", "#include <stdint.h>", "namespace sg {", f"static const float DIGIT_PTS[{pts}][2] = {{", *["  " + r + "," for r in rows], "};",
-       "struct Digit { float width; uint8_t polys; struct { uint16_t at; uint8_t n; } p[3]; };", "static const Digit DIGITS[11] = {",
+       "struct Digit { float width; uint8_t polys; struct { uint16_t at; uint8_t n; } p[3]; };", "static const Digit DIGITS[10] = {",
        *[f"  {{{w:.3f}f, {len(e)}, {{{', '.join('{%d, %d}' % x for x in e)}}}}},   // {c}" for c, w, e in index], "};", "}  // namespace sg", ""]
 Path(__file__).resolve().parent.parent.joinpath("core/src/digits.h").write_text("\n".join(out)); print(pts, "points")

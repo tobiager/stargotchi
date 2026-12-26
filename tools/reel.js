@@ -24,6 +24,22 @@ function nameRow(root, W, H, color, more = "") {
     const wd = letters[8].getBoundingClientRect().right - letters[0].getBoundingClientRect().left, k = Math.min(1.02, (W - 60 - room) / wd); gap.style.width = room / k + "px"; const a = letters[0].getBoundingClientRect().left, b = letters[8].getBoundingClientRect().right, x0 = row.getBoundingClientRect(); row.style.transformOrigin = `${(a + b) / 2 - x0.left}px 59%`; row.style.transform = `translateX(${W / 2 - (a + b) / 2}px) scale(${k.toFixed(4)})`; this.k = k; const g = gap.getBoundingClientRect(); return g.left + g.width / 2;
   }, box() { const a = letters[0].getBoundingClientRect(), z = letters[8].getBoundingClientRect(), k = this.k, base = a.top + size * 0.852 * k; return { left: a.left, right: z.right, base, x: base - size * 0.56 * k, top: base - size * 0.75 * k, low: base + size * 0.2 * k }; } };
 }
+const PLATE = { chrome: ["#fff", "#c9d1e0", "#7d879c", "#141824", "#5b657c", "#c0c9da", "#f7f9fd"], gold: ["#fff6d8", "#f4d085", "#b98424", "#3a2506", "#8c6119", "#e6bd62", "#fff0c4"], rose: ["#fff1ec", "#f0c0b0", "#b97c6b", "#3c1f18", "#8b5648", "#e2ac9b", "#ffe9e1"], prism: ["#fff", "#d9d2ff", "#8f7fd6", "#1d1738", "#5e8fc7", "#b8f0e6", "#fff0fb"], onyx: ["#e9ecf5", "#8f97aa", "#4a5165", "#05060a", "#2c3243", "#79829a", "#cfd5e3"] };
+/** Letters of polished metal, with a light at `sweep` pixels. */
+function plate(row, g, sweep = -999) {
+  const B = row.box(), h = B.base - B.top; row.letters.forEach((n) => { const r = n.getBoundingClientRect(), k = r.width / n.offsetWidth || 1, y = (v) => (B.top + h * v - r.top) / k; n.style.backgroundImage = `linear-gradient(100deg,transparent ${(sweep - r.left) / k - 90}px,#ffffffd0 ${(sweep - r.left) / k}px,transparent ${(sweep - r.left) / k + 90}px),linear-gradient(180deg,${g[0]} ${y(0.02)}px,${g[1]} ${y(0.3)}px,${g[2]} ${y(0.5)}px,${g[3]} ${y(0.54)}px,${g[4]} ${y(0.68)}px,${g[5]} ${y(0.9)}px,${g[6]} ${y(1.05)}px,${g[2]} ${y(1.3)}px)`; n.style.webkitBackgroundClip = n.style.backgroundClip = "text"; });
+}
+const INKROW = ["#1646d6", "-webkit-text-stroke:5px #fff;paint-order:stroke fill"], ALL = ["front", "back", "screen", "brain", "sense", "camera", "ribbon", "battery", "screws"];
+const night = () => el("div", "position:absolute;inset:0;background:#07080c"), sharp = (S, k = 1.5) => Object.assign(el("canvas", `position:absolute;width:${S}px;height:${S}px`), { width: S * k, height: S * k });
+/** The box the photo studio frames him with, so the ink falls exactly on the metal. */
+const framed = (D, body, zoom = 1.02) => { const q = D.body(body).settings; return [(q.x1 - q.x0 + 8) / zoom, (q.y1 - q.y0 + 6) / zoom, (q.x0 + q.x1) / 2, (q.y0 + q.y1) / 2]; };
+const put = (c, x, y, S) => { c.style.left = x - S / 2 + "px"; c.style.top = y - S / 2 + "px"; };
+/** What lies between two slanted cuts, from 0 to 1. */
+const SK = 0.09, between = (a, b, W) => { const e = (v, q) => `${((v + q) * W).toFixed(1)}px`; return `polygon(${e(a, SK)} 0,${e(b, SK)} 0,${e(b, -SK)} 100%,${e(a, -SK)} 100%)`; };
+const ray = (W, H) => { const n = el("i", "position:absolute;top:-4%;height:108%;width:4px;background:#3df2b0;box-shadow:0 0 26px 5px #3df2b0a0"); n.at = (v) => { n.style.left = v * W + "px"; n.style.transform = `skewX(${-Math.atan2(2 * SK * W, H) * 180 / Math.PI}deg)`; n.style.opacity = v > -0.13 && v < 1.13 ? 1 : 0; }; return n; };
+/** The lines of the drawing board around the name. k: how far they got. */
+const rules = (L, W, H, k, note = "73.0 × 78.1 × 26 mm", note2 = "rev A, scale 1:1") => { const top = L.top - 34, w = (L.right - L.left) * k; return `<svg width="${W}" height="${H}" style="position:absolute;inset:0" fill="none" stroke="#fff" stroke-width="1.6"><path d="M${L.left} ${top}H${L.left + w}M${L.left} ${top - 9}v18M${L.left + w} ${top - 9}v18"/><path d="M0 ${L.base}H${W}M0 ${L.x}H${W}" stroke-dasharray="14 5 3 5" stroke-width="1" opacity=".55"/><g fill="#fff" stroke="none" font-family="Martian" font-size="15" font-weight="500"><text x="${L.left + 16}" y="${top - 12}" opacity="${k}">${note}</text><text x="${L.right - 16}" y="${top - 12}" text-anchor="end" opacity="${clamp(k * 2 - 1)}">${note2}</text></g></svg>`; };
+
 async function chart({ W, H, root }, cols, names, start, END) {
   const c = Object.assign(el("canvas", "display:block"), { width: W, height: H }), x = c.getContext("2d"); root.append(c); s = 4242; const rows = Math.ceil(names.length / cols), cw = W / cols, ch = H / rows, R = Math.min(cw * 0.45, (ch - 40) * 0.49);
   const all = names.map((n, i) => ({ n, p: pet([16, 24610, 9128, 14003, 21777, 5010, 27011, 1300, 18700, 12345, 7700, 29000, 11800, 3300, 256, 20010, 8088, 15555, 23456, 6120, 17170, 2222][i], i + 1), c: document.createElement("canvas") }));
@@ -125,6 +141,81 @@ const SCENES = {
     return { seconds: END, frame(t, dt) { C.forEach((o, i) => { const v = clamp(o.v + 0.06 * (0.5 - 0.5 * Math.cos(t / END * tau))); for (let q = dt * 1000; q > 0; q -= 25) o.p.update(Math.min(25, q), { motion: [Math.sin(t / END * tau + i) * 0.3, 0, 1], temp: 21, battery: v, power: v >= 0.995 ? 2 : 1 }); D.shoot("star", o.fin, o.c, { yaw: Math.sin(t / END * tau + i * 0.8) * 0.16, pitch: 0.03, pet: o.p, ring: false, zoom: 1.02 }); }); } };
   },
 
+  // Metal, plan, pieces, and metal again: the whole project in eleven seconds.
+  async open({ W, H, root, D }) {
+    const dark = night(), blue = sheet(), a = nameRow(dark, W, H, "#fff"), b = nameRow(blue, W, H, ...INKROW), S = 392, real = sharp(S), K = await makeDrawing(), dims = el("div", "position:absolute;inset:0"), tags = el("div", "position:absolute;inset:0"), line = ray(W, H), p = pet(16, 2), box = framed(D, "star"), Y = H / 2 - 6, END = 11;
+    K.canvas.style.cssText = "position:absolute"; dark.append(real); blue.append(dims, K.canvas, tags); root.append(dark, blue, line);
+    const from = { front: 80, ring: 80, screen: 42, brain: 12, sense: -2, camera: 10, ribbon: 6, battery: -36, back: -80, screws: -106 }, PARTS = [["front", "body", 124], ["screen", "face", 53], ["brain", "brain", 8], ["battery", "heart", -45], ["back", "his name", -82]];
+    return { seconds: END, frame(t, dt) {
+      const w = 0.5 - 0.5 * Math.cos(t / END * tau), u = back((t - 2.7) / 1.1) - ease((t - 7.1) / 0.9), q = clamp(u), room = mix(292, 900, Math.max(0, u)), flat = 1 - q; a.fit(292, w); const x = b.fit(room, mix(0.5, w, flat), q), xa = a.fit(292, w), yaw0 = Math.sin(t / END * tau * 2) * 0.3 * flat, yaw = mix(yaw0, -1.16, q), pitch = mix(0.04, 0.2, q), cw = Math.round(room + 100), k = H / S, scale = mix(1, 0.85, q);
+      if (Math.abs(t - 10) < dt / 2) p.react(8); live(p, dt * 1000, Math.sin(t / END * tau * 2) * 0.8, 0); put(real, xa, Y, S); D.shoot("star", "chrome", real, { yaw: yaw0, pitch: 0.04, pet: p, ring: false, zoom: 1.02 });
+      const at = Math.floor((t - 3.9) / 0.62), on = t > 3.9 && at < 5 && u > 0.9, hot = on ? { front: ["front"], screen: ["screen"], brain: ["brain", "sense", "camera", "ribbon"], battery: ["battery"], back: ["back", "screws"] }[PARTS[at][0]] : []; K.live(0, p);
+      K.draw({ scene: { show: ALL, from: Object.fromEntries(Object.entries(from).map(([n, z]) => [n, [0, 0, z]])), hot, turn: [pitch, yaw, 0], box: [1, box[1] * k / scale, box[2], box[3]], eyes: true } }, 1 - u, cw, H, 1.5, { width: 1.7 }); Object.assign(K.canvas.style, { width: cw + "px", height: H + "px", left: x - cw / 2 + "px", top: "-6px" });
+      const mm = H / (box[1] * k / scale); tags.innerHTML = PARTS.map(([, n, z], i) => `<b style="position:absolute;bottom:20px;left:${x + z * Math.sin(yaw) * mm}px;transform:translateX(-50%);font:600 23px Instrument;color:${on && at === i ? "#3df2b0" : "#fff"};opacity:${ease((q - 0.86) / 0.14) * (t < 7.1 ? 1 : 0)}">${n}</b>`).join("");
+      const c1 = mix(-0.14, 1.14, ease((t - 0.8) / 1.6)), c0 = mix(-0.14, 1.14, ease((t - 8.2) / 1.6)); blue.style.clipPath = between(c0, c1, W); line.at(t < 5 ? c1 : c0); dims.innerHTML = q < 0.02 ? rules(b.box(), W, H, ease((t - 1.7) / 0.7)) : "";
+    } };
+  },
+
+  // A magnifying glass that sees the plan through the metal.
+  async lens({ W, H, root, D }) {
+    const dark = night(), hole = el("div", "position:absolute;inset:0"), blue = sheet(), a = nameRow(dark, W, H, "#fff"), b = nameRow(blue, W, H, ...INKROW), S = 392, R = 168, real = sharp(S), K = await makeDrawing(), dims = el("div", "position:absolute;inset:0"), rim = el("div", `position:absolute;width:${R * 2}px;height:${R * 2}px;margin:${-R}px 0 0 ${-R}px;border-radius:50%;box-shadow:0 0 0 3px #07080c,0 0 0 13px #cfd6e4,0 0 0 15px #7d879c,0 26px 60px 12px #000c,inset 0 0 0 3px #07080c,inset 0 0 40px #04124a90;background:linear-gradient(135deg,#ffffff50,transparent 30%,transparent 74%,#ffffff24)`, `<i style="position:absolute;left:50%;top:50%;width:46px;height:210px;margin-left:-23px;border-radius:14px 14px 23px 23px;background:linear-gradient(90deg,#9aa3b6,#f5f7fb 32%,#8b94a8 62%,#4d5568);transform:rotate(-45deg) translateY(${R + 14}px);transform-origin:50% 0"></i>`), p = pet(16, 2), box = framed(D, "star"), Y = H / 2 - 6, END = 8.4;
+    const glass = rim.firstChild; rim.insertBefore(glass, null); dark.append(real); K.canvas.style.cssText = `position:absolute;width:${S}px;height:${S}px`; blue.append(dims, K.canvas); hole.append(blue); const shade = el("div", "position:absolute;inset:0"); shade.append(rim); root.append(dark, shade, hole); const shine = el("div", `position:absolute;width:${R * 2}px;height:${R * 2}px;margin:${-R}px 0 0 ${-R}px;border-radius:50%;box-shadow:inset 0 0 44px #04124ab0;background:linear-gradient(135deg,#ffffff4d,transparent 32%)`); root.append(shine);
+    return { seconds: END, frame(t, dt) {
+      const go = t < 3.1 ? mix(-0.22, 0.5, ease((t - 0.35) / 2.3)) : mix(0.5, 1.26, ease((t - 5.0) / 2.2)), hang = ease((t - 2.4) / 0.5) * (1 - ease((t - 4.7) / 0.5)), look = clamp((go - 0.5) * 4, -1, 1) * (go < 1.2 && go > -0.2 ? 1 : 0), x = a.fit(292, 0.5 + look * 0.3); b.fit(292, 0.5 + look * 0.3); const X = (go - 0.5) * W + x + Math.sin((t - 2.6) * 2.4) * 26 * hang, Yl = Y + 6 + Math.sin(t * 2.1) * 16 * (1 - hang) + Math.cos((t - 2.6) * 2.4) * 14 * hang;
+      if (Math.abs(t - 3.3) < dt / 2) p.react(14); if (Math.abs(t - 7.2) < dt / 2) p.react(8); live(p, dt * 1000, look * 1.1, 0); const yaw = look * 0.24; put(real, x, Y, S); put(K.canvas, x, Y, S); D.shoot("star", "chrome", real, { yaw, pitch: 0.04, pet: p, ring: false, zoom: 1.02 });
+      K.live(0, p); K.draw({ scene: { show: hang > 0.02 || Math.abs(go - 0.5) < 0.24 ? ["back", "screen", "brain", "sense", "camera", "ribbon", "battery", "screws"] : ALL, turn: [0.04, yaw, 0], box, eyes: true } }, 1, S, S, 2, { width: 1.5 }); dims.innerHTML = rules(b.box(), W, H, 1);
+      hole.style.clipPath = `circle(${R}px at ${X}px ${Yl}px)`; blue.style.transformOrigin = `${X}px ${Yl}px`; blue.style.transform = "scale(1.16)"; for (const n of [rim, shine]) { n.style.left = X + "px"; n.style.top = Yl + "px"; }
+    } };
+  },
+
+  // The light goes by and he is somebody else.
+  async swap({ W, H, root, D }) {
+    const WHO = [["star", "chrome", 16], ["cat", "gold", 24610], ["ghost", "prism", 9128], ["heart", "rose", 1300]], S = 392, Y = H / 2 - 6, ONE = 2.5, END = ONE * 4, K = await makeDrawing(), dims = el("div", "position:absolute;inset:0"), line = ray(W, H), tail = ray(W, H), blue = sheet(), b = nameRow(blue, W, H, ...INKROW), pets = WHO.map(([, , l], i) => pet(l, i + 1)), wide = WHO.map(([n]) => { const q = D.body(n).settings, f = framed(D, n); return n === "star" ? 292 : (q.x1 - q.x0) * S / f[1] * (n === "cat" ? 0.95 : 0.97); });
+    const lay = () => { const n = night(), c = sharp(S), row = nameRow(n, W, H, "transparent"); n.append(c); root.append(n); return { n, c, row }; }, old = lay(), now = lay(); K.canvas.style.cssText = `position:absolute;width:${S}px;height:${S}px`; blue.append(dims, K.canvas); root.append(blue, line, tail); for (const [n] of WHO) await K.version(n);
+    const dress = (L, i, t, x, yaw) => { put(L.c, x, Y, S); D.shoot(WHO[i][0], WHO[i][1], L.c, { yaw, pitch: 0.04, pet: pets[i], ring: false, zoom: 1.02 }); plate(L.row, PLATE[WHO[i][1]]); };
+    return { seconds: END, async frame(t, dt) {
+      const i = Math.floor(t / ONE) % 4, j = (i + 1) % 4, u = (t % ONE) / ONE, go = mix(-0.14, 1.62, clamp((u - 0.36) / 0.64) ** 1.15), end = go - 0.46, yaw = Math.sin(t / END * tau * 2) * 0.26, lean = 0.5 + 0.4 * Math.sin(t / END * tau * 2);
+      if (Math.abs(u * ONE - 0.18) < dt / 2) pets[i].react([8, 4, 3, 5][i]); for (const q of [i, j]) live(pets[q], dt * 1000, Math.sin(t / END * tau * 2) * 0.7, 0);
+      dress(old, i, t, old.row.fit(wide[i], lean), yaw); if (u > 0.36) { dress(now, j, t, now.row.fit(wide[j], lean), yaw); const x = b.fit(wide[j], lean); put(K.canvas, x, Y, S); await K.version(WHO[j][0]); K.live(0, pets[j]); K.draw({ scene: { show: ["front", "back", "screen", "camera", "screws"], turn: [0.04, yaw, 0], box: framed(D, WHO[j][0]), eyes: true } }, 1, S, S, 1.5, { width: 1.7 }); dims.innerHTML = rules(b.box(), W, H, 1, "body: " + WHO[j][0], "finish: " + { chrome: "chrome", gold: "gold", prism: "pearl", rose: "rose gold" }[WHO[j][1]]); }
+      now.n.style.clipPath = between(-0.3, end, W); blue.style.clipPath = between(Math.max(-0.3, end), Math.max(-0.3, go), W); line.at(go); tail.at(end);
+    } };
+  },
+
+  // The drawing fills with liquid metal.
+  async pour({ W, H, root, D }) {
+    const blue = sheet(), b = nameRow(blue, W, H, ...INKROW), top = el("div", "position:absolute;inset:0"), a = nameRow(top, W, H, "transparent"), S = 392, real = sharp(S), K = await makeDrawing(), dims = el("div", "position:absolute;inset:0"), sea = el("div", "position:absolute;inset:0"), p = pet(16, 2), box = framed(D, "star"), Y = H / 2 - 6, END = 7.8;
+    K.canvas.style.cssText = `position:absolute;width:${S}px;height:${S}px`; blue.append(dims, K.canvas); top.append(real); root.append(blue, top, sea); let last = 1;
+    return { seconds: END, frame(t, dt) {
+      const v = t < 3.4 ? 1 - ease((t - 0.9) / 1.7) : ease((t - 3.7) / 2.4), lean = 0.5 + 0.35 * Math.sin(t / END * tau), x = b.fit(292, lean); a.fit(292, lean); const yaw = Math.sin(t / END * tau) * 0.3, amp = 3 + 260 * Math.min(0.055, Math.abs(v - last) / dt * 0.1), lo = H - 8, hi = 4, lv = mix(lo + 26, hi - 26, v), wave = (q) => lv + (Math.sin(q * 0.0105 + t * 4.2) + 0.55 * Math.sin(q * 0.019 - t * 3.1)) * amp; last = v;
+      if (Math.abs(t - 6.3) < dt / 2) p.react(10); if (Math.abs(t - 3) < dt / 2) p.react(14); live(p, dt * 1000, Math.sin(t / END * tau) * 0.8, 0); put(real, x, Y, S); put(K.canvas, x, Y, S); D.shoot("star", "chrome", real, { yaw, pitch: 0.04, pet: p, ring: false, zoom: 1.02 }); plate(a, PLATE.chrome, t > 6 ? mix(-0.2, 1.3, (t - 6) / 1.3) * W : -999);
+      K.live(0, p); K.draw({ scene: { show: ALL, turn: [0.04, yaw, 0], box, eyes: true } }, 1, S, S, 1.5, { width: 1.7 }); const pts = []; for (let q = -10; q <= W + 10; q += 10) pts.push([q, wave(q)]);
+      top.style.clipPath = `polygon(${pts.map(([q, y]) => `${q}px ${y.toFixed(1)}px`).join()},${W + 10}px ${H + 9}px,-10px ${H + 9}px)`; const show = clamp(v * 9) * clamp((1 - v) * 9); sea.innerHTML = `<svg width="${W}" height="${H}" style="position:absolute;inset:0;opacity:${show}" fill="none"><path d="M${pts.map(([q, y]) => q + " " + y.toFixed(1)).join("L")}" stroke="#3df2b0" stroke-width="3"/></svg>`; dims.innerHTML = rules(b.box(), W, H, 1);
+    } };
+  },
+
+  // He gets up from the paper he was drawn on.
+  async rise({ W, H, root, D }) {
+    root.style.background = "#07080c"; const TILT = 50, page = el("div", `position:absolute;left:0;top:0;width:${W}px;height:${H}px`), paper = sheet(), b = nameRow(page, W, H, "#fff"), S = 392, K = await makeDrawing(), mark = el("div", `position:absolute;width:${S}px;height:${S}px`), dusk = el("div", `position:absolute;width:${S * 1.1}px;height:${S * 0.9}px;border-radius:50%;background:radial-gradient(closest-side,#031052d9,#03105200)`), real = sharp(S, 2), p = pet(16, 2), box = framed(D, "star"), END = 8.4;
+    paper.style.cssText += ";inset:-900px -700px -420px"; page.prepend(paper); K.canvas.style.cssText = `position:absolute;width:${S}px;height:${S}px`; page.append(K.canvas, dusk, mark); root.append(page); const x = b.fit(300, 0.5), Y = H / 2 - 6; put(K.canvas, x, Y, S); put(mark, x, Y, S); page.style.transformOrigin = `50% ${H / 2}px`; page.style.transform = `perspective(1500px) translateY(${H * 0.13}px) rotateX(${TILT}deg) scale(.97)`;
+    root.append(el("div", "position:absolute;inset:0;background:radial-gradient(ellipse 78% 84% at 50% 54%,transparent 58%,#07080ce6 100%),linear-gradient(#07080c,transparent 26%)"), real); const m = mark.getBoundingClientRect(), mx = m.left + m.width / 2, my = m.top + m.height / 2, base = m.width;
+    return { seconds: END, frame(t, dt) {
+      const u = t < 3.6 ? 1 - ease((t - 2) / 1.1) : back((t - 4.3) / 1.15), q = clamp(u), spin = t > 4.3 ? (1 - ease((t - 4.3) / 1.5)) * -tau : 0, size = base * mix(1, 1.09, u), yaw = Math.sin(t / END * tau * 2) * 0.32 * q + spin, float = Math.sin(t / END * tau * 3) * 5 * q;
+      if (Math.abs(t - 6.6) < dt / 2) p.react(10); if (Math.abs(t - 3.35) < dt / 2) p.react(14); live(p, dt * 1000, Math.sin(t / END * tau * 2) * 0.7, 0); D.shoot("star", "chrome", real, { yaw, pitch: mix(-TILT * Math.PI / 180, 0.02, u), pet: p, ring: false, zoom: 1.02 }); real.style.width = real.style.height = size + "px"; put(real, mx, mix(my, my - 74, u) + float, size); real.style.opacity = ease(q / 0.12);
+      K.live(0, p); K.draw({ scene: { show: ["front", "back", "screen", "camera", "screws"], turn: [0, 0, 0], box, eyes: q < 0.06 } }, 1, S, S, 2, { width: 2 }); put(dusk, x + 8 * q, Y + mix(0, 128, u), S); dusk.style.width = S * mix(1, 0.84, q) + "px"; dusk.style.opacity = 0.95 * ease(q / 0.2);
+    } };
+  },
+
+  // What it is, in one look: half plan, half real.
+  async hello({ W, H, root, D }) {
+    const S = 520, cx = W * 0.79, cy = H / 2 - 2, half = (L) => { const n = L(), say = (y, html, css = "") => n.append(el("div", `position:absolute;left:54px;top:${y}px;white-space:nowrap;${css}`, html)); say(46, word("stargotchi", 34, 150)); const T = ["Build a star", "that looks", "back at you."]; T.forEach((q, i) => say(118 + i * 88, `<span style="font:900 92px/1 Anybody;font-variation-settings:'wdth' 112,'wght' 900;letter-spacing:-.02em;color:#fff">${q}</span>`)); say(H - 74, "about $55 in parts &nbsp;/&nbsp; no soldering &nbsp;/&nbsp; open source", "font:500 19px Martian;color:#fff"); root.append(n); return n; };
+    const blue = half(sheet), dark = half(night), real = sharp(S), K = await makeDrawing(), dims = el("div", "position:absolute;inset:0"), line = ray(W, H), p = pet(16, 2), box = framed(D, "star"), END = 9; K.canvas.style.cssText = `position:absolute;width:${S}px;height:${S}px`; blue.append(dims, K.canvas); dark.append(real); root.append(line); put(real, cx, cy, S); put(K.canvas, cx, cy, S);
+    return { seconds: END, frame(t, dt) {
+      const c = 0.79, x = t < 3 ? mix(c, -0.14, ease((t - 0.9) / 1.8)) : t < 6.6 ? mix(-0.14, 1.14, ease((t - 4.3) / 2.1)) : mix(1.14, c, ease((t - 7.2) / 1.5)), yaw = Math.sin(t / END * tau) * 0.34, mm = S / box[1];
+      if (Math.abs(t - 3) < dt / 2) p.react(8); if (Math.abs(t - 6.3) < dt / 2) p.react(14); live(p, dt * 1000, -0.9 * Math.cos(t / END * tau * 2) * 0.8, 0); D.shoot("star", "chrome", real, { yaw, pitch: 0.03, pet: p, ring: false, zoom: 1.02 }); K.live(0, p); K.draw({ scene: { show: ALL, turn: [0.03, yaw, 0], box, eyes: true } }, 1, S, S, 1.5, { width: 1.7 });
+      const L = cx - 36.5 * mm, R = cx + 36.5 * mm, y = H - 20; dims.innerHTML = `<svg width="${W}" height="${H}" style="position:absolute;inset:0" fill="none" stroke="#fff" stroke-width="1.6"><path d="M${L} ${y}H${R}M${L} ${y - 8}v16M${R} ${y - 8}v16"/><path d="M${cx} 0V${H}M${L - 40} ${cy + 4}H${R + 40}" stroke-dasharray="14 5 3 5" stroke-width="1" opacity=".6"/><rect x="${cx - 48}" y="${y - 11}" width="96" height="22" fill="#1646d6" stroke="none"/><text x="${cx}" y="${y + 5}" text-anchor="middle" fill="#fff" stroke="none" font-family="Martian" font-size="15" font-weight="500">73.0 mm</text></svg>`; dark.style.clipPath = between(x, 1.4, W); line.at(x);
+    } };
+  },
+
   // Six bodies, six colours. The one who is acting pushes the others aside.
   async family({ W, H, root, D }) {
     const F = [["star", "chrome", 16, "#1646d6", 4], ["heart", "rose", 1300, "#ff4f8b", 5], ["cat", "onyx", 14003, "#ffc42e", 9], ["ghost", "prism", 21777, "#5b2be0", 10], ["bunny", "gold", 5010, "#0e9f6e", 11], ["flower", "steel", 27011, "#ff6f59", 3]];
@@ -194,6 +285,6 @@ const SCENES = {
 };
 window.reel = async (name, W, H) => {
   await E.load(); document.body.innerHTML = ""; document.body.style.cssText = "margin:0;background:#07080c;overflow:hidden"; const root = el("div", `position:relative;width:${W}px;height:${H}px;overflow:hidden`); document.body.append(root); root.innerHTML = word("a", 20) + word("a", 20, 60, 200) + `<span style="font:600 20px Instrument">a</span>`; await document.fonts.ready; await new Promise((r) => setTimeout(r, 400)); root.innerHTML = "";
-  const f = await SCENES[name]({ W, H, root, D: await studio() }); window.shot = (i, fps) => f.frame(i / fps, 1 / fps); return f.seconds;
+  const f = await SCENES[name]({ W, H, root, D: await studio() }); window.shot = async (i, fps) => { await f.frame(i / fps, 1 / fps); }; return f.seconds;
 };
 window.reelReady = true;
