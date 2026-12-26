@@ -24,18 +24,18 @@ async function make() {
   /** Lets time pass for him. Every page that shows him calls this once per frame. seen: false while nobody can see his face. */
   S.live = (now, seen = true) => {
     if (seen) pace(now);
-    const ms = Math.min(60, now - last || 16); last = now; const e = extra, s = { temp: e.temp, battery: e.battery, power: e.power ? (e.battery >= 0.995 ? 2 : 1) : 0, light: e.light, motion: [e.tilt[0], e.tilt[1], 1] };
+    const ms = Math.max(0, Math.min(250, now - last || 16)); last = now; const e = extra, s = { temp: e.temp, battery: e.battery, power: e.power ? (e.battery >= 0.995 ? 2 : 1) : 0, light: e.light, motion: [e.tilt[0], e.tilt[1], 1] };
     if (e.power && e.fill) e.battery = Math.min(1, e.battery + ms * e.speed / 90000);                          // a minute and a half from empty to full
     if (e.motion) s.motion = [...e.motion]; else if (e.upside != null) s.motion = [0, e.upside ? -1 : 1, 0];
-    if (e.shake > 0) { e.shake -= ms; s.motion = [Math.sin(now / 22) * 2.6, Math.cos(now / 31) * 1.6, 1]; }
+    const shaking = e.shake > 0; if (shaking) e.shake -= ms;
     else if (Math.abs(drag) > 0.05) { s.motion = [drag * (Math.sin(now / 20) > 0 ? 1 : -1), 0, 1]; drag *= 0.93; }
     if (e.cold > 0) { e.cold -= ms; s.temp = -6; }
     s.loud = Math.max(e.loud, e.noise); if (e.loudT > 0) { e.loudT -= ms; s.loud = 1; }
     if (e.touch) s.touch = e.touch;
     if (e.gestureT > 0) { e.gestureT -= ms; s.gesture = e.gesture; } else if (e.sign != null) s.gesture = e.sign;
     if (e.face) s.face = e.face; else if (e.look && now - e.lookT < 1800 && !e.motion && !(e.shake > 0)) s.motion = [e.look[0] * 0.9, e.look[1] * 0.9, 1];
-    const n = e.walk ? Math.ceil(ms / 20) : 1;                                       // a bounce is quicker than a slow computer's frames
-    for (let k = 0; k < e.speed * n; k++) { if (e.walk && !(e.shake > 0)) { e.beat = (e.beat || 0) + ms / n / 1000; s.motion = [e.tilt[0], 1 + 0.32 * Math.sin(e.beat * 6.2832 * 1.85), 0.1]; } me.pet.update(ms / n, s); }
+    const n = Math.max(1, Math.ceil(ms / (e.walk || shaking ? 20 : 50)));                // on a slow computer he lives several moments per frame, so he never goes in slow motion
+    for (let k = 0; k < e.speed * n; k++) { if (shaking) { const at = now - ms + (k + 1) * ms / n; s.motion = [Math.sin(at / 22) * 2.6, Math.cos(at / 31) * 1.6, 1]; } else if (e.walk) { e.beat = (e.beat || 0) + ms / n / 1000; s.motion = [e.tilt[0], 1 + 0.32 * Math.sin(e.beat * 6.2832 * 1.85), 0.1]; } me.pet.update(ms / n, s); }
     if (seen && now - drawn >= quality.blink) { drawn = now; me.pet.draw(eyes); if (S.tex) S.tex.needsUpdate = true; }
     return ms;
   };
