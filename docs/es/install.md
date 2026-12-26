@@ -39,7 +39,7 @@ En un iPhone podés instalarla y usar todo lo demás, pero Safari no deja que la
 
 ## La consola
 
-Hay una [en la web](https://stargotchi-six.vercel.app/?lang=es#/install/console), con un botón que revisa las piezas. También sirve cualquier monitor serie a 115200.
+Hay una [en la web](https://stargotchi-six.vercel.app/?lang=es#/install/console), con un botón que revisa las piezas. ¿Todavía no tenés una? **Probar sin tener una** contesta como una de verdad. También sirve cualquier monitor serie a 115200.
 
 | Escribí | Qué hace |
 |---|---|

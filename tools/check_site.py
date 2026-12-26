@@ -38,10 +38,15 @@ for f in [root / "web/index.html", *js, root / "web/css/site.css"]:
 for u in re.findall(r'(?:href|src)="([^"#:]+)"', html):
     if not (root / "web" / u).exists(): bad.append(f"index.html: missing {u}")
 
+# ── the films of the manual, and their first pictures
+for u in re.findall(r'src: "(videos/[^"?]+)[^"]*", seconds', (root / "web/js/videos.js").read_text()):
+    for x in (u, u.replace(".mp4", ".webp")):
+        if not (root / "web" / x).exists(): bad.append(f"videos.js: missing {x}")
+
 # ── addresses inside the page
 raw = subprocess.run(["node", "-e", "globalThis.location={search:''};globalThis.document={documentElement:{}};globalThis.localStorage={getItem(){},setItem(){}};import('./web/js/steps.js').then(m=>console.log(JSON.stringify(['camera','amoled'].map(v=>m.STEPS(v).map(s=>[s.id,!!s.scene])))))"], cwd=root, check=True, capture_output=True, text=True).stdout
 manuals = dict(zip(("", "amoled_"), json.loads(raw))); steps = {s for m in manuals.values() for s, _ in m}
-ok = {"#/", "#/build", "#/eyes", "#/eyes/", "#/studio", "#/shell", "#/install", "#/install/console", "#/app", "#/people", "#/build/amoled"} | {"#/build/" + s for s in steps}
+ok = {"#/", "#/build", "#/eyes", "#/eyes/", "#/studio", "#/studio/all", "#/shell", "#/install", "#/install/console", "#/app", "#/people", "#/build/amoled"} | {"#/build/" + s for s in steps}
 for f in [root / "web/index.html", *js]:
     for u in re.findall(r"""["'](#/[a-z/]*)["']""", f.read_text()):
         if u not in ok and u != "#/build/": bad.append(f"{f.name}: no page {u}")

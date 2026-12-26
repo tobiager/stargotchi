@@ -42,7 +42,7 @@ Before you send it, run what matches what you touched. The robot runs all of it 
 | anything on the site or the guides | `python3 tools/check_site.py` |
 | `core/` | `tools/test.sh`, then `tools/build_web.sh` and commit `web/stargotchi.wasm` |
 | `web/js/bodies.js` | `node tools/check_bodies.mjs` and `node tools/make_web_star.mjs` |
-| `web/js/steps.js` or `parts.js` | `node tools/make_docs.mjs` |
+| `web/js/steps.js` or `parts.js` | `node tools/make_docs.mjs`, and if a step works differently now, its film: `python3 tools/film.py manual /tmp/films camera/heart` |
 | `community/` | `node tools/make_site.mjs check` |
 | `firmware/` | `firmware/build.sh camera` and `firmware/build.sh amoled` |
 

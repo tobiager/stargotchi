@@ -33,7 +33,7 @@ void Pet::begin(const Dna &d, uint32_t seed) {
 }
 
 void Pet::wakeUp() {
-  if (sleep_ > 0.5f) { v_[P_SQUASH] -= 4; }
+  if (sleep_ > 0.5f) { v_[P_SQUASH] -= 4; napS_ = 0; }                   // whoever is woken up stays up
   idleS_ = 0;
 }
 
@@ -133,7 +133,7 @@ void Pet::update(const Senses &felt, uint32_t dtMs) {
     if (shakeS_ > 0.35f) { trigger(EV_SHAKE); shakeS_ = 0; }
     if (const uint32_t n = steps.feed(dtMs, s.ax, s.ay, s.az, shake_ > tune.shakeG)) {
       idleS_ = 0; v_[P_Y] += 55; joy_ = clampf(joy_ + 0.002f * n, 0, 1);
-      if (steps.today / 1000 != (steps.today - n) / 1000) { playFx(FX_STARS, 6); react(RE_HAPPY); }      // another thousand: a party
+      if (steps.today / 1000 != (steps.today - n) / 1000) { react(RE_PARTY); playFx(FX_STARS, 6); }      // another thousand: a party
     }
     // Lean is measured against how he usually hangs, so a keychain isn't "tilted" forever.
     const float r = clampf(dt / 6, 0, 1);

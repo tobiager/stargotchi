@@ -39,7 +39,7 @@ On an iPhone you can install it and use everything else, but Safari doesn't let 
 
 ## The console
 
-There is one [on the website](https://stargotchi-six.vercel.app/#/install/console), with a button that checks the parts. Any serial monitor at 115200 works too.
+There is one [on the website](https://stargotchi-six.vercel.app/#/install/console), with a button that checks the parts. No star yet? **Try it without a star** answers like a real one. Any serial monitor at 115200 works too.
 
 | Type | What it does |
 |---|---|

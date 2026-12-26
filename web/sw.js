@@ -7,7 +7,7 @@ self.addEventListener("install", (e) => e.waitUntil((async () => {
 })()));
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", (e) => {
-  const u = new URL(e.request.url); if (e.request.method !== "GET" || u.origin !== location.origin || u.pathname.includes("/firmware/")) return;
+  const u = new URL(e.request.url); if (e.request.method !== "GET" || u.origin !== location.origin || /\/(firmware|videos)\//.test(u.pathname)) return;
   e.respondWith((async () => {
     const c = await caches.open(BOX), page = e.request.mode === "navigate", key = page ? new URL("./", self.registration.scope).href : u.origin + u.pathname, kept = await c.match(key);
     const net = fetch(e.request).then((r) => { if (r.ok && r.type === "basic") c.put(key, r.clone()); return r; });

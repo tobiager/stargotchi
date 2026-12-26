@@ -6,12 +6,14 @@ banner banner.es lens blueprint eyes reactions effects battery bodies metal meet
 name family wall plan apart sheet liquid shine open swap pour rise     more banners, see media/brand
 social                                                                 0000.png is the picture GitHub shows when somebody shares the link
 stills                                                                 web/stills: every body in every finish, and the five coats of paint
+manual                                                                 web/videos and web/js/videos.js: a film for every step of the manual (tools/films.js)
+film camera.en | film amoled.es | film camera.en.tall                  the whole manual in one film with captions, for YouTube, or standing up for a phone
 light                                                                  web/light.bin: the reflections of the photo studio, worked out beforehand
 cover steps                                                                web/cover.png, and the drawings for tools/make_steps.py
 
 The frames land in the folder. With gifski installed they also become <folder>/<what>.gif.
 """
-import base64, functools, http.server, math, os, shutil, subprocess, sys, threading
+import hashlib, base64, functools, http.server, math, os, shutil, subprocess, sys, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 root, what, out = Path(__file__).resolve().parent.parent, sys.argv[1], Path(sys.argv[2]); out.mkdir(parents=True, exist_ok=True)
@@ -130,6 +132,27 @@ with sync_playwright() as p:
             for n in (d[0] >> l for l in range(7)):
                 f = p[at:at + 6 * n * n].reshape(6, n, n).astype(int); at += 6 * n * n; g = f.copy(); g[:, 0, 1:] -= f[:, 0, :-1]; g[:, 1:, 0] -= f[:, :-1, 0]; g[:, 1:, 1:] -= f[:, :-1, 1:] + f[:, 1:, :-1] - f[:, :-1, :-1]; packed += (g & 255).astype(np.uint8).tobytes()
         z = gzip.compress(packed, 9, mtime=0); (root / "web/light.bin").write_bytes(z); print(d[0], len(z), "bytes")
+    elif what in ("manual", "film"):
+        # one film per step without words, and what the page needs to know about them; or all of them together, with captions
+        import json, re
+        pg = b.new_page(); pg.goto(URL + "icon.svg"); pg.goto(URL + "?level=0#/install"); pg.wait_for_timeout(2000); pg.add_script_tag(content=(root / "tools/films.js").read_text(), type="module"); pg.wait_for_function("window.filmReady"); FPS = 25
+        def shoot(target, seconds, crf):
+            enc = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "image2pipe", "-c:v", "mjpeg", "-r", str(FPS), "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "veryslow", "-tune", "animation", "-crf", str(crf), "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", str(target)], stdin=subprocess.PIPE)
+            for i in range(round(seconds * FPS)): enc.stdin.write(base64.b64decode(pg.evaluate("t => filmFrame(t)", i / FPS).split(",")[1]))
+            enc.stdin.close(); assert enc.wait() == 0; print(target.name, round(seconds, 1), "s", target.stat().st_size // 1024, "KB", flush=True)
+        if what == "manual":
+            vids = root / "web/videos"; vids.mkdir(exist_ok=True); only = sys.argv[3].split(",") if len(sys.argv) > 3 else None; ids = pg.evaluate("filmList()"); data, secs = {}, {}
+            for i in ids:
+                f = pg.evaluate("i => makeFilm(i, 1120, 1000)", i); name = i.replace("/", "-"); data[i] = f["cues"]; secs[i] = round(f["seconds"], 1)
+                if only and i not in only: continue
+                shoot(vids / f"{name}.mp4", f["seconds"], 29); subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", str(f["seconds"] * .62), "-i", str(vids / f"{name}.mp4"), "-frames:v", "1", "-quality", "78", str(vids / f"{name}.webp")], check=True)
+            stamp = lambda i: hashlib.sha256((vids / f"{i.replace(chr(47), chr(45))}.mp4").read_bytes()).hexdigest()[:8]                 # browsers keep a film for a week: a new one needs a new address
+            j = root / "web/js/videos.js"; s = j.read_text(); body = "\n".join(f'  "{i}": {{ src: "videos/{i.replace("/", "-")}.mp4?{stamp(i)}", seconds: {secs[i]}, cues: [\n' + "\n".join(f"    [{c['t']}, {c['s']}, {json.dumps(c['cap'][0], ensure_ascii=False)}, {json.dumps(c['cap'][1], ensure_ascii=False)}]," for c in v) + "\n  ] }," for i, v in data.items())
+            j.write_text(re.sub(r"export const VIDEOS = \{.*?\n?\};", lambda _: "export const VIDEOS = {\n" + body + "\n};", s, count=1, flags=re.S))
+        else:
+            board, lang, *tall = sys.argv[3].split("."); W, H = (1080, 1920) if tall else (1920, 1080)
+            pg.evaluate("l => import('./js/lang.js').then(m => m.setLang(l))", lang); titles = pg.evaluate("b => import('./js/steps.js').then(m => Object.fromEntries(m.STEPS(b).map((s, i) => [b + '/' + s.id, [String(i), s.title]])))", board)
+            f = pg.evaluate("([i,w,h,o]) => makeFilm(i,w,h,o)", [board + "/all", W, H, {"captions": lang, "titles": titles}]); shoot(out / f"{sys.argv[3]}.mp4", f["seconds"], 22)
     elif what in REEL:
         scene, W, H, fps, *_ = REEL[what]; pg = b.new_page(viewport={"width": W, "height": H}); pg.goto(URL + "icon.svg"); pg.goto(URL + "?level=0#/install"); pg.wait_for_timeout(2000)
         pg.add_script_tag(content=(root / "tools/reel.js").read_text(), type="module"); pg.wait_for_function("window.reelReady"); pg.evaluate("w => { window.WORDMARK = w }", (root / "media/brand/logos/wordmark.svg").read_text())

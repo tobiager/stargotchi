@@ -59,8 +59,9 @@ Nada de esto necesita un teléfono ni una red. Todo pasa adentro de la estrella.
 | Pulgar abajo, una V, la palma, un dedo | entiende la seña, y cada una le significa algo distinto | cámara |
 | OK, llamame, tres dedos, cuatro | te guiña, arma una fiesta, te sorprende, te da las buenas noches | cámara |
 | Apagás la luz | se le agrandan las pupilas y le da sueño, y entrecierra los ojos cuando vuelve | cámara |
-| Lo sacudís | se marea y, si seguís, se enoja | cámara |
-| Le tocás o acariciás la cara | pega un respingo, o se derrite | pantalla táctil |
+| Lo sacudís | se marea | cámara |
+| Le acariciás la cara | se derrite | pantalla táctil |
+| Lo tocás | te guiña, se ríe o te pone mala cara, según cómo sea. Si seguís, se enoja | pantalla táctil |
 | Gritás | salta | micrófono |
 | Lo ignorás | cabecea al medio minuto, y después se duerme | |
 | Le acercás otra estrella | se saludan y se cambian la cara | Bluetooth |
@@ -70,6 +71,8 @@ Nada de esto necesita un teléfono ni una red. Todo pasa adentro de la estrella.
 | Lo inclinás, salís a caminar | mira para donde se cae, cuenta tus pasos y hace una fiesta cada mil | [sensor de movimiento, opcional](docs/es/extras.md#movimiento) |
 | Lo volvés a acariciar, con un motor adentro | te ronronea en la mano | [motor de vibración, opcional](docs/es/extras.md#ronroneo) |
 | Lo sacás al frío | tirita | [sensor de temperatura, opcional](docs/es/extras.md#frío) |
+
+**[Mirá las 28 cosas que hace](https://stargotchi-six.vercel.app/?lang=es#/studio/all)**, con un botón para cada una, sin tener una.
 
 ## Te muestra cuánto le queda
 
@@ -96,6 +99,8 @@ La primera vez que se despierta nace con una de ellas: 80 paletas, 24 miradas, d
 <p align="center"><a href="https://stargotchi-six.vercel.app/?lang=es#/eyes"><img src="media/eyes.gif" width="100%" alt="Cuarenta y cinco caras que van cambiando como un cartel de estación: ojos de gato, espirales, pupilas de estrella, anteojos de sol, coronas, aureolas y más"></a></p>
 
 ¿No te gustó la que te tocó? Mirá [todas](https://stargotchi-six.vercel.app/?lang=es#/eyes), o mezclá la tuya: 14 pupilas, 16 texturas, 15 cosas sobre los ojos, 15 para la cabeza, 15 bocas, cejas, cachetes y los colores que quieras. Da más de un billón antes de tocar los colores. Su aspecto y su carácter entran en un código de 42 caracteres que le podés mandar a un amigo.
+
+**Y después filmalo.** Un botón en [su página](https://stargotchi-six.vercel.app/?lang=es#/studio) hace un video vertical de ocho segundos con el tuyo, del plano al metal, listo para publicar. Se arma en tu navegador y no se sube a ningún lado.
 
 ## La familia
 
@@ -193,7 +198,7 @@ Después, ocho pasos:
 </tr>
 </table>
 
-**[Abrí el manual](https://stargotchi-six.vercel.app/?lang=es#/build)**, donde cada dibujo se mueve y lo girás con el dedo, o [leelo acá](docs/es/build.md).
+**[Abrí el manual](https://stargotchi-six.vercel.app/?lang=es#/build)**, donde cada paso es un video corto con subtítulos y cada dibujo lo girás con el dedo, o [leelo acá](docs/es/build.md).
 
 > [!IMPORTANT]
 > La batería es lo único que pide cuidado. Antes de conectarla, revisá con un multímetro que el rojo vaya con el más: la misma ficha se vende cableada de las dos formas. [Cómo se revisa](docs/es/build.md#5-ponele-el-corazón).
@@ -216,24 +221,24 @@ Un solo programa, dos estrellas. La principal es la de la cámara.
 
 ## Probalo antes de comprar nada
 
-La web corre el mismo programa que la estrella, compilado para el navegador. Congelalo, gritale, sacudilo, tirá los dados.
+La web corre el mismo programa que la estrella, compilado para el navegador. Congelalo, gritale, sacudilo, tirá los dados, escribile en la consola.
 
 <p align="center"><a href="https://stargotchi-six.vercel.app/?lang=es#/studio"><img src="media/sandbox.gif" width="840" alt="El simulador: alguien baja la temperatura y él tirita, lo sacude y se marea, le grita y salta, y tira los dados para cambiarle los ojos"></a></p>
 
 | Página | Para qué |
 |---|---|
-| [Armalo](https://stargotchi-six.vercel.app/?lang=es#/build) | la lista de compras y el manual de las dos estrellas, en 3D |
+| [Armalo](https://stargotchi-six.vercel.app/?lang=es#/build) | la lista de compras y el manual de las dos estrellas, filmado paso a paso y en 3D |
 | [Ojos](https://stargotchi-six.vercel.app/?lang=es#/eyes) | las 30.720 caras, por color, rareza, número o código |
-| [Tu mascota](https://stargotchi-six.vercel.app/?lang=es#/studio) | pruebas, cara, carácter, amigos y mandársela por USB |
+| [Tu mascota](https://stargotchi-six.vercel.app/?lang=es#/studio) | todo lo que hace con un botón para cada cosa, cara, carácter, amigos, su video y mandárselo por USB |
 | [Carcasa](https://stargotchi-six.vercel.app/?lang=es#/shell) | formas, dibujo, tamaño, grabado y los archivos para imprimir |
 | [App](https://stargotchi-six.vercel.app/?lang=es#/app) | vincularlo a tu teléfono, o jugar sin tener uno |
 | [Familia](https://stargotchi-six.vercel.app/?lang=es#/people) | el muro, y los que alguien armó |
-| [Instalar](https://stargotchi-six.vercel.app/?lang=es#/install) | ponerle el programa, revisar cada pieza y una consola en vivo |
+| [Instalar](https://stargotchi-six.vercel.app/?lang=es#/install) | ponerle el programa, revisar cada pieza y una consola en vivo. ¿Todavía no tenés una? Probala con una de mentira |
 
 Para correrla en tu computadora, con [Node](https://nodejs.org) instalado. No hay nada que compilar:
 
 ```bash
-git clone https://github.com/tobiager/stargotchi
+git clone --depth 1 https://github.com/tobiager/stargotchi
 cd stargotchi
 npm start
 ```

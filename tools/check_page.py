@@ -2,7 +2,7 @@
 
     python3 tools/check_page.py        (needs: pip install playwright, Chrome and Node)
 
-Checks that nothing breaks, that he is there and stays there, and that every part gets drawn.
+Checks that nothing breaks, that he is there and stays there, and that every part gets drawn. Then it tries what can be tried without a star.
 """
 import asyncio, faulthandler, os, subprocess, sys, time, urllib.request
 from pathlib import Path
@@ -37,10 +37,28 @@ async def visit(b, w, h, touch, level):
     check(await g.evaluate("[...document.querySelectorAll('.mini-star .body, #bands img')].every(i => i.tagName === 'CANVAS' || i.naturalWidth > 0)"), f"{who} every picture is there"); check(await g.evaluate(face) > .03, f"{who} and he is still awake at the end")
     for page in ("build", "eyes", "studio", "shell", "install", "app", "people"): await g.evaluate("p => { location.hash = '#/' + p }", page); await g.wait_for_timeout(1200)
     check(not errors, f"{who} no page breaks {errors[:3] or ''}"); await c.close()
+async def tries(b):
+    """What somebody without a star can try: everything he does, a film of the manual and a pretend console."""
+    g = await b.new_page(viewport={"width": 1280, "height": 800}, bypass_csp=True); errors = []; g.on("pageerror", lambda e: errors.append(str(e)[:300]))
+    await g.goto(f"{URL}?level=0#/studio/all"); await g.wait_for_selector(".tricks li", timeout=60000); n = await g.evaluate("document.querySelectorAll('.tricks li').length")
+    for k, feels in (("stroke", 5), ("cold", 2), ("shout", 3), ("thousand", 10), ("like", 15)):
+        await g.evaluate("k => document.querySelector(`.tricks li[data-id=${k}] button`).click()", k)
+        try: await g.wait_for_function("r => sgStudio.pet.reaction === r", arg=feels, timeout=20000); ok = True
+        except Exception: ok = False
+        check(ok, f"{k}: he does what the list says")
+    check(await g.evaluate("document.querySelectorAll('.tricks li.seen').length") == 5, f"the ones you saw get a tick, out of {n}")
+    await g.evaluate("location.hash = '#/build/heart'"); await g.wait_for_selector(".film video")
+    try: await g.evaluate("document.querySelector('.film video').play()"); await g.wait_for_function("document.querySelector('.film video').currentTime > .5 && document.querySelector('.does .now')", timeout=20000); ok = True
+    except Exception: ok = False
+    check(ok, "the film of a step plays, and points at the instruction")
+    await g.evaluate("location.hash = '#/install'"); await g.wait_for_selector("#ghostGo"); await g.evaluate("document.querySelector('#ghostGo').click()")
+    try: await g.wait_for_function("document.querySelector('#term').textContent.includes('doing')", timeout=20000); ok = True
+    except Exception: ok = False
+    check(ok, "the pretend star answers in the console"); check(not errors, f"and nothing breaks {errors[:3] or ''}"); await g.close()
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"), args=["--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
-        await visit(b, 1280, 720, False, 0); await visit(b, 1280, 720, False, 3); await visit(b, 390, 780, True, 2); await b.close()
+        b = await p.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"), args=["--no-sandbox", "--autoplay-policy=no-user-gesture-required", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
+        await visit(b, 1280, 720, False, 0); await visit(b, 1280, 720, False, 3); await visit(b, 390, 780, True, 2); await tries(b); await b.close()
 try:
     for _ in range(50):
         try: urllib.request.urlopen(URL); break

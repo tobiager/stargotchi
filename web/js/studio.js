@@ -7,13 +7,14 @@ import { say as named, oneIn, count, RARITY } from "./names.js";
 import { FX } from "./fxnames.js";
 import * as wire from "./wire.js";
 import { SHAPES } from "./shell.js";
+import { tricks, stop as calmTricks } from "./tricks.js";
 import { me as body, build, plain, show, frameOf, toLink, fromLink } from "./body.js";
 
 const VISION = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21"; // newer versions send usage metrics to Google, this one does not
 const MODELS = "https://storage.googleapis.com/mediapipe-models";
-let S, pet, on = false, tab = "play", friend = null, turnY = 0, W = 0, H = 0; const past = [], stage = $("#studioStage"), panel = $("#panel");
-const R = () => Object.fromEntries(P.REACTIONS.map((r, i) => [r, [t("nothing", "nada"), t("dizzy", "mareado"), t("shivering", "con frío"), t("startled", "asustado"), t("happy", "contento"), t("in love", "enamorado"), t("angry", "enojado"), t("sad", "triste"), t("laughing", "a las risas"), t("winking", "guiña"), t("partying", "de fiesta"), t("cool", "canchero"), t("shy", "tímido"), t("yawning", "bosteza"), t("curious", "curioso"), t("low battery", "sin batería")][i]]));
-const TABS = () => [["play", t("Sandbox", "Pruebas")], ["look", t("Face", "Cara")], ["soul", t("Character", "Carácter")], ["meet", t("Friends", "Amigos")], ["send", t("Take him home", "Llevártelo")]];
+let S, pet, on = false, tab = "all", friend = null, turnY = 0, W = 0, H = 0; const past = [], stage = $("#studioStage"), panel = $("#panel");
+const R = () => Object.fromEntries(P.REACTIONS.map((r, i) => [r, [t("nothing", "nada"), t("dizzy", "mareado"), t("shivering", "con frío"), t("startled", "asustado"), t("happy", "contento"), t("in love", "enamorado"), t("angry", "enojado"), t("sad", "triste"), t("laughing", "a las risas"), t("winking", "guiña"), t("partying", "de fiesta"), t("cool", "canchero"), t("shy", "tímido"), t("yawning", "bosteza"), t("curious", "curioso"), t("showing you his battery", "te muestra la batería")][i]]));
+const TABS = () => [["all", t("Everything", "Todo")], ["play", t("Sandbox", "Pruebas")], ["look", t("Face", "Cara")], ["soul", t("Character", "Carácter")], ["meet", t("Friends", "Amigos")], ["send", t("Take him home", "Llevártelo")]];
 const say = (tag, h) => { const n = el(tag); n.innerHTML = h; return n; };
 
 // ── changes, with undo ──
@@ -60,6 +61,7 @@ function wardrobe() {
   return out;
 }
 const PAGES = {
+  all: () => tricks(S, { bring: () => bring(P.rollCode(seed())), bye: () => { if (friend) { friend.pet.free(); friend = null; $("#mate").hidden = true; } } }),
   play: () => {
     const x = S.extra, dial = (name, lo, hi, step, get, set, show) => { const o = el("span", { textContent: show(get()) }), i = el("input", { type: "range", min: lo, max: hi, step, value: get() }); i.setAttribute("aria-label", name); i.oninput = () => { set(+i.value); o.textContent = show(+i.value); }; return el("label", { className: "sl" }, el("span", { textContent: name }), o, i); };
     const flip = (name, get, set) => { const b = el("button", { type: "button", textContent: name, onclick: () => { set(!get()); b.setAttribute("aria-pressed", !!get()); } }); b.setAttribute("aria-pressed", !!get()); return b; };
@@ -75,7 +77,7 @@ const PAGES = {
     el("h3", { textContent: t("Straight to a mood", "Directo a un humor") }), chips(P.REACTIONS.slice(1).map((r, i) => [R()[r], () => pet.react(i + 1)])),
     el("h3", { textContent: t("Rare effects", "Efectos raros") }), say("p", t("On his own he does one every few minutes.", "Solo, hace uno cada varios minutos.")), chips(FX().slice(1).map((n, i) => [n, () => pet.fx(i + 1, 6)])),
     el("h3", { textContent: t("Lend him your senses", "Prestale tus sentidos") }),
-    toggle("cam", t("My camera", "Mi cámara"), t("He follows your face and reads hand signs: thumbs up or down, open palm, V, one finger. It downloads about 20 MB, and the picture stays on this device.", "Sigue tu cara y lee señas: pulgar arriba o abajo, palma, V, un dedo. Baja unos 20 MB y la imagen no sale de este dispositivo."), camera),
+    toggle("cam", t("My camera", "Mi cámara"), t("He follows your face and reads nine hand signs: thumbs up or down, open palm, V, one, three or four fingers, OK and call me. It downloads about 20 MB, and the picture stays on this device.", "Sigue tu cara y lee nueve señas: pulgar arriba o abajo, palma, V, uno, tres o cuatro dedos, OK y llamame. Baja unos 20 MB y la imagen no sale de este dispositivo."), camera),
     el("div", { className: "cam", id: "camBox", hidden: !live.cam }, live.video || (live.video = Object.assign(el("video"), { muted: true, playsInline: true })), el("p", { className: "mono", id: "camSay" })),
     toggle("mic", t("My microphone", "Mi micrófono"), t("Only how loud it is. Clap.", "Solo el volumen. Aplaudí."), mic),
     toggle("move", t("My phone's movement", "El movimiento del celu"), t("Tilt it, shake it.", "Inclinalo, sacudilo."), move),
@@ -103,7 +105,7 @@ const PAGES = {
     const box = el("p", { className: "code", textContent: spaced(pet.code) });
     return [
       el("h2", { textContent: t("Take him home", "Llevátelo") }), el("label", { className: "field" }, t("His name", "Su nombre"), name),
-      el("h3", { textContent: t("Show him off", "Presumilo") }), el("p", { className: "go", style: "margin-top:0" }, el("button", { className: "btn m", type: "button", textContent: t("Birth card", "Tarjeta de nacimiento"), onclick: card }), el("button", { className: "btn o", type: "button", textContent: t("Copy his link", "Copiar su link"), onclick: () => copy(link()) })),
+      el("h3", { textContent: t("Show him off", "Presumilo") }), el("p", { className: "go", style: "margin-top:0" }, el("button", { className: "btn m", type: "button", textContent: t("Film him", "Filmarlo"), onclick: film }), el("button", { className: "btn o", type: "button", textContent: t("Birth card", "Tarjeta de nacimiento"), onclick: card }), el("button", { className: "btn o", type: "button", textContent: t("Copy his link", "Copiar su link"), onclick: () => copy(link()) })),
       el("h3", { textContent: t("Send him to your star", "Mandarlo a tu estrella") }), say("p", t("Linked to your phone already? Do it from <a href='#/app'>the app</a>, without a cable.", "¿Ya lo vinculaste al teléfono? Hacelo desde <a href='#/app'>la app</a>, sin cable.")), say("p", t("Plug the star in with its USB cable, in Chrome or Edge on a computer.", "Conectá la estrella con su cable USB, en Chrome o Edge desde una computadora.")), el("p", { className: "go" }, el("button", { className: "btn m", type: "button", textContent: t("Send over USB", "Mandar por USB"), onclick: () => usb([`name ${S.me.name}`, `dna ${pet.code}`], "OK") })),
       el("p", {}, el("a", { href: "#/install/console", textContent: t("Open the console, to talk to him or check his parts", "Abrir la consola, para hablarle o revisar las piezas") })), el("pre", { id: "usbSay", hidden: true }),
       el("h3", { textContent: t("His DNA", "Su ADN") }), say("p", `<b>${rare(true)}</b> ${t("These 42 characters are all of him.", "Estos 42 caracteres son todo él.")}`), box, born() || "", el("p", { className: "go" }, el("button", { className: "btn o", type: "button", textContent: t("Copy the code", "Copiar el código"), onclick: () => copy(pet.code) })),
@@ -117,7 +119,7 @@ function rare(long) {
 }
 const born = () => { const i = pet.look; return i < 0 ? null : el("p", {}, el("a", { href: "#/eyes/" + (i + 1), textContent: t(`See him in the gallery, number ${count(i + 1)}`, `Verlo en la galería, número ${count(i + 1)}`) })); };
 function draw() {
-  $("#tabs").replaceChildren(...TABS().map(([id, n]) => { const b = el("button", { type: "button", textContent: n, onclick: () => { tab = id; draw(); $(".studio .desk").scrollIntoView({ block: innerWidth < 860 ? "nearest" : "start" }); } }); b.setAttribute("role", "tab"); b.setAttribute("aria-selected", id === tab); return b; }));
+  $("#tabs").replaceChildren(...TABS().map(([id, n]) => { const b = el("button", { type: "button", textContent: n, onclick: () => { calmTricks(S); tab = id; draw(); $(".studio .desk").scrollIntoView({ block: innerWidth < 860 ? "nearest" : "start" }); } }); b.setAttribute("role", "tab"); b.setAttribute("aria-selected", id === tab); return b; }));
   panel.replaceChildren(...PAGES[tab]()); if (tab === "play") paintLog($("#log")); if (tab === "look") swatches();
 }
 
@@ -149,6 +151,11 @@ async function mic(c) {
     (function hear() { if (!ear) return; an.getFloatTimeDomainData(buf); let s = 0; for (const v of buf) s += v * v; const v = Math.sqrt(s / buf.length); room = room ? room + (v - room) * (v > room ? 0.002 : 0.04) : v + 0.001; S.extra.loud = Math.max(S.extra.loud * 0.9, Math.min(1, (20 * Math.log10((v + 0.0005) / (room + 0.0005)) - 8) / 30)); setTimeout(hear, 30); })();   // same sums as the firmware: decibels above the room
   } catch (_) { c.checked = false; toast(t("No microphone, or no permission", "No hay micrófono o no diste permiso")); }
 }
+/** The four signs the ready-made model doesn't know, from where the joints of the hand are. The star learns them the same way. */
+export function fingers(p) {
+  if (!p) return null; const d = (a, b) => Math.hypot(p[a].x - p[b].x, p[a].y - p[b].y, (p[a].z - p[b].z) || 0), palm = d(0, 9) || 1, up = [[8, 6], [12, 10], [16, 14], [20, 18]].map(([tip, mid]) => d(tip, 0) > d(mid, 0) * 1.12), [i, m, r, l] = up, thumb = d(4, 5) / palm;
+  if (d(4, 8) < 0.34 * palm && m && r && l) return P.SIGNS.ok; if (!i && !m && !r && l && thumb > 0.62) return P.SIGNS.call; if (i && m && r && !l) return P.SIGNS.three; if (i && m && r && l && thumb < 0.5) return P.SIGNS.four; return null;
+}
 let cam; const SIGN = { Thumb_Up: EV.like, Thumb_Down: EV.dislike, Open_Palm: EV.palm, Victory: EV.peace, Pointing_Up: EV.one };
 function camOff() { cam?.stream.getTracks().forEach((x) => x.stop()); cam = null; live.cam = false; S.extra.face = null; S.extra.sign = null; const b = $("#camBox"); if (b) b.hidden = true; }
 async function camera(c) {
@@ -168,8 +175,8 @@ async function camera(c) {
     if (video.readyState >= 2) {
       const k = Math.min(video.videoWidth, video.videoHeight); x.drawImage(video, (video.videoWidth - k) / 2, (video.videoHeight - k) / 2, k, k, 0, 0, 320, 320);
       const f = faces.detectForVideo(shot, now).detections.map((d) => d.boundingBox).sort((a, b) => b.width - a.width)[0]; S.extra.face = f ? [-((f.originX + f.width / 2) / 160 - 1), (f.originY + f.height / 2) / 160 - 1] : null;
-      const g = hand.recognizeForVideo(shot, now + 0.1).gestures?.[0]?.[0], ev = g && g.score > 0.6 ? SIGN[g.categoryName] : null; S.extra.sign = ev ?? null;
-      tellMe(ev != null ? { 6: t("thumbs up!", "¡pulgar arriba!"), 7: t("thumbs down", "pulgar abajo"), 8: t("a palm", "una palma"), 9: t("peace", "dedos en V"), 10: t("one finger", "un dedo") }[ev] : f ? t("he sees you", "te está viendo") : t("he's looking for you", "te está buscando"));
+      const seenHand = hand.recognizeForVideo(shot, now + 0.1), g = seenHand.gestures?.[0]?.[0], ev = fingers(seenHand.worldLandmarks?.[0] || seenHand.landmarks?.[0]) ?? (g && g.score > 0.6 ? SIGN[g.categoryName] : null); S.extra.sign = ev ?? null;
+      tellMe(ev != null ? { 6: t("thumbs up!", "¡pulgar arriba!"), 7: t("thumbs down", "pulgar abajo"), 8: t("a palm", "una palma"), 9: t("peace", "dedos en V"), 10: t("one finger", "un dedo"), 20: "OK", 21: t("call me", "llamame"), 22: t("three", "tres"), 23: t("four", "cuatro") }[ev] : f ? t("he sees you", "te está viendo") : t("he's looking for you", "te está buscando"));
     }
     setTimeout(see, 90);
   })();
@@ -188,6 +195,8 @@ function watch() {
 // ── keepsakes ──
 const link = () => { const u = new URL(location.href.split("#")[0].split("?")[0]); u.search = new URLSearchParams({ p: pet.code, n: S.me.name, f: S.me.finish, b: toLink(body) }); u.hash = "/studio"; return String(u); };
 async function copy(x) { try { await navigator.clipboard.writeText(x); } catch (_) { const a = el("textarea", { value: x }); document.body.append(a); a.select(); document.execCommand("copy"); a.remove(); } toast(t("Copied", "Copiado")); }
+/** Eight seconds of him, for a phone. */
+async function film() { if (S.busy) return; if (!S.ok) return toast(t("Filming him needs 3D, and this browser has none", "Para filmarlo hace falta 3D, y este navegador no tiene")); const m = await import("./clip.js"); if (!(await m.able())) return toast(t("This browser can't make films. Try Chrome or Edge.", "Este navegador no puede hacer videos. Probá con Chrome o Edge.")); await m.studio(S, { el, toast }); }
 async function card() {
   await Promise.all([document.fonts.load("900 90px Anybody"), document.fonts.load("24px Martian")]); const w = 1080, h = 1350, c = el("canvas", { width: w, height: h }), x = c.getContext("2d"), wide = (q) => { try { x.fontStretch = q; } catch (_) {} };
   x.fillStyle = "#07080c"; x.fillRect(0, 0, w, h);
@@ -204,13 +213,14 @@ async function usb(lines, wait) {
 }
 
 // ── the booth ──
-let jolt = -9e9, lookX = 0, lookY = 0, moodText = "";
+let hum = 0, jolt = -9e9, lookX = 0, lookY = 0, moodText = "";
 function place(now, w, h, still) {
   const r = S.now.root, q = frameOf(S.now.settings), d = fit(S.camera, w, h, q.w, w < 700 && !still ? q.h + 16 : q.h, q.cx, w < 700 && !still ? q.cy - 7 : q.cy), k = calm() || still ? 0 : 1, m = S.extra.look && now - S.extra.lookT < 1800 ? S.extra.look : [0, 0]; lookX += (m[0] - lookX) * 0.07; lookY += (m[1] - lookY) * 0.07; const j = Math.max(0, 1 - (now - jolt) / 900);
   r.rotation.set(0.08 + (lookY * 0.1) * k, -0.16 + lookX * 0.18 * k + turnY * k, -0.03 + Math.sin(now / 36) * 0.18 * j * k); r.position.set(Math.sin(now / 26) * 4 * j * k, Math.sin(now / 1100) * 0.9 * k, 0); r.scale.setScalar(1); turnY *= 0.95; return d;
 }
 function frame(now) {
-  if (!on) return; requestAnimationFrame(frame); const ms = S.live(now), b = stage.getBoundingClientRect(); if (friend) { friend.pet.update(ms, { motion: [0, 0, 1], temp: 21, battery: 0.6 }); friend.pet.draw(friend.b.screen); }
+  if (!on) return; requestAnimationFrame(frame); if (S.busy) return; const ms = S.live(now), b = stage.getBoundingClientRect(); if (friend) { friend.pet.update(ms, { motion: [0, 0, 1], temp: 21, battery: 0.6 }); friend.pet.draw(friend.b.screen); }
+  if (pet.buzz > 0.3 && now - hum > 90 && navigator.vibrate && navigator.userActivation?.hasBeenActive) { hum = now; navigator.vibrate(60); }      // on a phone, the purr is felt
   watch(); const z = pet.asleep, r = pet.reaction, m = z === 2 ? t("asleep", "durmiendo") : r ? R()[P.REACTIONS[r]] : z ? t("dozing off", "cabeceando") : pet.walking ? t("out for a walk", "caminando") : t("looking around", "mirando por ahí"), s = `${S.me.name}: ${m}`; if (s !== moodText) $("#mood").textContent = moodText = s;
   if (!S.ok) return; if (stage.clientWidth !== W || stage.clientHeight !== H || S.fresh) { W = stage.clientWidth; H = stage.clientHeight; S.fresh = false; S.size(W, H); S.paper(W, H); }
   if (b.bottom < 0) return; place(now, W, H); S.shoot();
@@ -219,7 +229,7 @@ let ready;
 async function setup() {
   S = await getStage(); pet = S.me.pet; onLang(() => draw()); if (S.ok) hands(S, stage, { onTurn: (dx) => (turnY += dx * 0.008) });
   if (!S.ok) { const b = miniStar({ body, size: 360 }); stage.append(b); b.ready.then(() => { S.eyes.className = "eyes"; S.eyes.style.cssText = b.screen.style.cssText; b.screen.replaceWith(S.eyes); }); }
-  $("#roll").onclick = () => become(P.rollCode(seed())); $("#undo").onclick = () => { if (past.length) { pet.code = past.pop(); pet.react(9); keep(); draw(); } }; radio();
+  $("#roll").onclick = () => become(P.rollCode(seed())); $("#filmIt").onclick = film; $("#undo").onclick = () => { if (past.length) { pet.code = past.pop(); pet.react(9); keep(); draw(); } }; radio();
 }
-export async function enter() { await (ready ||= setup()); if (on) return; on = true; draw(); keep(); if (S.ok) { explode(S.star, 0); show(S, S.star); if (S.mine && !plain()) { explode(S.mine, 0); show(S, S.mine); } stage.append(S.canvas); S.fresh = true; if (!plain()) build(S).then(() => { if (on && S.mine) { explode(S.mine, 0); show(S, S.mine); } }).catch((e) => console.warn(e)); } requestAnimationFrame(frame); window.sgStudio = { S, pet, card, get friend() { return friend; } }; }
-export function leave() { on = false; camOff(); if (ear) { ear.stream.getTracks().forEach((x) => x.stop()); ear.ctx.close(); ear = null; live.mic = false; S.extra.loud = 0; } removeEventListener("devicemotion", onMove); Object.assign(S.extra, { motion: null, temp: 21, noise: 0, tilt: [0, 0], walk: false, battery: 0.8, speed: 1 }); live.move = false; }
+export async function enter(rest) { await (ready ||= setup()); const asked = rest && TABS().some(([id]) => id === rest); if (asked) tab = rest; if (on) { if (asked) draw(); return; } on = true; draw(); keep(); if (S.ok) { explode(S.star, 0); show(S, S.star); if (S.mine && !plain()) { explode(S.mine, 0); show(S, S.mine); } stage.append(S.canvas); S.fresh = true; if (!plain()) build(S).then(() => { if (on && S.mine) { explode(S.mine, 0); show(S, S.mine); } }).catch((e) => console.warn(e)); } requestAnimationFrame(frame); window.sgStudio = { S, pet, card, get friend() { return friend; } }; }
+export function leave() { on = false; calmTricks(S); camOff(); if (ear) { ear.stream.getTracks().forEach((x) => x.stop()); ear.ctx.close(); ear = null; live.mic = false; S.extra.loud = 0; } removeEventListener("devicemotion", onMove); Object.assign(S.extra, { motion: null, temp: 21, noise: 0, tilt: [0, 0], walk: false, battery: 0.8, speed: 1 }); live.move = false; }

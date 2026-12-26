@@ -59,8 +59,9 @@ Nothing here needs a phone or a network. Everything happens inside the star.
 | Thumbs down, a V, an open palm, one finger | reads the sign, and each one means something different to him | camera |
 | OK, call me, three fingers, four | winks, throws a party, surprises you, says good night | camera |
 | Turn off the light | opens his pupils wide and gets sleepy, and squints when it comes back | camera |
-| Shake him | gets dizzy, and if you keep going, angry | camera |
-| Poke or stroke his face | flinches, or melts | touch screen |
+| Shake him | gets dizzy | camera |
+| Stroke his face | melts | touch screen |
+| Poke him | winks, laughs or scowls, depending on who he is. Keep going and he gets angry | touch screen |
 | Shout | jumps | microphone |
 | Ignore him | dozes off after half a minute, and then falls asleep | |
 | Bring another star close | they say hello and swap faces | Bluetooth |
@@ -70,6 +71,8 @@ Nothing here needs a phone or a network. Everything happens inside the star.
 | Tilt him, go for a walk | looks where he is falling, counts your steps and throws a party every thousand | [motion sensor, optional](docs/en/extras.md#movement) |
 | Stroke him again, with a motor inside | purrs in your hand | [vibration motor, optional](docs/en/extras.md#purring) |
 | Take him out in the cold | shivers | [temperature sensor, optional](docs/en/extras.md#cold) |
+
+**[See all 28 things he does](https://stargotchi-six.vercel.app/#/studio/all)**, one button each, without having one.
 
 ## He shows you how much he has left
 
@@ -96,6 +99,8 @@ The first time he wakes up, he is born with one of them: 80 palettes, 24 looks f
 <p align="center"><a href="https://stargotchi-six.vercel.app/#/eyes"><img src="media/eyes.gif" width="100%" alt="Forty-five faces turning over like a station board: cat eyes, swirls, star pupils, sunglasses, crowns, halos and more"></a></p>
 
 Don't like the one you got? Browse [all of them](https://stargotchi-six.vercel.app/#/eyes), or mix your own: 14 pupils, 16 patterns, 15 things over the eyes, 15 for the head, 15 mouths, eyebrows, cheeks and any colours you want. That's over a trillion before you touch the colours. His looks and his character fit in a 42-character code you can send to a friend.
+
+**Then film him.** One button on [his page](https://stargotchi-six.vercel.app/#/studio) makes an eight-second vertical video of yours, from blueprint to metal, ready to post. It is made in your browser and nothing is uploaded.
 
 ## The family
 
@@ -193,7 +198,7 @@ Then eight steps:
 </tr>
 </table>
 
-**[Open the manual](https://stargotchi-six.vercel.app/#/build)**, where every drawing moves and turns with your finger, or [read it here](docs/en/build.md).
+**[Open the manual](https://stargotchi-six.vercel.app/#/build)**, where every step is a short film with captions and every drawing turns with your finger, or [read it here](docs/en/build.md).
 
 > [!IMPORTANT]
 > The battery is the one part that asks for care. Before you connect it, check with a multimeter that red goes to plus: the same plug is sold wired both ways round. [How to check](docs/en/build.md#5-give-him-a-heart).
@@ -216,24 +221,24 @@ One program, two stars. The one with the camera is the main one.
 
 ## Try him before you buy anything
 
-The website runs the same program as the star, compiled for the browser. Freeze him, shout at him, shake him, roll the dice.
+The website runs the same program as the star, compiled for the browser. Freeze him, shout at him, shake him, roll the dice, type in his console.
 
 <p align="center"><a href="https://stargotchi-six.vercel.app/#/studio"><img src="media/sandbox.gif" width="840" alt="The sandbox: somebody drags the temperature down and he shivers, shakes him and he gets dizzy, shouts and he jumps, and rolls the dice for new eyes"></a></p>
 
 | Page | What for |
 |---|---|
-| [Build it](https://stargotchi-six.vercel.app/#/build) | the shopping list and the manual of both stars, in 3D |
+| [Build it](https://stargotchi-six.vercel.app/#/build) | the shopping list and the manual of both stars, filmed step by step and in 3D |
 | [Eyes](https://stargotchi-six.vercel.app/#/eyes) | the 30,720 faces, by colour, rarity, number or code |
-| [Your pet](https://stargotchi-six.vercel.app/#/studio) | sandbox, face, character, friends, and sending him over USB |
+| [Your pet](https://stargotchi-six.vercel.app/#/studio) | everything he does with a button for each, face, character, friends, his video, and sending him over USB |
 | [Body](https://stargotchi-six.vercel.app/#/shell) | shapes, drawing, size, engraving and the files to print |
 | [App](https://stargotchi-six.vercel.app/#/app) | link him to your phone, or play without one |
 | [Family](https://stargotchi-six.vercel.app/#/people) | the wall, and the ones somebody built |
-| [Install](https://stargotchi-six.vercel.app/#/install) | put the program in him, check every part, and a live console |
+| [Install](https://stargotchi-six.vercel.app/#/install) | put the program in him, check every part, and a live console. No star yet? Try it on a pretend one |
 
 To run it on your computer, with [Node](https://nodejs.org) installed. There is nothing to build:
 
 ```bash
-git clone https://github.com/tobiager/stargotchi
+git clone --depth 1 https://github.com/tobiager/stargotchi
 cd stargotchi
 npm start
 ```

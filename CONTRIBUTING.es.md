@@ -42,7 +42,7 @@ Antes de mandarlo, corré lo que corresponda a lo que tocaste. El robot corre to
 | algo del sitio o de las guías | `python3 tools/check_site.py` |
 | `core/` | `tools/test.sh`, después `tools/build_web.sh`, y subí `web/stargotchi.wasm` |
 | `web/js/bodies.js` | `node tools/check_bodies.mjs` y `node tools/make_web_star.mjs` |
-| `web/js/steps.js` o `parts.js` | `node tools/make_docs.mjs` |
+| `web/js/steps.js` o `parts.js` | `node tools/make_docs.mjs`, y si un paso ahora se hace distinto, su video: `python3 tools/film.py manual /tmp/films camera/heart` |
 | `community/` | `node tools/make_site.mjs check` |
 | `firmware/` | `firmware/build.sh camera` y `firmware/build.sh amoled` |
 

@@ -36,7 +36,7 @@ function words() {
   $("#pieces").replaceChildren(...PIECES().map(([, , a, b], i) => el("div", { className: "piece" }, el("b", { className: "mono", textContent: `${i + 1} / 6` }), el("h2", { textContent: a }), el("p", { textContent: b }))));
   $("#tags").replaceChildren(...PIECES().map(([, , a]) => el("span", { className: "tag" }, a)));
   $("#leads").innerHTML = `<g id="dims"></g>` + PIECES().map(() => "<path class='lead-line'/><circle r='3.500'/>").join("");
-  $("#pokes").replaceChildren(...POKES().map(([k, a, b]) => el("button", { type: "button", className: "poke", textContent: a, onclick: () => poke(k, b) })));
+  $("#pokes").replaceChildren(...POKES().map(([k, a, b]) => el("button", { type: "button", className: "poke", textContent: a, onclick: () => poke(k, b) })), el("a", { className: "poke all", href: "#/studio/all", textContent: t("Everything he does", "Todo lo que hace") + " →" }));
   $("#rares").replaceChildren(...FX().slice(1).map((n, i) => el("button", { type: "button", className: "poke", textContent: n, onclick: () => { S.extra.walk = false; S.me.pet.fx(i + 1, 5); $("#aliveSay").textContent = t("He does this by himself every few minutes.", "Hace esto solo, cada unos minutos."); } })));
   $("#aliveSay").textContent = t("Touch him, or try one of these.", "Tocalo, o probá con esto.");
   $("#stamp").replaceChildren("STARGOTCHI, REV A", el("br"), t("All in millimetres", "Todo en milímetros"));

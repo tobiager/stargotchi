@@ -146,7 +146,7 @@ int main() {
   { P.begin(defaultDna(), 3); Senses s = calm; run(P, s, 1); s.touch = true; run(P, s, 1.3f); CHECK(P.reaction() == RE_BATTERY, "a finger held still gives '%s'", reactionName(P.reaction())); CHECK(P.touchedAgo() == 0, "he knows he's being touched"); }
   { P.begin(defaultDna(), 3); Senses s = calm; s.hasMotion = true; s.ay = 1; s.az = 0; run(P, s, 2); s.ay = -1; run(P, s, 2.0f); CHECK(P.reaction() == RE_SAD, "upside down gives '%s'", reactionName(P.reaction())); }
   { P.begin(defaultDna(), 3); Senses s = calm; s.light = 0.02f; run(P, s, 27); CHECK(P.dozing(), "in the dark he dozes off sooner"); s.light = 0.8f; run(P, s, 3); CHECK(!P.dozing(), "and the light wakes him"); }
-  for (int g = SIGN_OK; g <= SIGN_FOUR; g++) { P.begin(defaultDna(), 3); run(P, calm, 1); Senses s = calm; s.gesture = g; run(P, s, 0.4f); CHECK(P.reaction() != RE_NOTHING || P.fx(), "sign %d does nothing", g); if (g == SIGN_FOUR) { run(P, calm, 9); CHECK(P.dozing(), "good night means good night"); } }
+  for (int g = SIGN_OK; g <= SIGN_FOUR; g++) { P.begin(defaultDna(), 3); run(P, calm, 1); Senses s = calm; s.gesture = g; run(P, s, 0.4f); CHECK(P.reaction() != RE_NOTHING || P.fx(), "sign %d does nothing", g); if (g == SIGN_FOUR) { run(P, calm, 9); CHECK(P.dozing(), "good night means good night"); P.trigger(EV_TAP); run(P, calm, 6); CHECK(!P.dozing(), "a poke ends the night"); } }
   { P.begin(defaultDna(), 3); P.showCode(123456, 2); run(P, calm, 0.1f); int top, end; P.prepare(466); P.rows(top, end); CHECK(top == 0 && end == 466, "the code takes the whole screen"); run(P, calm, 3); P.prepare(466); P.rows(top, end); CHECK(end < 465, "and goes away"); }
 
   { PowerGuess g; Rng r(5); auto feed = [&](float from, float to, float secs, bool usb) { uint8_t st = 0; for (float t = 0; t < secs; t += 0.5f) st = g.feed(from + (to - from) * t / secs + r.range(-0.008f, 0.008f), 0.5f, usb); return st; };
@@ -163,8 +163,8 @@ int main() {
     CHECK(P.steps.today > 95 && P.steps.today < 125, "a minute at 111 steps a minute counted %u", P.steps.today);
     P.begin(defaultDna(), 3); Rng q(4); for (int i = 0; i < 4000; i++) { Senses s = calm; s.ax = q.range(-0.05f, 0.05f); s.ay = (i / 37) % 9 == 0 ? q.range(-0.4f, 0.4f) : 0; P.update(s, 25); }
     CHECK(P.steps.total < 14, "fidgeting counted %u steps", P.steps.total);
-    P.begin(defaultDna(), 3); P.tune.rareS = 0; bounce(P, 1.85f, 0.32f, 10); P.steps.today = 995; bool party = false; for (int i = 0; i < 12 && !party; i++) { bounce(P, 1.85f, 0.32f, 0.54f); party = P.fx() == FX_STARS || P.reaction() == RE_HAPPY; }
-    CHECK(party, "no party at a thousand steps"); }
+    P.begin(defaultDna(), 3); P.tune.rareS = 0; bounce(P, 1.85f, 0.32f, 10); P.steps.today = 995; bool party = false; for (int i = 0; i < 12 && !party; i++) { bounce(P, 1.85f, 0.32f, 0.54f); party = P.fx() == FX_STARS && P.reaction() == RE_PARTY; }
+    CHECK(party, "a thousand steps should bring both the party and the stars"); }
 
   // ── a sensor that says "not a number": he ignores it, and goes on ──
   { const float bad[3] = {NAN, INFINITY, -INFINITY}; P.begin(defaultDna(), 3); run(P, calm, 1); std::vector<uint32_t> is(120 * 120);
