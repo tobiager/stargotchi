@@ -302,6 +302,7 @@ bool sensors::hasTouch() { return touchDev; }
 bool sensors::hasMic() { return haveMic; }
 float sensors::temp() { return tempNow; }
 float sensors::chip() { return chipNow; }
+bool sensors::wary() { return guess.wary(); }
 
 void sensors::buzz(float v) {
   if (CONFIG_SG_MOTOR_PIN < 0) return;

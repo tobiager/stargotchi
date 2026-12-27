@@ -155,6 +155,15 @@ int main() {
     CHECK(feed(4.0f, 3.7f, 3600, false) == 0, "an hour of use is not a cable"); CHECK(feed(3.79f, 3.79f, 12, false) == 1, "a wall charger lifts the voltage at once"); CHECK(feed(3.79f, 4.19f, 5400, false) == 1, "he's still charging");
     CHECK(feed(4.20f, 4.20f, 900, false) == 2, "and then he's full"); CHECK(feed(4.10f, 4.09f, 20, false) == 0, "unplugged"); CHECK(feed(4.09f, 4.09f, 20, true) == 1, "a computer on the cable is enough");
     CHECK(feed(1, 1, 5, false) == 0, "no battery"); CHECK(PowerGuess::level(3.3f, false) == 0 && PowerGuess::level(4.2f, false) == 1 && PowerGuess::level(3.8f, false) > 0.4f && PowerGuess::level(3.8f, true) < PowerGuess::level(3.8f, false), "how full"); }
+  // he wakes up with the cable already in: no jump to see. rate: volts an hour
+  { auto rests = [&](float from, float rate, float secs, bool usb, float &when) { PowerGuess g; Rng r(8); int n = 0, on = 0; when = -1; for (float t = 0; t < secs; t++) { const uint8_t st = g.feed(from + rate * t / 3600 + 0.03f * expf(-t / 6) * (rate < 0) + r.range(-0.008f, 0.008f), 1, usb); if (st == 1 && when < 0) when = t; n++; on += st == 1 || g.wary(); } return (float)on / n; };
+    float when, q = rests(3.35f, 1.2f, 1200, false, when); CHECK(q > 0.999f && when < 120, "flat and on a wall charger he rests %.2f of the time, sure after %.0f s", q, when);
+    q = rests(3.52f, 0.7f, 1200, false, when); CHECK(q > 0.999f, "nearly flat and on a wall charger he rests %.2f of the time", q);
+    q = rests(3.70f, 0.27f, 3600, false, when); CHECK(q > 0.85f && when > 0 && when < 480, "half full and on a wall charger he notices after %.0f s", when);
+    q = rests(3.50f, -1.2f, 1200, false, when); CHECK(q < 0.12f && when < 0, "nearly flat and off the charger he rests %.2f of the time", q);
+    q = rests(3.80f, -0.2f, 7200, false, when); CHECK(q == 0 && when < 0, "in use he rests %.2f of the time", q);
+    PowerGuess g; Rng r(3); uint8_t st = 0; int on = 0; for (int t = 0; t < 5400; t++) { st = g.feed(3.80f - 0.16f * t / 3600 + (t > 600 ? 0.03f * (1 - expf(-(t - 600) / 150.0f)) : 0) + r.range(-0.008f, 0.008f), 1, false); on += st == 1; }
+    CHECK(st == 0 && on < 900, "a battery that recovers when he dozes off passed for a charger during %d s", on); }
 
   Senses cold = calm; cold.hasTemp = true; cold.tempC = 3; P.begin(defaultDna(), 3); run(P, cold, 0.2f);
   CHECK(P.reaction() == RE_SHIVER, "cold gives '%s'", reactionName(P.reaction()));

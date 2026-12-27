@@ -53,7 +53,7 @@ static void live(void *) {
       pretend.walkMs = pretend.walkMs > ms ? pretend.walkMs - ms : 0;
     }
 
-    const bool rest = cool.feed(s.power, sensors::chip());                 // charging, or hot: see cool.h
+    const bool rest = cool.feed(s.power == 0 && sensors::wary() ? 1 : s.power, sensors::chip());   // charging, perhaps charging, or hot: see cool.h and power.h
     vision::rest(rest); meet::rest(rest);
 
     petLock();
