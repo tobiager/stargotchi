@@ -41,7 +41,7 @@ Archivos: [anillo](../../hardware/stl/amoled_fit.stl) · [frente](../../hardware
 
 1. Imprimí **el anillo**. La placa tiene que entrar sin forzar y sin bailar. El hueco es para la versión **con carcasa**, de 51 mm.
 2. ¿Muy justo o muy flojo? Cambiá la medida de la pantalla en [la página de la carcasa](https://stargotchi-six.vercel.app/#/shell) y bajalo de nuevo.
-3. Imprimí **el frente** y **la tapa** como vienen: el frente apoyado sobre su lado abierto, la tapa acostada. PLA o PETG, 3 paredes, 15% de relleno, sin soportes. Capas de 0,12 mm para el frente, que es lo que se ve, y de 0,2 para la tapa.
+3. Imprimí **el frente** y **la tapa** como vienen: el frente apoyado sobre su lado abierto, la tapa acostada. PETG si podés, porque la placa se calienta y el PLA se ablanda antes. 3 paredes, 15% de relleno, sin soportes. Capas de 0,12 mm para el frente, que es lo que se ve, y de 0,2 para la tapa.
 
 > [!TIP]
 > ¿Lo querés cromado? [Pintá las dos mitades ahora](https://stargotchi-six.vercel.app/#/build/metal), antes de meterle nada. Si lo querés transparente, usá PETG cristal, secalo antes e imprimí lento y caliente: sale esmerilado, no como vidrio.
@@ -71,7 +71,7 @@ Hacé esto primero: si la placa se va a quejar, que sea antes de tener el cuerpo
 
 La batería va en la fichita de atrás de la placa, una MX1.25. Es el único paso donde apurarse puede romper algo.
 
-1. **Revisá la polaridad con un multímetro.** El rojo tiene que ir del lado marcado con **+** en la placa. Hay fichas iguales que vienen cableadas al revés.
+1. **Revisá la polaridad con un multímetro.** El rojo tiene que ir del lado marcado con **+** en la placa. Hay fichas iguales que vienen cableadas al revés. ¿No hay ningún +? Con todo desenchufado, el contacto que pita con la patita GND del cerebro debería ser el negativo.
 2. Enchufá la batería, con el cable USB desconectado.
 3. Apretá el botón de encendido del borde de la placa. Dejale el dedo quieto en la cara: el líquido te muestra cuánta tiene.
 
@@ -117,6 +117,9 @@ Colgalo de la mochila y sacalo a pasear. Estos son los últimos retoques.
 1. Instalá [la app](https://stargotchi-six.vercel.app/#/app) en el teléfono y vinculalo: batería, humor y pasos, y una cara nueva cuando quieras, sin cable.
 2. ¿Está cabeza abajo? Escribí `set rotate 2` en [la consola](https://stargotchi-six.vercel.app/#/install/console). Esta pantalla solo gira media vuelta, así que el puerto va arriba o abajo.
 3. Sacale una foto y [mostráselo a todo el mundo](https://github.com/tobiager/stargotchi/discussions).
+
+> [!WARNING]
+> Cargalo siempre donde lo veas: a la sombra y sobre algo que no se queme, nunca en la mochila, en la cama, de noche ni con más de 30 °C. Colgalo de una mochila, no junto con llaves: una podría entrar por la ranura del USB y llegar a la batería. No es un juguete para chicos chiquitos.
 
 > [!TIP]
 > ¿Querés más? El sensor de movimiento, el ronroneo y el frío están en [el último paso](https://stargotchi-six.vercel.app/#/build/extras).

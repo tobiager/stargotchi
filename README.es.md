@@ -172,7 +172,7 @@ Cinco cosas para comprar. Se enchufan una con otra.
 | [XIAO ESP32S3 Sense, pre-soldered](https://www.seeedstudio.com/Seeed-Studio-XIAO-ESP32S3-Sense-Pre-Soldered-p-6335.html) | el cerebro | USD 21 |
 | [Seeed Round Display for XIAO](https://www.seeedstudio.com/Seeed-Studio-Round-Display-for-XIAO-p-5638.html) | la cara | USD 18 |
 | Cámara OV2640, 24 pines, cable de 75 mm | el ojo | USD 6 |
-| Batería LiPo 3,7 V, 400 mAh, ficha JST 1.25 | el corazón | USD 7 |
+| Batería LiPo 3,7 V, 500 mAh, ficha JST 1.25 | el corazón | USD 7 |
 | El cuerpo impreso en 3D y cuatro tornillos M2 × 8 | | USD 2 |
 
 <sub>En dólares, sin envío ni impuestos, revisado el 25 de diciembre de 2026. ¿No tenés impresora? Mandá los archivos a una casa de impresión 3D.</sub>

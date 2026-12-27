@@ -21,7 +21,7 @@ const camera = () => [
     does: [
       t("Print <b>the ring</b>. The screen has to drop in without force and without rattling.", "Imprimí <b>el anillo</b>. La pantalla tiene que entrar sin forzar y sin bailar."),
       t("Too tight or too loose? Change the screen size on <a href='#/shell'>the body page</a> and download it again.", "¿Muy justo o muy flojo? Cambiá la medida de la pantalla en <a href='#/shell'>la página de la carcasa</a> y bajalo de nuevo."),
-      t("Print <b>the front</b> and <b>the back</b> the way they come: the front stands on its open side, the back lies flat. PLA or PETG, 3 walls, 15% infill, no supports. Use 0.12 mm layers for the front, because all of it shows, and 0.2 for the back.", "Imprimí <b>el frente</b> y <b>la tapa</b> como vienen: el frente apoyado sobre su lado abierto, la tapa acostada. PLA o PETG, 3 paredes, 15% de relleno, sin soportes. Capas de 0,12 mm para el frente, que es lo que se ve, y de 0,2 para la tapa."),
+      t("Print <b>the front</b> and <b>the back</b> the way they come: the front stands on its open side, the back lies flat. PETG if you can, because the board gets warm and PLA softens sooner. 3 walls, 15% infill, no supports. Use 0.12 mm layers for the front, because all of it shows, and 0.2 for the back.", "Imprimí <b>el frente</b> y <b>la tapa</b> como vienen: el frente apoyado sobre su lado abierto, la tapa acostada. PETG si podés, porque la placa se calienta y el PLA se ablanda antes. 3 paredes, 15% de relleno, sin soportes. Capas de 0,12 mm para el frente, que es lo que se ve, y de 0,2 para la tapa."),
     ],
     tip: t("Going for chrome? <a href='#/build/metal'>Paint both halves now</a>, before anything goes inside. For a see-through one use clear PETG, dry it first and print slowly and hot: it comes out frosted, not like glass.", "¿Lo querés cromado? <a href='#/build/metal'>Pintá las dos mitades ahora</a>, antes de meterle nada. Si lo querés transparente, usá PETG cristal, secalo antes e imprimí lento y caliente: sale esmerilado, no como vidrio."),
     link: [t("Bambu Lab's settings for clear PETG", "Los ajustes de Bambu Lab para PETG cristal (en inglés)"), "https://wiki.bambulab.com/en/knowledge-sharing/transparent-petg"],
@@ -67,9 +67,9 @@ const camera = () => [
     lead: t("The battery plugs into the small white socket on the back of the screen. This is the only step where hurrying can break something.", "La batería va en la fichita blanca de atrás de la pantalla. Es el único paso donde apurarse puede romper algo."),
     scene: { show: ["screen", "brain", "sense", "camera", "ribbon", "battery"], from: { battery: [0, -6, -30] }, hot: ["battery"], turn: [0.42, HALF - 0.66, 0], box: [98, 84, 0, 4] },
     does: [
-      t("<b>Check the polarity with a multimeter.</b> Red must go to the side marked <b>+</b> on the board. Plugs that look the same are sold wired both ways.", "<b>Revisá la polaridad con un multímetro.</b> El rojo tiene que ir del lado marcado con <b>+</b> en la placa. Hay fichas iguales que vienen cableadas al revés."),
+      t("<b>Check the polarity with a multimeter.</b> Red must go to the side marked <b>+</b> on the board. Plugs that look the same are sold wired both ways. No + there? With everything unplugged, the contact that beeps against the brain’s GND pin should be the negative one.", "<b>Revisá la polaridad con un multímetro.</b> El rojo tiene que ir del lado marcado con <b>+</b> en la placa. Hay fichas iguales que vienen cableadas al revés. ¿No hay ningún +? Con todo desenchufado, el contacto que pita con la patita GND del cerebro debería ser el negativo."),
       t("With the power switch off, plug the battery in.", "Con el interruptor apagado, enchufá la batería."),
-      t("Switch on and unplug the USB cable. He should stay awake.", "Prendé y desenchufá el USB. Tiene que seguir despierto."),
+      t("Switch on and unplug the USB cable. He should stay awake. Then switch off and unplug the battery until he is in his body: hot glue comes first.", "Prendé y desenchufá el USB. Tiene que seguir despierto. Después apagalo y desenchufá la batería hasta que esté en el cuerpo: antes va el pegamento caliente."),
     ],
     care: t("A lithium battery is not a toy. Never pierce, crush or short it, and stop using it if it swells or gets hot. If red is on the wrong side, don't plug it in: ask the shop for one with the right polarity.", "Una batería de litio no es un juguete. No la pinches, aplastes ni pongas en corto, y dejá de usarla si se hincha o se calienta. Si el rojo quedó del lado equivocado, no la enchufes: pedí una con la polaridad correcta."),
   },
@@ -89,7 +89,7 @@ const camera = () => [
     lead: t("The back has a thin lip that finds its place inside the front. If you have to force it, something is in the way.", "La tapa tiene un bordecito fino que encaja dentro del frente. Si hay que forzarla, algo está molestando."),
     scene: { show: ["front", "screen", "brain", "sense", "camera", "ribbon", "battery", "back", "screws"], from: { back: [0, 0, -40], battery: [0, 0, -22], screws: [0, 0, -66] }, hot: ["back", "screws"], turn: [0.42, HALF - 0.7, 0], box: [138, 108, 0, 4] },
     does: [
-      t("Turn the power switch on: once he is closed you can't reach it. He sleeps by himself to save battery.", "Dejá el interruptor prendido: una vez cerrado no lo alcanzás. Se duerme solo para cuidar la batería."),
+      t("Plug the battery in again, the same way round, and turn the power switch on: once he is closed you can't reach it. He sleeps by himself to save battery.", "Volvé a enchufar la batería, del mismo lado, y dejá el interruptor prendido: una vez cerrado no lo alcanzás. Se duerme solo para cuidar la batería."),
       t("Rest the battery on the foam, close the back and check that no cable is pinched.", "Apoyá la batería sobre la espuma, cerrá la tapa y fijate que no quede ningún cable apretado."),
       t("Drive the four M2 × 8 screws in gently. They cut their own thread, so stop as soon as they feel firm.", "Poné los cuatro tornillos M2 × 8 con suavidad. Hacen su propia rosca: frená apenas los sientas firmes."),
     ],
@@ -104,6 +104,7 @@ const camera = () => [
       t("Is he looking sideways? Type <code>set rotate 1</code> in <a href='#/install/console'>the console</a>. Or 2, or 3.", "¿Mira de costado? Escribí <code>set rotate 1</code> en <a href='#/install/console'>la consola</a>. O 2, o 3."),
       t("Take a photo and <a href='https://github.com/tobiager/stargotchi/discussions'>show him to everybody</a>.", "Sacale una foto y <a href='https://github.com/tobiager/stargotchi/discussions'>mostráselo a todo el mundo</a>."),
     ],
+    care: t("Charge him where you can see him, every time: in the shade, on something that doesn’t burn, never in a bag, in bed, overnight or on a day over 30 °C. Hang him from a bag, not together with keys: one could get in through the USB opening and reach the battery. He is not a toy for small children.", "Cargalo siempre donde lo veas: a la sombra y sobre algo que no se queme, nunca en la mochila, en la cama, de noche ni con más de 30 °C. Colgalo de una mochila, no junto con llaves: una podría entrar por la ranura del USB y llegar a la batería. No es un juguete para chicos chiquitos."),
     tip: t("Want more? A motion sensor, a purr and a sense of cold are <a href='#/build/extras'>the last step</a>.", "¿Querés más? El sensor de movimiento, el ronroneo y el frío están en <a href='#/build/extras'>el último paso</a>."),
   },
   {

@@ -17,7 +17,7 @@ Cinco cosas. Los precios están en dólares, sin envío, revisados el 25 de dici
 | [XIAO ESP32S3 Sense, pre-soldered (con patitas)](https://www.seeedstudio.com/Seeed-Studio-XIAO-ESP32S3-Sense-Pre-Soldered-p-6335.html) | $20.99 | “Sense” es la que trae cámara y micrófono. “Pre-soldered” ya tiene las patitas: sin eso habría que soldar 14. |
 | [Seeed Round Display for XIAO](https://www.seeedstudio.com/Seeed-Studio-Round-Display-for-XIAO-p-5638.html) | $18 | Pantalla, táctil, cargador de batería e interruptor en un disco de 39 mm. |
 | Cámara OV2640, 24 pines, cable de 75 mm | ~$6 | La cámara que trae la placa tiene un cable muy corto para llegar a la punta de arriba. También sirve una OV3660 con el mismo cable. Buscá `OV2640 24 pin 75mm ESP32`. |
-| Batería LiPo 3,7 V, 400 mAh, ficha JST 1.25 | ~$7 | Con plaquita de protección. Hasta 35 × 25 × 6 mm. Buscá `LiPo 3.7V 400mAh 502535 JST 1.25`. |
+| Batería LiPo 3,7 V, 500 mAh, ficha JST 1.25 | ~$7 | Con plaquita de protección, de hasta 35 × 25 × 6 mm. No menos de 500 mAh, y que admita carga a 1C: la pantalla la carga a unos 485 mA. Buscá `LiPo 3.7V 500mAh 602535 JST 1.25`. |
 | El cuerpo impreso y cuatro tornillos M2 × 8 | ~$2 | 27 cm³ de plástico, menos con 15% de relleno. ¿No tenés impresora? Mandá los archivos a una casa de impresión 3D. |
 | **Total** | **~$54** | sin envío ni impuestos |
 
@@ -44,7 +44,7 @@ Archivos: [anillo](../../hardware/stl/camera_fit.stl) · [frente](../../hardware
 
 1. Imprimí **el anillo**. La pantalla tiene que entrar sin forzar y sin bailar.
 2. ¿Muy justo o muy flojo? Cambiá la medida de la pantalla en [la página de la carcasa](https://stargotchi-six.vercel.app/#/shell) y bajalo de nuevo.
-3. Imprimí **el frente** y **la tapa** como vienen: el frente apoyado sobre su lado abierto, la tapa acostada. PLA o PETG, 3 paredes, 15% de relleno, sin soportes. Capas de 0,12 mm para el frente, que es lo que se ve, y de 0,2 para la tapa.
+3. Imprimí **el frente** y **la tapa** como vienen: el frente apoyado sobre su lado abierto, la tapa acostada. PETG si podés, porque la placa se calienta y el PLA se ablanda antes. 3 paredes, 15% de relleno, sin soportes. Capas de 0,12 mm para el frente, que es lo que se ve, y de 0,2 para la tapa.
 
 > [!TIP]
 > ¿Lo querés cromado? [Pintá las dos mitades ahora](https://stargotchi-six.vercel.app/#/build/metal), antes de meterle nada. Si lo querés transparente, usá PETG cristal, secalo antes e imprimí lento y caliente: sale esmerilado, no como vidrio.
@@ -109,9 +109,9 @@ Antes de cerrar nada, asegurate de que esté vivo. Esta es la parte linda.
 
 La batería va en la fichita blanca de atrás de la pantalla. Es el único paso donde apurarse puede romper algo.
 
-1. **Revisá la polaridad con un multímetro.** El rojo tiene que ir del lado marcado con **+** en la placa. Hay fichas iguales que vienen cableadas al revés.
+1. **Revisá la polaridad con un multímetro.** El rojo tiene que ir del lado marcado con **+** en la placa. Hay fichas iguales que vienen cableadas al revés. ¿No hay ningún +? Con todo desenchufado, el contacto que pita con la patita GND del cerebro debería ser el negativo.
 2. Con el interruptor apagado, enchufá la batería.
-3. Prendé y desenchufá el USB. Tiene que seguir despierto.
+3. Prendé y desenchufá el USB. Tiene que seguir despierto. Después apagalo y desenchufá la batería hasta que esté en el cuerpo: antes va el pegamento caliente.
 
 > [!WARNING]
 > Una batería de litio no es un juguete. No la pinches, aplastes ni pongas en corto, y dejá de usarla si se hincha o se calienta. Si el rojo quedó del lado equivocado, no la enchufes: pedí una con la polaridad correcta.
@@ -139,7 +139,7 @@ Apoyá la mitad de adelante boca abajo sobre algo blando y trabajá desde atrás
 
 La tapa tiene un bordecito fino que encaja dentro del frente. Si hay que forzarla, algo está molestando.
 
-1. Dejá el interruptor prendido: una vez cerrado no lo alcanzás. Se duerme solo para cuidar la batería.
+1. Volvé a enchufar la batería, del mismo lado, y dejá el interruptor prendido: una vez cerrado no lo alcanzás. Se duerme solo para cuidar la batería.
 2. Apoyá la batería sobre la espuma, cerrá la tapa y fijate que no quede ningún cable apretado.
 3. Poné los cuatro tornillos M2 × 8 con suavidad. Hacen su propia rosca: frená apenas los sientas firmes.
 
@@ -157,6 +157,9 @@ Colgalo de la mochila y sacalo a pasear. Estos son los últimos retoques.
 1. Instalá [la app](https://stargotchi-six.vercel.app/#/app) en el teléfono y vinculalo: batería, humor y pasos, y una cara nueva cuando quieras, sin cable.
 2. ¿Mira de costado? Escribí `set rotate 1` en [la consola](https://stargotchi-six.vercel.app/#/install/console). O 2, o 3.
 3. Sacale una foto y [mostráselo a todo el mundo](https://github.com/tobiager/stargotchi/discussions).
+
+> [!WARNING]
+> Cargalo siempre donde lo veas: a la sombra y sobre algo que no se queme, nunca en la mochila, en la cama, de noche ni con más de 30 °C. Colgalo de una mochila, no junto con llaves: una podría entrar por la ranura del USB y llegar a la batería. No es un juguete para chicos chiquitos.
 
 > [!TIP]
 > ¿Querés más? El sensor de movimiento, el ronroneo y el frío están en [el último paso](https://stargotchi-six.vercel.app/#/build/extras).

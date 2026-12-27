@@ -20,7 +20,7 @@ const PIECES = () => [
   ["screen", "screen", t("The face", "La cara"), t("A round touch screen. Tap him, stroke him, poke him in the eye.", "Una pantalla redonda y táctil. Tocalo, acaricialo, metele el dedo en el ojo."), [0, 19, 0]],
   ["brain", "brain", t("The brain", "El cerebro"), t("A board the size of a stamp. It clicks onto the back of the screen.", "Una placa del tamaño de una estampilla. Se enchufa atrás de la pantalla."), [0, -10, 0]],
   ["camera", "camera", t("The eye", "El ojo"), t("Finds your face and reads five hand signs. The pictures never leave the chip.", "Encuentra tu cara y lee cinco señas con la mano. Las imágenes nunca salen del chip."), [0, 4, 3]],
-  ["battery", "battery", t("The heart", "El corazón"), t("A 400 mAh battery that charges through the USB-C port.", "Una batería de 400 mAh que se carga por el puerto USB-C."), [-4, -12, 0]],
+  ["battery", "battery", t("The heart", "El corazón"), t("A 500 mAh battery that charges through the USB-C port.", "Una batería de 500 mAh que se carga por el puerto USB-C."), [-4, -12, 0]],
   ["back", null, t("Your name", "Tu nombre"), t("The back closes with four screws, and carries whatever you want to engrave.", "La tapa cierra con cuatro tornillos y lleva grabado lo que quieras."), [33, 11, -4]],
 ];
 const POKES = () => [

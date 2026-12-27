@@ -41,7 +41,7 @@ Files: [ring](../../hardware/stl/amoled_fit.stl) · [front](../../hardware/stl/a
 
 1. Print **the ring**. The board has to drop in without force and without rattling. The pocket is made for the version **with case**, 51 mm across.
 2. Too tight or too loose? Change the screen size on [the body page](https://stargotchi-six.vercel.app/#/shell) and download it again.
-3. Print **the front** and **the back** the way they come: the front stands on its open side, the back lies flat. PLA or PETG, 3 walls, 15% infill, no supports. Use 0.12 mm layers for the front, because all of it shows, and 0.2 for the back.
+3. Print **the front** and **the back** the way they come: the front stands on its open side, the back lies flat. PETG if you can, because the board gets warm and PLA softens sooner. 3 walls, 15% infill, no supports. Use 0.12 mm layers for the front, because all of it shows, and 0.2 for the back.
 
 > [!TIP]
 > Going for chrome? [Paint both halves now](https://stargotchi-six.vercel.app/#/build/metal), before anything goes inside. For a see-through one use clear PETG, dry it first and print slowly and hot: it comes out frosted, not like glass.
@@ -71,7 +71,7 @@ Do this first: if the board is going to complain, let it be before the body is a
 
 The battery plugs into the small socket on the back of the board, an MX1.25. This is the only step where hurrying can break something.
 
-1. **Check the polarity with a multimeter.** Red must go to the side marked **+** on the board. Plugs that look the same are sold wired both ways.
+1. **Check the polarity with a multimeter.** Red must go to the side marked **+** on the board. Plugs that look the same are sold wired both ways. No + there? With everything unplugged, the contact that beeps against the brain’s GND pin should be the negative one.
 2. Plug the battery in, with the USB cable out.
 3. Press the power button on the edge of the board. Hold your finger still on his face: the liquid shows how much he has.
 
@@ -117,6 +117,9 @@ Hang him from your bag and take him out. These are the finishing touches.
 1. Install [the app](https://stargotchi-six.vercel.app/#/app) on your phone and link him: battery, mood and steps, and a new face whenever you like, without a cable.
 2. Is he upside down? Type `set rotate 2` in [the console](https://stargotchi-six.vercel.app/#/install/console). This screen only turns half way, so the port goes at the top or at the bottom.
 3. Take a photo and [show him to everybody](https://github.com/tobiager/stargotchi/discussions).
+
+> [!WARNING]
+> Charge him where you can see him, every time: in the shade, on something that doesn’t burn, never in a bag, in bed, overnight or on a day over 30 °C. Hang him from a bag, not together with keys: one could get in through the USB opening and reach the battery. He is not a toy for small children.
 
 > [!TIP]
 > Want more? A motion sensor, a purr and a sense of cold are [the last step](https://stargotchi-six.vercel.app/#/build/extras).

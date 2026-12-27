@@ -17,7 +17,7 @@ Five things. The prices are in US dollars, without shipping, and checked on 25 D
 | [XIAO ESP32S3 Sense, pre-soldered](https://www.seeedstudio.com/Seeed-Studio-XIAO-ESP32S3-Sense-Pre-Soldered-p-6335.html) | $20.99 | “Sense” is the one with camera and microphone. “Pre-soldered” has the pins on: without them you would have to solder 14. |
 | [Seeed Round Display for XIAO](https://www.seeedstudio.com/Seeed-Studio-Round-Display-for-XIAO-p-5638.html) | $18 | Screen, touch, battery charger and on/off switch on one 39 mm disc. |
 | OV2640 camera, 24 pins, 75 mm cable | ~$6 | The camera that comes with the board is on a cable too short to reach the top of the star. An OV3660 with the same cable works too. Search for `OV2640 24 pin 75mm ESP32`. |
-| LiPo battery 3.7 V, 400 mAh, JST 1.25 plug | ~$7 | With protection board. Up to 35 × 25 × 6 mm. Search for `LiPo 3.7V 400mAh 502535 JST 1.25`. |
+| LiPo battery 3.7 V, 500 mAh, JST 1.25 plug | ~$7 | With protection board, up to 35 × 25 × 6 mm. No smaller than 500 mAh, and rated to charge at 1C: the screen charges it at about 485 mA. Search for `LiPo 3.7V 500mAh 602535 JST 1.25`. |
 | The body, printed, and four M2 × 8 screws | ~$2 | 27 cm³ of plastic, less with 15% infill. No printer? Send the files to a print shop or a makerspace. |
 | **Total** | **~$54** | without shipping or taxes |
 
@@ -44,7 +44,7 @@ Files: [ring](../../hardware/stl/camera_fit.stl) · [front](../../hardware/stl/c
 
 1. Print **the ring**. The screen has to drop in without force and without rattling.
 2. Too tight or too loose? Change the screen size on [the body page](https://stargotchi-six.vercel.app/#/shell) and download it again.
-3. Print **the front** and **the back** the way they come: the front stands on its open side, the back lies flat. PLA or PETG, 3 walls, 15% infill, no supports. Use 0.12 mm layers for the front, because all of it shows, and 0.2 for the back.
+3. Print **the front** and **the back** the way they come: the front stands on its open side, the back lies flat. PETG if you can, because the board gets warm and PLA softens sooner. 3 walls, 15% infill, no supports. Use 0.12 mm layers for the front, because all of it shows, and 0.2 for the back.
 
 > [!TIP]
 > Going for chrome? [Paint both halves now](https://stargotchi-six.vercel.app/#/build/metal), before anything goes inside. For a see-through one use clear PETG, dry it first and print slowly and hot: it comes out frosted, not like glass.
@@ -109,9 +109,9 @@ Before closing anything, make sure he is alive. This is the good part.
 
 The battery plugs into the small white socket on the back of the screen. This is the only step where hurrying can break something.
 
-1. **Check the polarity with a multimeter.** Red must go to the side marked **+** on the board. Plugs that look the same are sold wired both ways.
+1. **Check the polarity with a multimeter.** Red must go to the side marked **+** on the board. Plugs that look the same are sold wired both ways. No + there? With everything unplugged, the contact that beeps against the brain’s GND pin should be the negative one.
 2. With the power switch off, plug the battery in.
-3. Switch on and unplug the USB cable. He should stay awake.
+3. Switch on and unplug the USB cable. He should stay awake. Then switch off and unplug the battery until he is in his body: hot glue comes first.
 
 > [!WARNING]
 > A lithium battery is not a toy. Never pierce, crush or short it, and stop using it if it swells or gets hot. If red is on the wrong side, don't plug it in: ask the shop for one with the right polarity.
@@ -139,7 +139,7 @@ Lay the front half face down on something soft and work from behind.
 
 The back has a thin lip that finds its place inside the front. If you have to force it, something is in the way.
 
-1. Turn the power switch on: once he is closed you can't reach it. He sleeps by himself to save battery.
+1. Plug the battery in again, the same way round, and turn the power switch on: once he is closed you can't reach it. He sleeps by himself to save battery.
 2. Rest the battery on the foam, close the back and check that no cable is pinched.
 3. Drive the four M2 × 8 screws in gently. They cut their own thread, so stop as soon as they feel firm.
 
@@ -157,6 +157,9 @@ Hang him from your bag and take him out. These are the finishing touches.
 1. Install [the app](https://stargotchi-six.vercel.app/#/app) on your phone and link him: battery, mood and steps, and a new face whenever you like, without a cable.
 2. Is he looking sideways? Type `set rotate 1` in [the console](https://stargotchi-six.vercel.app/#/install/console). Or 2, or 3.
 3. Take a photo and [show him to everybody](https://github.com/tobiager/stargotchi/discussions).
+
+> [!WARNING]
+> Charge him where you can see him, every time: in the shade, on something that doesn’t burn, never in a bag, in bed, overnight or on a day over 30 °C. Hang him from a bag, not together with keys: one could get in through the USB opening and reach the battery. He is not a toy for small children.
 
 > [!TIP]
 > Want more? A motion sensor, a purr and a sense of cold are [the last step](https://stargotchi-six.vercel.app/#/build/extras).
