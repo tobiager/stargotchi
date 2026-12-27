@@ -24,7 +24,7 @@ export async function star(canvas) {
   const born = (code, say) => { pet.code = code; pet.react(4); say(`OK dna ${pet.code}`); }, level = () => fake.battery ?? 0.82;
   const run = (line, say) => {
     const [, cmd = "", arg = ""] = line.trim().match(/^(\S+)\s*(.*)$/) || [], c = cmd.toLowerCase(), a = arg.toLowerCase(); if (!c) return;
-    if (c === "status") say(`STARGOTCHI pretend camera\nname     ${name}\ndna      ${pet.code}\ndoing    ${P.REACTIONS[pet.reaction]}${pet.asleep ? " (asleep)" : ""}\nfriends  0\nsteps    ${pet.steps}\nbattery  ${Math.round(level() * 100)}%${fake.power ? " charging" : ""}\ncamera   ${on.camera === "on" ? "looking" : "off"}\nmeet     ${on.meet}\nmotor    ${on.motor}\nset      ${Object.entries(set).map(([k, v]) => k + " " + v).join("  ")}`);
+    if (c === "status") say(`STARGOTCHI pretend camera\nname     ${name}\ndna      ${pet.code}\ndoing    ${P.REACTIONS[pet.reaction]}${pet.asleep ? " (asleep)" : ""}\nfriends  0\nsteps    ${pet.steps}\nbattery  ${Math.round(level() * 100)}%${fake.power ? " charging" : ""}\ncamera   ${on.camera !== "on" ? "paused" : fake.power ? "resting while he charges or cools down" : "looking"}\nmeet     ${on.meet}\nmotor    ${on.motor}\nset      ${Object.entries(set).map(([k, v]) => k + " " + v).join("  ")}`);
     else if (c === "roll") born(P.rollCode((Math.random() * 2 ** 32) >>> 0), say);
     else if (c === "dna") { if (!arg) say(pet.code); else { const ok = P.valid(arg.replace(/\s/g, "")); ok ? born(ok, say) : say("ERR that code has a typo in it"); } }
     else if (c === "name" && arg) say(`OK name ${(name = arg.replace(/["\\]/g, "'").slice(0, 16))}`);

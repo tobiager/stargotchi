@@ -7,6 +7,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
+#include "stargotchi/cool.h"
 
 #include <math.h>
 
@@ -21,6 +22,7 @@ bool vision::begin() { return false; }
 Seen vision::latest() { return {false, 0, 0, sg::EV_COUNT}; }
 bool vision::takeShake() { return false; }
 void vision::pace(bool) {}
+void vision::rest(bool) {}
 const char *vision::state() { return "none on this build"; }
 #endif
 
@@ -32,7 +34,7 @@ static uint32_t dnaId(const sg::Dna &d) {
 }
 
 static void live(void *) {
-  sg::Senses s;
+  sg::Senses s; sg::Cool cool;
   int64_t last = esp_timer_get_time();
   for (;;) {
     const int64_t now = esp_timer_get_time();
@@ -50,6 +52,9 @@ static void live(void *) {
       static float t = 0; t += ms * 0.001f; s.hasMotion = true; s.ax = 0; s.ay = 1 + 0.32f * sinf(6.2832f * 1.85f * t); s.az = 0;
       pretend.walkMs = pretend.walkMs > ms ? pretend.walkMs - ms : 0;
     }
+
+    const bool rest = cool.feed(s.power, sensors::chip());                 // charging, or hot: see cool.h
+    vision::rest(rest); meet::rest(rest);
 
     petLock();
     if (pretend.demo) {                                                    // everything he can do, one after another
@@ -70,9 +75,9 @@ static void live(void *) {
 
     if (walked < cfg.steps || walked >= cfg.steps + 200) { cfg.steps = walked; store::save(); }        // now and then, so flash memory lasts
     sensors::buzz(buzz);
-    display::brightness(asleep ? 0.08f : dozing ? 0.35f : 1);
+    display::brightness(asleep ? 0.08f : dozing ? 0.35f : rest ? 0.45f : 1);
     vision::pace(dozing);
-    const int target = asleep ? 100 : dozing ? 60 : 32;                    // slower frames while he sleeps save battery
+    const int target = asleep ? 100 : dozing ? 60 : rest ? 50 : 32;        // slower frames while he sleeps save battery, and while he charges, heat
     const int used = (esp_timer_get_time() - now) / 1000;
     vTaskDelay(pdMS_TO_TICKS(used < target - 1 ? target - used : 1));
   }

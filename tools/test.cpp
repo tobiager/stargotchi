@@ -1,4 +1,5 @@
 // Tests for the engine. Run them with tools/test.sh
+#include "stargotchi/cool.h"
 #include "stargotchi/pet.h"
 #include "stargotchi/power.h"
 #include "stargotchi/shake.h"
@@ -149,6 +150,7 @@ int main() {
   for (int g = SIGN_OK; g <= SIGN_FOUR; g++) { P.begin(defaultDna(), 3); run(P, calm, 1); Senses s = calm; s.gesture = g; run(P, s, 0.4f); CHECK(P.reaction() != RE_NOTHING || P.fx(), "sign %d does nothing", g); if (g == SIGN_FOUR) { run(P, calm, 9); CHECK(P.dozing(), "good night means good night"); P.trigger(EV_TAP); run(P, calm, 6); CHECK(!P.dozing(), "a poke ends the night"); } }
   { P.begin(defaultDna(), 3); P.showCode(123456, 2); run(P, calm, 0.1f); int top, end; P.prepare(466); P.rows(top, end); CHECK(top == 0 && end == 466, "the code takes the whole screen"); run(P, calm, 3); P.prepare(466); P.rows(top, end); CHECK(end < 465, "and goes away"); }
 
+  { Cool c; CHECK(!c.feed(0, 50), "nothing to rest from"); CHECK(c.feed(1, 50) && !c.hot(), "charging: he rests"); CHECK(!c.feed(2, 50), "full: he wakes up"); CHECK(c.feed(0, 76) && c.feed(0, 70) && c.hot(), "hot, and until he has really cooled down"); CHECK(!c.feed(0, 61), "cool again"); CHECK(!c.feed(0, NAN) && c.feed(1, NAN), "without a thermometer the cable still counts"); }
   { PowerGuess g; Rng r(5); auto feed = [&](float from, float to, float secs, bool usb) { uint8_t st = 0; for (float t = 0; t < secs; t += 0.5f) st = g.feed(from + (to - from) * t / secs + r.range(-0.008f, 0.008f), 0.5f, usb); return st; };
     CHECK(feed(4.0f, 3.7f, 3600, false) == 0, "an hour of use is not a cable"); CHECK(feed(3.79f, 3.79f, 12, false) == 1, "a wall charger lifts the voltage at once"); CHECK(feed(3.79f, 4.19f, 5400, false) == 1, "he's still charging");
     CHECK(feed(4.20f, 4.20f, 900, false) == 2, "and then he's full"); CHECK(feed(4.10f, 4.09f, 20, false) == 0, "unplugged"); CHECK(feed(4.09f, 4.09f, 20, true) == 1, "a computer on the cable is enough");

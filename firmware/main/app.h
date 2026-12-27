@@ -23,8 +23,8 @@ void petUnlock();
 
 namespace store   { void load(); void save(); void factoryReset(); int friends(); bool addFriend(uint32_t id); int owners(); const uint8_t *owner(int i); void addOwner(const uint8_t key[32]); void forgetOwners(); }
 namespace display { void begin(); void show(sg::Pet &p); void brightness(float v); }
-namespace sensors { void begin(); void read(sg::Senses &s, uint32_t ms); void buzz(float v); void report(); void parts(); bool hasMotion(); bool hasTemp(); bool hasTouch(); bool hasMic(); float temp(); }
-namespace meet    { void begin(); void refresh(); bool take(sg::Dna &d); }
+namespace sensors { void begin(); void read(sg::Senses &s, uint32_t ms); void buzz(float v); void report(); void parts(); bool hasMotion(); bool hasTemp(); bool hasTouch(); bool hasMic(); float temp(); float chip(); }
+namespace meet    { void begin(); void refresh(); void rest(bool on); bool take(sg::Dna &d); }
 namespace phone   { void begin(); const void *service(); bool connected(); bool trusted(); bool event(void *gapEvent); }   // over Bluetooth, once he trusts it
 namespace console { void begin(); void run(char *line); void live(); }
-namespace vision  { bool begin(); Seen latest(); bool takeShake(); void pace(bool relaxed); const char *state(); }
+namespace vision  { bool begin(); Seen latest(); bool takeShake(); void pace(bool relaxed); void rest(bool on); const char *state(); }

@@ -17,6 +17,7 @@ static const char *TAG = "meet";
 static QueueHandle_t inbox;
 static uint8_t addrType;
 static bool ready;
+static volatile bool resting;                                            // charging or hot: no whispering, no listening. The phone can still come in
 constexpr int NEAR_DBM = -68;                                            // roughly arm's length
 constexpr int64_t AGAIN_US = 10LL * 60 * 1000000;
 static struct { uint32_t id; int64_t at; } recent[8];
@@ -27,9 +28,10 @@ static void advertise() {
   uint8_t mfg[3 + sg::DNA_BYTES] = {0xFF, 0xFF, 'S'};
   static_assert(2 + sizeof mfg <= 31, "a Bluetooth advertisement holds 31 bytes");
   petLock(); sg::packDna(cfg.dna, mfg + 3); petUnlock();
-  const bool door = cfg.phone && !phone::connected();                    // one phone at a time; the others see him, and that's all
+  const bool door = cfg.phone && !phone::connected(), whisper = cfg.meet && !resting;   // one phone at a time; the others see him, and that's all
+  if (!door && !whisper) return;
   ble_hs_adv_fields f = {};
-  if (cfg.meet) { f.mfg_data = mfg; f.mfg_data_len = sizeof mfg; }        // no flags: he needs all 31 bytes
+  if (whisper) { f.mfg_data = mfg; f.mfg_data_len = sizeof mfg; }        // no flags: he needs all 31 bytes
   else f.flags = BLE_HS_ADV_F_DISC_GEN | BLE_HS_ADV_F_BREDR_UNSUP;
   if (ble_gap_adv_set_fields(&f) != 0) return;
   if (door) {                                                             // a phone that asks gets his name and what he understands
@@ -82,8 +84,8 @@ static void onSync() {
   if (gen && ble_hs_id_set_rnd(a.val) == 0) addrType = BLE_OWN_ADDR_RANDOM;
   else ble_hs_id_infer_auto(0, &addrType);
   ready = true;
-  if (cfg.meet || cfg.phone) advertise();
-  if (cfg.meet) listen();
+  advertise();
+  if (cfg.meet && !resting) listen();
 }
 
 void meet::begin() {
@@ -96,12 +98,14 @@ void meet::begin() {
 void meet::refresh() {
   if (!ready) return;
   ble_gap_adv_stop(); ble_gap_disc_cancel();
-  if (cfg.meet || cfg.phone) advertise();
-  if (cfg.meet) listen();
+  advertise();
+  if (cfg.meet && !resting) listen();
 }
+void meet::rest(bool on) { if (on == resting) return; resting = on; refresh(); }
 bool meet::take(sg::Dna &d) { return inbox && xQueueReceive(inbox, &d, 0) == pdTRUE; }
 #else
 void meet::begin() {}
 void meet::refresh() {}
+void meet::rest(bool) {}
 bool meet::take(sg::Dna &) { return false; }
 #endif

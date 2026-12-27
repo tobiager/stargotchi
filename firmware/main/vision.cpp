@@ -16,7 +16,7 @@
 static const char *TAG = "vision";
 static portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
 static Seen seen = {false, 0, 0, sg::EV_COUNT};
-static volatile bool relaxed;
+static volatile bool relaxed, resting;
 static const char *status = "off";
 static volatile bool shaken;
 
@@ -38,6 +38,17 @@ static void squares(const camera_fb_t *fb, uint8_t out[64]) {
   for (int i = 0; i < 64; i++) out[i] = sum[i] / (n[i] * 4);
 }
 
+static esp_err_t openEye() {
+  camera_config_t c = {};
+  c.pin_pwdn = -1; c.pin_reset = -1; c.pin_xclk = 10; c.pin_sccb_sda = 40; c.pin_sccb_scl = 39;
+  c.pin_d7 = 48; c.pin_d6 = 11; c.pin_d5 = 12; c.pin_d4 = 14; c.pin_d3 = 16; c.pin_d2 = 18; c.pin_d1 = 17; c.pin_d0 = 15;
+  c.pin_vsync = 38; c.pin_href = 47; c.pin_pclk = 13;
+  c.xclk_freq_hz = 20000000; c.ledc_timer = LEDC_TIMER_2; c.ledc_channel = LEDC_CHANNEL_2;
+  c.pixel_format = PIXFORMAT_RGB565; c.frame_size = FRAMESIZE_240X240; c.fb_count = 2; c.fb_location = CAMERA_FB_IN_PSRAM; c.grab_mode = CAMERA_GRAB_LATEST;
+  c.sccb_i2c_port = 1;
+  return esp_camera_init(&c);
+}
+
 static void look(void *) {
   static sg::ShakeEye eye;
   int64_t before = 0;
@@ -45,10 +56,20 @@ static void look(void *) {
   auto *hands = new HandDetect();
   auto *signs = new HandGestureCls();
   int64_t faceAt = 0, handAt = 0;
+  bool eyeOpen = true;                                                    // begin() opened it
   Seen s = {false, 0, 0, sg::EV_COUNT};
   status = "looking";
   for (int n = 0;; n++) {
-    if (!cfg.camera) { portENTER_CRITICAL(&mux); seen = {false, 0, 0, sg::EV_COUNT}; portEXIT_CRITICAL(&mux); status = "paused"; vTaskDelay(pdMS_TO_TICKS(500)); continue; }
+    if (!cfg.camera || resting) {                                         // switched off for real, so it doesn't warm him or eat battery
+      if (eyeOpen) { esp_camera_deinit(); eyeOpen = false; }
+      portENTER_CRITICAL(&mux); seen = {false, 0, 0, sg::EV_COUNT}; portEXIT_CRITICAL(&mux);
+      s = {false, 0, 0, sg::EV_COUNT}; faceAt = handAt = before = 0;
+      status = resting ? "resting while he charges or cools down" : "paused"; vTaskDelay(pdMS_TO_TICKS(500)); continue;
+    }
+    if (!eyeOpen) {
+      if (openEye() != ESP_OK) { status = "not found"; vTaskDelay(pdMS_TO_TICKS(5000)); continue; }
+      eyeOpen = true;
+    }
     status = "looking";
     camera_fb_t *fb = esp_camera_fb_get();
     if (!fb) { vTaskDelay(pdMS_TO_TICKS(100)); continue; }
@@ -86,14 +107,7 @@ static void look(void *) {
 }
 
 bool vision::begin() {
-  camera_config_t c = {};
-  c.pin_pwdn = -1; c.pin_reset = -1; c.pin_xclk = 10; c.pin_sccb_sda = 40; c.pin_sccb_scl = 39;
-  c.pin_d7 = 48; c.pin_d6 = 11; c.pin_d5 = 12; c.pin_d4 = 14; c.pin_d3 = 16; c.pin_d2 = 18; c.pin_d1 = 17; c.pin_d0 = 15;
-  c.pin_vsync = 38; c.pin_href = 47; c.pin_pclk = 13;
-  c.xclk_freq_hz = 20000000; c.ledc_timer = LEDC_TIMER_2; c.ledc_channel = LEDC_CHANNEL_2;
-  c.pixel_format = PIXFORMAT_RGB565; c.frame_size = FRAMESIZE_240X240; c.fb_count = 2; c.fb_location = CAMERA_FB_IN_PSRAM; c.grab_mode = CAMERA_GRAB_LATEST;
-  c.sccb_i2c_port = 1;
-  const esp_err_t e = esp_camera_init(&c);
+  const esp_err_t e = openEye();
   if (e != ESP_OK) { ESP_LOGW(TAG, "no camera (%s), carrying on without it", esp_err_to_name(e)); status = "not found"; return false; }
   status = "starting";
   return xTaskCreatePinnedToCore(look, "vision", 12 * 1024, nullptr, 2, nullptr, 0) == pdPASS;
@@ -101,4 +115,5 @@ bool vision::begin() {
 Seen vision::latest() { portENTER_CRITICAL(&mux); const Seen s = seen; portEXIT_CRITICAL(&mux); return s; }
 bool vision::takeShake() { const bool s = shaken; shaken = false; return s; }
 void vision::pace(bool r) { relaxed = r; }
+void vision::rest(bool on) { resting = on; }
 const char *vision::state() { return status; }

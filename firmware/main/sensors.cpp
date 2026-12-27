@@ -7,6 +7,7 @@
 #include "driver/i2s_pdm.h"
 #include "driver/i2s_std.h"
 #include "driver/ledc.h"
+#include "driver/temperature_sensor.h"
 #include "driver/usb_serial_jtag.h"
 #include "esp_adc/adc_oneshot.h"
 #include "esp_log.h"
@@ -27,6 +28,7 @@ static bool haveDs18, haveMic;
 static float tempNow = NAN, battNow = -1, loudNow, micFloor = 0;
 static float lastMicLevel;
 static uint8_t powerNow;
+static temperature_sensor_handle_t chipSensor; static float chipNow = NAN;    // the one inside the chip
 static sg::PowerGuess guess;
 
 static i2c_master_dev_handle_t find(uint8_t addr, uint32_t hz = 400000) {
@@ -266,6 +268,8 @@ void sensors::begin() {
   haveMic = pdmBegin();
 #endif
   haveBatAdc = adcPin(board::BAT_ADC_GPIO, batCh);
+  const temperature_sensor_config_t hot = TEMPERATURE_SENSOR_CONFIG_DEFAULT(20, 100);
+  if (temperature_sensor_install(&hot, &chipSensor) != ESP_OK || temperature_sensor_enable(chipSensor) != ESP_OK) chipSensor = nullptr;
   if (CONFIG_SG_MOTOR_PIN >= 0) {
     ledc_timer_config_t t = {};
     t.speed_mode = LEDC_LOW_SPEED_MODE; t.duty_resolution = LEDC_TIMER_8_BIT; t.timer_num = LEDC_TIMER_1; t.freq_hz = 20000; t.clk_cfg = LEDC_AUTO_CLK;
@@ -288,6 +292,7 @@ void sensors::read(sg::Senses &s, uint32_t ms) {
     float t;
     if (haveDs18 ? ds18Read(t) : sht ? shtRead(t) : false) tempNow = t + cfg.tempOffset;
     battNow = battery();
+    if (!chipSensor || temperature_sensor_get_celsius(chipSensor, &t) != ESP_OK) chipNow = NAN; else chipNow = t;
   }
   s.hasTemp = !isnan(tempNow); s.tempC = tempNow; s.battery = battNow; s.power = powerNow;
 }
@@ -296,6 +301,7 @@ bool sensors::hasTemp() { return haveDs18 || sht; }
 bool sensors::hasTouch() { return touchDev; }
 bool sensors::hasMic() { return haveMic; }
 float sensors::temp() { return tempNow; }
+float sensors::chip() { return chipNow; }
 
 void sensors::buzz(float v) {
   if (CONFIG_SG_MOTOR_PIN < 0) return;
@@ -328,6 +334,7 @@ void sensors::report() {
   if (haveMic) printf("  level %.4f  room %.4f  loud %.2f", lastMicLevel, micFloor, loudNow);
   printf("\ntemp     %s", haveDs18 ? "DS18B20" : sht ? "SHT4x" : "not found");
   if (!isnan(tempNow)) printf("  %.1f C", tempNow);
+  if (!isnan(chipNow)) printf("\nchip     %.0f C", chipNow);
   printf("\nbattery  ");
   if (battNow >= 0) printf("%d%%%s\n", (int)(battNow * 100 + 0.5f), powerNow == 2 ? "  full, unplug him when you like" : powerNow ? "  charging" : ""); else printf("unknown\n");
   ESP_LOGI(TAG, "done");
