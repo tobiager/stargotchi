@@ -7,6 +7,7 @@ import { miniStar } from "./mini.js";
 import { show } from "./body.js";
 import { PARTS, price, total } from "./parts.js";
 import { gsap, ScrollTrigger, arrivals, balloon } from "./smooth.js";
+import { OUTLINES } from "./outlines.js";
 import { makeWall } from "./wall.js";
 import { FX } from "./fxnames.js";
 import { makeFuel } from "./fuel.js";
@@ -97,7 +98,7 @@ function dims(o) {
   const [ax, ay] = P(s.x0, s.y0 - 9), [bx] = P(s.x1, 0), [cx, cy] = P(s.x0 - 11, s.y0), [, dy] = P(0, s.y1), [ex, ey] = P(s.lit / 2 * 0.72, s.lit / 2 * 0.72), [fx, fy] = P(s.lens[0] - 2.4, s.lens[1] + 2.4), mx = (ax + bx) / 2, my = (cy + dy) / 2, tall = W / H < 0.95, k = tall ? 30 : 74;
   const tick = (x, y, up) => (up ? `M${x - 7} ${y}h14` : `M${x} ${y - 7}v14`);
   const drawing = `<path d="M${mx - (mx - ax) * q} ${ay}H${mx + (bx - mx) * q}${tick(ax, ay)}${tick(bx, ay)}M${cx} ${my + (cy - my) * q}V${my - (my - dy) * q}${tick(cx, cy, 1)}${tick(cx, dy, 1)}"/><path class="thin" d="M${ex} ${ey}l${k * q} ${-k * q}h${k * q}M${fx} ${fy}l${-k * 0.8 * q} ${-k * 0.5 * q}h${-k * q}"/>
-    <text x="${mx}" y="${ay + 24}" text-anchor="middle">${(s.x1 - s.x0).toFixed(1)}</text><text x="${cx - 12}" y="${my}" text-anchor="middle" transform="rotate(-90 ${cx - 12} ${my})">${(s.y1 - s.y0).toFixed(1)}</text><text x="${ex + k * q}" y="${ey - k * q - 9}">⌀ ${s.lit}</text><text x="${fx - k * 0.8 * q}" y="${fy - k * 0.5 * q - 9}" text-anchor="end">${t("camera", "cámara")}</text>`; if (told.dims !== drawing) g.innerHTML = told.dims = drawing;
+    <text x="${mx}" y="${ay + 24}" text-anchor="middle">${OUTLINES.star.size[0].toFixed(1)}</text><text x="${cx - 12}" y="${my}" text-anchor="middle" transform="rotate(-90 ${cx - 12} ${my})">${OUTLINES.star.size[1].toFixed(1)}</text><text x="${ex + k * q}" y="${ey - k * q - 9}">⌀ ${s.lit}</text><text x="${fx - k * 0.8 * q}" y="${fy - k * 0.5 * q - 9}" text-anchor="end">${t("camera", "cámara")}</text>`; if (told.dims !== drawing) g.innerHTML = told.dims = drawing;
 }
 function tags(apart) {
   const show = ease((apart - 0.7) / 0.3), tall = W / H < 0.95, at = active(); if (told.tags === show && !show) return; told.tags = show;

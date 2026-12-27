@@ -8,6 +8,9 @@ Al arrancar busca todos los sensores. Sumá uno, reinicialo, escribí `status` y
 
 **Desconectá la batería y el USB antes de soldar.**
 
+> [!WARNING]
+> En el cuerpo cerrado hay lugar para una sola plaquita, de hasta 13 × 10 × 3 mm, en la punta de arriba y envuelta en cinta de poliimida (Kapton). Las de movimiento y de motor más comunes son más grandes: andan con él abierto sobre la mesa, y todavía no entran adentro. Nunca pongas una plaquita, una soldadura pelada ni una punta de cable entre la batería y las placas. Un cuerpo con lugar para más sería un pull request bienvenido.
+
 ## Movimiento
 
 *Para la estrella con cámara; la AMOLED ya lo trae.* Sin esto igual se marea: cuando lo sacudís, ve moverse toda la habitación. Un módulo **QMI8658** o **MPU6050**, unos USD 4, le suma la inclinación, cuenta tus pasos y hace que note las sacudidas a oscuras.
@@ -31,7 +34,7 @@ Un **módulo** con motorcito de vibración de tres pines, unos USD 2. El módulo
 | GND | GND | pin 2 |
 | IN | D2 | pin 6 (GPIO17) |
 
-Pegalo adentro de la tapa con cinta de espuma. En la estrella con cámara ese pin también es el de la tarjeta de memoria de la pantalla, así que dejá esa ranura vacía. Puede vibrar un instante al encender.
+El módulo común, de unos 20 × 15 × 5 mm, todavía no entra en el cuerpo cerrado. En la estrella con cámara ese pin también es el de la tarjeta de memoria de la pantalla, así que dejá esa ranura vacía. Puede vibrar un instante al encender.
 
 ## Frío
 
@@ -41,7 +44,7 @@ Pegalo adentro de la tapa con cinta de espuma. En la estrella con cámara ese pi
 | Alimentación | 3V3 y GND | pines 3 y 2 del conector |
 | Datos | SDA a D4, SCL a D5 | datos al pin 7 (GPIO18), resistencia entre datos y 3V3 |
 
-Ponelo cerca de los tres agujeritos de la punta del costado, lejos de la batería. Después comparalo con un termómetro y corregí la diferencia con `set tempoffset`.
+Pegalo en la punta de arriba, lejos de la batería. Después comparalo con un termómetro y corregí la diferencia con `set tempoffset`.
 
 ## Ideas que nadie hizo todavía
 

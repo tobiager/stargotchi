@@ -1,7 +1,7 @@
 // The body somebody chose: remembered on this device, sent in links, and built in 3D when a page needs it.
 import { store, t } from "./lang.js";
 import { buildStar, packed, solid } from "./scene.js";
-import { SHAPES, settings, volume } from "./shell.js";
+import { SHAPES, settings, volume, extent } from "./shell.js";
 import { packPath, readPath } from "./bodies.js";
 
 const FRESH = { board: "camera", shape: "star", size: 1, loop: true, camera: true, text: "STARGOTCHI" };
@@ -33,7 +33,7 @@ let made = "", turn = 0;
 /** Puts the chosen body in the scene as S.mine. Returns its measurements, or null if a newer request overtook this one. */
 export async function build(S, step = innerWidth < 860 ? 0.7 : 0.5) {
   const key = JSON.stringify(clean()) + step; if (key === made && S.mine) return S.mine.info; const mine = ++turn, ready = stock() ? await packed(me.shape) : null, d = ready ? null : await ask(["front", "back"], step); if (mine !== turn) return null; const q = settings(clean());
-  const info = ready ? { size: [q.x1 - q.x0, q.y1 - q.y0, 2 * q.h], cm3: [ready.front, ready.back].reduce((a, g) => a + volume({ position: g.attributes.position.array, index: g.index.array }) / 1000, 0) } : { size: d.size, cm3: d.cm3 }; if (!S.ok) return info; made = key;
+  const info = ready ? { size: [...extent(ready.front.attributes.position.array, ready.back.attributes.position.array).slice(0, 2), 2 * q.h], cm3: [ready.front, ready.back].reduce((a, g) => a + volume({ position: g.attributes.position.array, index: g.index.array }) / 1000, 0) } : { size: d.size, cm3: d.cm3 }; if (!S.ok) return info; made = key;
   const geo = ready || Object.fromEntries(["front", "back", "edge"].map((p) => [p, solid(d.out[p])]));
   const shown = S.mine ? S.mine.root.visible : false; if (S.mine) { S.scene.remove(S.mine.root); if (!S.mine.stock) S.mine.root.traverse((o) => o.geometry?.dispose()); }
   S.mine = buildStar({ shell: clean(), geo, finish: S.me.finish, eyes: S.tex }); S.mine.info = info; S.mine.stock = !!ready; S.mine.root.visible = shown; S.scene.add(S.mine.root); return info;

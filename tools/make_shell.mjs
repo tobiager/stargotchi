@@ -1,6 +1,6 @@
 // Writes the printable star.   node tools/make_shell.mjs [out folder] [setting=value ...]
 //   node tools/make_shell.mjs hardware/stl
-//   node tools/make_shell.mjs /tmp/mine board=camera points=6 text=LUNA depth=20.5
+//   node tools/make_shell.mjs /tmp/mine board=camera points=6 text=LUNA depth=31
 import { mkdirSync, writeFileSync } from "node:fs";
 import { settings, makeField, mesh, toSTL, volume } from "../web/js/shell.js";
 // With meshoptimizer installed (npm install) the files come out about ten times smaller.

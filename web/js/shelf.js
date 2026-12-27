@@ -13,9 +13,9 @@ const LOOKS = { star: "chrome", heart: "rose", cat: "prism", ghost: "onyx", bunn
 /** choose(finish): what happens to his own star when somebody picks a body. */
 export function makeShelf(choose) {
   $("#rail").replaceChildren(el("header", {}, el("h2", {}), el("p", { className: "lead" })), ...SHAPES.map((name, i) => {
-    const b = miniStar({ body: name, finish: LOOKS[name], size: 240 }), card = el("article", { className: "card" }), [x0, y0, x1, y1] = OUTLINES[name].box, me = { i, name, b, eyes: b.screen, finish: LOOKS[name], yaw: 0, spin: 0, drawn: 0, pet: new Engine.Pet(Engine.lookCode(FACES[i]), i + 3) }; card.dataset.body = name;
+    const b = miniStar({ body: name, finish: LOOKS[name], size: 240 }), card = el("article", { className: "card" }), me = { i, name, b, eyes: b.screen, finish: LOOKS[name], yaw: 0, spin: 0, drawn: 0, pet: new Engine.Pet(Engine.lookCode(FACES[i]), i + 3) }; card.dataset.body = name;
     const skins = el("div", { className: "skins" }, ...METALS.concat("clear", "sun").map((f) => { const s = el("button", { type: "button", onclick: () => { dress(me, f); [...skins.children].forEach((x) => x.setAttribute("aria-pressed", x === s)); } }); s.style.background = SKIN[f][1]; s.setAttribute("aria-label", skin(f)); s.setAttribute("aria-pressed", f === me.finish); return s; }));
-    card.append(b, el("h3"), el("p", { className: "mono", textContent: `${Math.round(x1 - x0)} × ${Math.round(y1 - y0)} × 26 mm` }), skins, el("button", { type: "button", className: "btn o", onclick: () => { choose(me.finish); Object.assign(body, { shape: name, size: 1, eye: undefined }); saveBody(); location.hash = "#/shell"; } }));
+    card.append(b, el("h3"), el("p", { className: "mono", textContent: `${OUTLINES[name].size.map(Math.round).join(" × ")} mm` }), skins, el("button", { type: "button", className: "btn o", onclick: () => { choose(me.finish); Object.assign(body, { shape: name, size: 1, eye: undefined }); saveBody(); location.hash = "#/shell"; } }));
     b.addEventListener("pointermove", (e) => { const r = b.getBoundingClientRect(); me.aim = [(e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1]; me.aimT = performance.now(); }); cards.push(me); return card;
   }), el("article", { className: "card own" }, el("a", { href: "#/shell" })));
 }

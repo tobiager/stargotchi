@@ -26,7 +26,9 @@ flowchart LR
 
 **Vista.** Los modelos de Espressif buscan la cara más cercana, después una mano, y después qué está haciendo la mano. Todo en el chip.
 
-**La batería.** La placa AMOLED tiene un chip que mide la carga y avisa cuando está el cable. La de la cámara solo da un voltaje, así que el resto lo deduce: un salto de golpe es que lo enchufaron, y una línea quieta arriba de todo es que está lleno. En las dos se llena como un vaso, del rojo al verde, en [`core/src/render.cpp`](../../core/src/render.cpp).
+**La batería.** La placa AMOLED tiene un chip que mide la carga y avisa cuando está el cable. La de la cámara solo da un voltaje, así que el resto lo deduce: un salto de golpe es que lo enchufaron, y una línea quieta arriba de todo es que está lleno. Si se despierta casi sin batería no pudo ver el salto, así que se porta como si estuviera cargando hasta que el voltaje diga otra cosa, y un voltaje que sube minuto tras minuto solo puede ser un cargador: [`power.h`](../../core/include/stargotchi/power.h). En las dos se llena como un vaso, del rojo al verde, en [`core/src/render.cpp`](../../core/src/render.cpp).
+
+**Para no calentarse.** Una batería de litio no se tiene que cargar caliente, y el cerebro está justo delante de ella. Por eso, mientras carga o si el chip pasa los 75 °C, apaga la cámara, deja de buscar otras estrellas y baja el brillo. El teléfono le puede seguir hablando. Vuelve a lo normal cuando está lleno o lo desenchufás. La regla está en [`cool.h`](../../core/include/stargotchi/cool.h). Eso es todo lo que puede hacer un programa: el cargador de la pantalla de la estrella con cámara no tiene cómo sentir la temperatura de la batería, así que nada corta la carga si se calienta de más. Por eso el manual pide entre 5 y 25 °C, y alguien cerca.
 
 **Día y noche.** La imagen de la cámara tiene un brillo promedio. Si sigue oscuro se le agrandan las pupilas y se duerme antes, y entrecierra los ojos cuando vuelve la luz.
 

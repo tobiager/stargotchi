@@ -12,10 +12,13 @@
 import { BODIES, contour, ownBody, polyDist, smin, thin } from "./bodies.js";
 
 export const BOARDS = {
-  camera: { pocket: 39.8, lit: 32.4, depth: 22, usb: 9.5, camera: true },       // lit: the part of the glass that shines
+  // The glass is 43.0 across (its data sheet) and the brain stands on sockets behind it: 19.5 from the glass to the camera's connector.
+  // lit: the part of the glass that shines. usb: from the glass to the middle of the plug. cell: where the battery lies [x, y, width, length, thickness].
+  // plug: half the opening's flat part. brain: half its width, and how far down it reaches. mounts: the brass nuts of the screen. rest: from the glass to the tip of their posts.
+  camera: { pocket: 43.8, lit: 32.4, depth: 29, usb: 15, camera: true, cell: [0, 1, 25, 35, 6], plug: [4.6, 2], brain: [9.6, 21.3], mounts: [[19.1, 0.2], [-15.6, -12.2], [-16.3, 11.4]], rest: 6.8 },
   amoled: { pocket: 51.6, lit: 44, depth: 19, usb: 6, camera: false },
 };
-export const STARS = { star: { reach: 14.6, tip: 7.6 }, flower: { reach: 13, tip: 13, valley: 2.5 } };
+export const STARS = { star: { reach: 13.6, tip: 8 }, flower: { reach: 13, tip: 13, valley: 2.5 } };
 export const SHAPES = [...Object.keys(STARS), ...Object.keys(BODIES)];          // and "own", with a path
 export const DEFAULTS = {
   board: "camera", shape: "star", size: 1, points: 5, reach: 13.6, tip: 8, valley: 8,
@@ -24,7 +27,7 @@ export const DEFAULTS = {
 const RAD = Math.PI / 180, LENS = 4.4;                                           // half the camera, 8.8 mm with air
 export function settings(o = {}) {
   const s = { ...DEFAULTS, ...STARS[o.shape], ...o }, b = BOARDS[s.board];
-  for (const k of ["pocket", "lit", "depth", "usb", "camera"]) if (s[k] == null) s[k] = b[k];
+  for (const k of ["pocket", "lit", "depth", "usb", "camera", "cell", "plug", "brain", "mounts", "rest"]) if (s[k] == null) s[k] = b[k];
   s.gap = 0;
   if (s.metal) { s.pocket += 0.5; s.gap = 0.2; }   // metal comes back 0.3 mm bigger or smaller, and hollow, or it would weigh a quarter of a kilo
   s.window ??= s.pocket - 2.6 - (s.metal ? 0.5 : 0);              // the glass shows whole, held by its last millimetre
@@ -34,14 +37,35 @@ export function settings(o = {}) {
   s.h = (s.depth + s.face + s.wall) / 2;    // half the thickness
   s.zg = s.h - s.face;                      // the front of the glass
   s.post = s.R + 3.4;                       // centre of the screws
-  s.bx = Math.min(s.R - 1.6, 18.2 + s.gap); s.by = 13.2 + s.gap; // half the battery, 35 x 25 mm plus room
+  s.bx = Math.min(s.R - 1.6, (s.cell ? s.cell[2] / 2 + 0.8 : 18.2) + s.gap); s.by = (s.cell ? s.cell[3] / 2 + 1 : 13.2) + s.gap; s.cy = s.cell ? s.cell[1] : 0;   // half the battery plus room, and how high it sits
   const body = s.shape === "own" && s.path?.length > 3 ? ownBody(s.path) : BODIES[s.shape];
   s.soft ??= body ? 5.5 : 7.5;
   if (body) free(s, body); else star(s);
   if (s.points !== 5 && !body) { const P = s.P, k = scale(s); free(s, { f: (x, y) => polyDist(P, x * k, y * k) / k }); }   // other stars keep their arms, but not their screws
+  s.keep = s.cell ? inside(s) : [];
   const xs = s.P.map((p) => p[0]), ys = s.P.map((p) => p[1]);
   s.x0 = Math.min(...xs); s.x1 = Math.max(...xs); s.y0 = Math.min(...ys); s.y1 = Math.max(...ys, s.loop ? s.lug + 5.2 : -99);
   return s;
+}
+/**
+ * What rises from the floor of the back, on the camera star, as plain blocks and rods: [x0, y0, x1, y1, top] or [x, y, radius, top].
+ * A wall between the plug's opening and the battery, a fence around the battery, and three posts that hold the screen by its brass nuts,
+ * so a finger on the glass pushes the back and not the battery.
+ */
+function inside(s) {
+  const [cx, cy, w, l, t] = s.cell, floor = s.wall - s.h, low = floor + t * 0.76, x = cx + w / 2 + 0.5, y0 = cy - l / 2 - 0.5, y1 = cy + l / 2 + 0.8, plug = s.zg - s.usb;
+  /** Blocks from a post to the nearest screw and along both its sides. They stop 2.5 from its middle, where the head goes in, and stay off the battery. */
+  const foot = (a, b) => {
+    const [u, v] = s.screws.reduce((p, q) => (Math.hypot(q[0] - a, q[1] - b) < Math.hypot(p[0] - a, p[1] - b) ? q : p)), up = Math.abs(v - b) > Math.abs(u - a);
+    const along = (p, q, e) => [Math.min(p, q + e * Math.sign(q - p)), Math.max(p, q + e * Math.sign(q - p))], lo = (p, q) => Math.min(p - 1.5, q - 5.5), hi = (p, q) => Math.max(p + 1.5, q + 5.5);
+    const [p, q, c, d] = up ? [a, u, b, v] : [b, v, a, u], list = [[[lo(p, q), hi(p, q)], along(c, d, -2.5)], [[lo(p, q), q - 2.5], along(c, d, 2.5)], [[q + 2.5, hi(p, q)], along(c, d, 2.5)]];
+    return list.map((k) => (up ? k : [k[1], k[0]])).map(([X, Y]) => [a > 0 ? Math.max(X[0], x) : X[0], Y[0], a > 0 ? X[1] : Math.min(X[1], -x), Y[1], -1]).filter((k) => k[2] - k[0] > 1);
+  };
+  return [
+    [-11.5, y0 - 2, 11.5, y0, plug - 4.4], [-5, y0 - 2, 5, y0, plug - 2.6], [-8.6, y0 - 2, -5, y0, plug - 0.2], [5, y0 - 2, 8.6, y0, plug - 0.2],      // the wall: lower under the plug, higher beside it
+    [x, cy - 9, x + 1.6, cy + 9, low], [-x - 1.6, cy - 7, -x, cy + 7, low], [5, y1, 11, y1 + 1.4, low], [-11, y1, -5, y1 + 1.4, low],                  // the fence, open where the wires come out
+    ...s.mounts.filter(([a, b]) => Math.hypot(a, b) + 1.75 < s.R).flatMap(([a, b]) => [[a, b, 2.5, -1], [a, b, 2.2, s.zg - s.rest - 3], [a, b, 1.6, s.zg - s.rest], ...foot(a, b)]),   // the posts, thinner towards the tip, each on a block that ties it to a screw
+  ];
 }
 /** What a small drawing of him needs: the outline as an SVG path, and where things go. */
 export function sketch(o) { const s = settings(o); return { d: "M" + thin(s.P, 0.06).map(([x, y]) => `${+x.toFixed(1)} ${+(-y).toFixed(1)}`).join("L") + "Z", lug: s.loop ? +s.lug.toFixed(1) : 0, lens: s.camera ? s.lens.map((v) => +v.toFixed(1)) : null, r: +(s.window / 2).toFixed(1), box: [s.x0, s.y0, s.x1, s.y1].map((v) => +v.toFixed(1)) }; }
@@ -64,7 +88,7 @@ function free(s, body) {
   s.screws = [[-25, 62], [118, 205], [206, 249], [291, 334]].map(([a, b]) => {
     let best = null, top = -1e9; for (let d = a; d <= b; d += 3) {
       const x = Math.cos(d * RAD) * s.post, y = Math.sin(d * RAD) * s.post;
-      if ((Math.abs(x) < s.bx + 3.4 && Math.abs(y) < s.by + 3.4) || (y < 0 && Math.abs(x) < 9.2) || (s.camera && lensBox(x, y, 0) < 4.6)) continue;
+      if ((Math.abs(x) < s.bx + 3.4 && Math.abs(y - s.cy) < s.by + 3.4) || (y < 0 && Math.abs(x) < 9.2) || (s.camera && lensBox(x, y, 0) < 4.6)) continue;
       const v = Math.min(-art(x, y), near + 1) - Math.abs(d - (a + b) / 2) * 0.012; if (v > top) { top = v; best = [x, y]; }
     } return best; }).filter(Boolean);
   const core = (x, y) => { let d = Math.hypot(x, y) - s.Rv; for (const q of s.screws) d = Math.min(d, Math.hypot(x - q[0], y - q[1]) - near); return s.camera ? Math.min(d, lensBox(x, y, 3.8)) : d; };
@@ -173,19 +197,22 @@ export function makeField(s) {
     if (s.loop) f = smin(f, Math.hypot(c.loop, z - 1.2) - 1.75, 1.6);                 // the loop for the key ring is all in this half
     return f;
   };
+  /** The brain sits towards the plug, and its corners reach a little past the round pocket. */
+  const nook = (c, z) => (s.brain ? Math.max(Math.abs(c.x) - s.brain[0], -c.y - s.brain[1], c.y, zu - 5 - z, z - zu - 7.5) : 1e9);
+  const keep = (c, z) => { let f = 1e9; for (const q of s.keep) f = Math.min(f, q.length > 4 ? Math.max(q[0] - c.x, c.x - q[2], q[1] - c.y, c.y - q[3], z - q[4]) : Math.max(Math.hypot(c.x - q[0], c.y - q[1]) - q[2], z - q[3])); return Math.max(f, s.wall - 0.4 - h - z); };
   const hollow = (c, z) => Math.min(pill(c.d, z) + s.wall, Math.max(c.R - s.R, -z - h + s.wall),
-    Math.max(Math.abs(c.x) - s.bx, Math.abs(c.y) - s.by, -z - h + s.wall));           // room for the battery's corners
+    Math.max(Math.abs(c.x) - s.bx, Math.abs(c.y - s.cy) - s.by, -z - h + s.wall), nook(c, z));           // room for the battery's corners
   const cuts = (c, z) => {
     let f = Math.max(c.R - wr - s.trim - Math.max(0, z - h + 0.7) * 0.8, s.zg - 3 - z);   // window
     if (s.camera) f = Math.min(f, Math.max(c.cam - 3.5 - Math.max(0, z - h + 1), -z + h - 7));
     f = Math.min(f, Math.max(c.mic, -z));
-    const uz = Math.abs(z - zu) - 1.6;                                                 // USB-C: a tall slot, boards differ
-    f = Math.min(f, Math.max(Math.hypot(Math.max(Math.abs(c.x) - 3.8, 0), Math.max(uz, 0)) - 2, c.y + s.R - 4));
-    return Math.min(f, Math.max(Math.hypot(Math.max(Math.abs(c.x) - 4.7, 0), Math.max(uz - 0.6, 0)) - 2, c.y + s.R + 5));   // in a long body the whole plug goes in
+    const [pw, ph] = s.plug || [3.8, 1.6], uz = Math.abs(z - zu) - ph;                 // USB-C: a tall slot, boards differ
+    f = Math.min(f, Math.max(Math.hypot(Math.max(Math.abs(c.x) - pw, 0), Math.max(uz, 0)) - 2, c.y + s.R - 4));
+    return Math.min(f, Math.max(Math.hypot(Math.max(Math.abs(c.x) - pw - 0.9, 0), Math.max(uz - 0.6, 0)) - 2, c.y + s.R + 5));   // in a long body the whole plug goes in
   };
   /** What's empty inside the front half. */
   const empty = (c, z, out) => {
-    const e = c.d + s.wall, t = h - z; let k = Math.max(c.R - s.R, (c.R - wr - t + s.face - 0.9) * S);                    // the electronics; the glass rests on a slope
+    const e = c.d + s.wall, t = h - z; let k = Math.min(nook(c, z), Math.max(c.R - s.R, (c.R - wr - t + s.face - 0.9) * S));                    // the electronics; the glass rests on a slope
     if (s.camera) k = Math.min(k, Math.max(c.den, z - h + 5.8));                       // the camera and its cable
     k = Math.min(k, Math.max(e, z - 1.9, Math.min(-(e + 1.6), c.R - s.R - 1.8), out + 1.1));   // a groove for the lip of the back
     if (s.metal) k = Math.min(k, Math.max(out + s.wall, 2.9 - c.sc, s.camera ? 1.6 - c.den : -99, wr + 1.2 - c.R));   // hollow arms, with posts for the screws
@@ -198,11 +225,11 @@ export function makeField(s) {
     f = Math.min(f, Math.max(pill(c.d, z), c.sc - 3.6, z));
     // a lip that finds the front half: 1 mm of plastic just inside the wall, 45 degrees underneath
     const e = c.d + s.wall, lip = Math.max(z < 0 ? e - 0.6 : e + 0.18 + s.gap, -(e + 1.25), z - 1.6, (-z - 1.6 - (e + 1.25)) * S);
-    const keep = Math.max(3.1 - c.sc, Math.min(6.6 - Math.abs(c.x), -c.y - s.R + 3), s.R + 0.15 - c.R, s.camera ? 0.7 - c.den : -99, dome(c, Math.max(z, 0)) + 1.4);
-    f = Math.min(f, Math.max(lip, keep));
+    const rim = Math.max(3.1 - c.sc, Math.min(6.6 - Math.abs(c.x), -c.y - s.R + 3), s.R + 0.15 - c.R, s.camera ? 0.7 - c.den : -99, dome(c, Math.max(z, 0)) + 1.4);
+    f = Math.min(f, Math.max(lip, rim));
     f = Math.max(f, -(c.sc - 1.2), -Math.max(c.sc - 2.35, z + 3.2));                  // through hole and room for the head
     if (c.tx < 4) f = Math.max(f, -Math.max(c.tx, z + h - 0.7));
-    return Math.max(f, -cuts(c, z));
+    f = Math.max(f, -cuts(c, z)); return s.keep.length ? Math.min(f, Math.max(keep(c, z), pill(c.d, Math.min(z, 0)) + 0.6)) : f;
   };
   // A ring that takes minutes to print: does the screen drop in, does the cable reach?
   const fit = (c, z) => Math.max(c.R - s.R - 2, z - h, s.zg - 3.4 - z, s.R - c.R > 0 ? -Math.max(c.R - wr - (h - z) + s.face - 0.9, wr - c.R > 0 ? 1 : -1) : -1, wr - c.R);
@@ -235,7 +262,7 @@ function polish(pos, nor, column, fn, step) {
 /** Naive surface nets: a closed mesh from the distance field. */
 export function mesh(s, part, step = 0.5, field = makeField(s), exact = true) {
   const X0 = s.x0 - 2, Y0 = s.y0 - 2, Y1 = s.y1 + 2.5;
-  const z0 = part === "back" ? -s.h - 2 * step : part === "fit" ? s.zg - 5 : -2.5 * step, z1 = part === "back" ? 1.6 + 2.5 * step : s.h + 2 * step;
+  const z0 = part === "back" ? -s.h - 2 * step : part === "fit" ? s.zg - 5 : -2.5 * step, z1 = part === "back" ? Math.max(1.6, ...s.keep.map((q) => q.at(-1))) + 2.5 * step : s.h + 2 * step;
   const nx = Math.ceil((s.x1 + 2 - X0) / step) + 1, ny = Math.ceil((Y1 - Y0) / step) + 1, nz = Math.ceil((z1 - z0) / step) + 1;
   const fn = field[part], g = new Float32Array(nx * ny * nz), id = (i, j, k) => (k * ny + j) * nx + i;
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const c = field.column(X0 + i * step, Y0 + j * step); for (let k = 0; k < nz; k++) { let v = fn(c, z0 + k * step); if (v === 0) v = 1e-6; g[id(i, j, k)] = v; } }
@@ -319,4 +346,6 @@ export function toSTL(m, part) {
   }
   return buf;
 }
+/** Width, height and thickness of some pieces together, in millimetres: what a caliper would say. */
+export function extent(...lists) { const a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9]; for (const p of lists) for (let i = 0; i < p.length; i++) { const k = i % 3; if (p[i] < a[k]) a[k] = p[i]; if (p[i] > b[k]) b[k] = p[i]; } return b.map((v, k) => v - a[k]); }
 export function volume(m) { let v = 0; const p = m.position; for (let i = 0; i < m.index.length; i += 3) { const [a, b, c] = [0, 1, 2].map((k) => m.index[i + k] * 3); v += p[a] * (p[b + 1] * p[c + 2] - p[b + 2] * p[c + 1]) - p[a + 1] * (p[b] * p[c + 2] - p[b + 2] * p[c]) + p[a + 2] * (p[b] * p[c + 1] - p[b + 1] * p[c]); } return v / 6; }

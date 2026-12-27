@@ -29,7 +29,7 @@ Put its name in `NAMES`, in [`web/js/maker.js`](../../web/js/maker.js) and [`web
 
 ```bash
 npm install                                             # once
-node tools/make_shell.mjs mine board=camera shape=cat size=1.2 text=LUNA depth=20.5
+node tools/make_shell.mjs mine board=camera shape=cat size=1.2 text=LUNA depth=31
 node tools/make_shell.mjs steel board=camera metal=true     # hollow, to order in metal
 ```
 

@@ -71,6 +71,7 @@ function parts() {
 }
 
 /** Everything in its real place inside the star. Returns named groups, each with .home. */
+const BY = -9.85;                                                          // the middle of the camera star's brain: it sits towards the plug, not in the centre
 export function buildStar({ shell = {}, finish = "chrome", eyes, step = 0.7, geo } = {}) {
   const s = settings(shell), f = geo ? null : makeField(s), M = parts(), root = new T.Group(), P = {};
   const m = (geo, mat, x = 0, y = 0, z = 0) => { const o = new T.Mesh(geo, mat); o.position.set(x, y, z); return o; };
@@ -88,22 +89,27 @@ export function buildStar({ shell = {}, finish = "chrome", eyes, step = 0.7, geo
   const k = s.R / 19.9, face = m(new T.CircleGeometry(s.lit / 2, 96), new T.MeshBasicMaterial({ map: eyes || null, color: eyes ? "#fff" : "#000", toneMapped: false }), 0, 0, 0.02);
   face.name = "face";
   const shine = m(new T.CircleGeometry(s.window / 2 + 1.6, 72), new T.MeshStandardMaterial({ color: "#000", roughness: 0.08, envMapIntensity: 0.12, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: 204, blendDst: 201, blendSrcAlpha: 200, blendDstAlpha: 201 }), 0, 0, 0.06);      // light on the glass: it adds to what is there, and never covers it shine.userData.noInk = true;
-  const scr = group("screen", 0, 0, s.zg, face, shine, m(disc(19.5 * k, 1.4), M.glass, 0, 0, -0.72), m(disc(19.5 * k, 1.1), M.pcb, 0, 0, -2));
-  if (s.board === "camera") {
-    for (const a of [-1, 1]) scr.add(m(box(2.5, 18, 3.6, 0.1), M.black, a * 7.62, 0, -4.3));
-    scr.add(m(box(4.2, 4.2, 1, 0.1), M.black, 0, 12.5, -3), m(box(6, 4.4, 3, 0.2), M.white, -11.6, -9.6, -4), m(box(3.6, 2.4, 1.6, 0.2), M.steel, 12.4, 9.4, -3.3));
+  const am = s.board === "amoled", scr = am ? group("screen", 0, 0, s.zg, face, shine, m(disc(19.5 * k, 1.4), M.glass, 0, 0, -0.72), m(disc(19.5 * k, 1.1), M.pcb, 0, 0, -2))
+    : group("screen", 0, 0, s.zg, face, shine, m(disc(21.5, 1.4, 96), M.glass, 0, 0, -0.72), m(disc(20, 2), M.black, 0, 0, -2.4), m(disc(21.2, 1.2, 96), M.pcb, 0, 0, -4));     // sizes from the glass's data sheet; the rest, measured on Seeed's photos of the back
+  if (!am) {
+    for (const a of [-1, 1]) scr.add(m(box(2.5, 17.8, 5, 0.1), M.black, a * 7.62, BY, -7.1));                                              // the brain plugs in here
+    scr.add(m(box(7.5, 4.4, 3.6, 0.3), M.white, 0, -17.3, -6.4), m(box(4.8, 2.4, 1.8, 0.2), M.gold, 0, -15.6, -6.4), m(box(11.9, 5.5, 1.9, 0.2), M.steel, -0.4, 8, -5.55), m(disc(4.8, 2.8, 40), M.steel, 11.5, 7.3, -6), m(box(6, 4.4, 2, 0.2), M.black, 0, 2.9, -5.6), m(box(8.6, 12, 0.5, 0.2), M.flex, -15.4, 0.4, -4.85));
+    const sw = new T.Group(); sw.position.set(-8.6, 16.7, -5.5); sw.rotation.z = 0.47; sw.add(m(box(8.4, 3, 1.8, 0.2), M.steel), m(box(2, 1.6, 1, 0.1), M.white, 0, 1.9, 0)); scr.add(sw);
+    for (const [x, y] of s.mounts || []) scr.add(m(new T.TorusGeometry(1.35, 0.42, 10, 32), M.gold, x, y, -5.2));                          // the brass nuts where the posts of the back push
   }
   if (s.board === "amoled") group("brain", 0, 0, s.zg - 6.2,                                        // one round board does it all
     m(disc(23.4, 1.2), M.pcb), m(box(9, 7.4, 3.2, 0.9, 3), M.steel, 0, -19.6, -2.1), m(box(17, 13, 2, 0.4), M.steel, -6, 6, -1.6), m(box(8, 8, 1.1, 0.2), M.black, 11, 9, -1.1), m(box(5, 5, 1, 0.2), M.black, 12.5, -3, -1.1), m(box(4.6, 3.4, 1.4, 0.2), M.gold, -15, -7, -1.2),
     m(box(6.4, 4, 3, 0.2), M.white, 13, -11.5, -2), m(box(15, 5, 2.6, 0.2), M.black, -4, -9, -1.9), ...[-1, 1].map((a) => m(box(3.4, 1.8, 1.6, 0.3), M.steel, a * 8.4, -20.4, -1.2)));
-  else group("brain", 0, 0, s.zg - 7.6, m(plate(17.8, 21, 1.1, 1.8), M.pcb), m(box(9, 7.4, 3.2, 0.9, 3), M.steel, 0, -8.6, -2.1), m(box(11, 10.4, 1.7, 0.4), M.steel, 0, 3.4, -1.4),
-    ...[-1, 1].flatMap((a) => [...Array(7).keys()].map((i) => m(disc(0.8, 1.24, 12), M.gold, a * 7.62, -7.62 + i * 2.54, 0))), ...[-1, 1].map((a) => m(box(2, 1.4, 1, 0.2), M.steel, a * 6.3, -9.2, -0.9)));
-  group("sense", 0, 0, s.zg - 11.6, m(plate(17.8, 13.4, 1, 1.4), M.pcb, 0, 2), m(box(11, 10, 1.6, 0.2), M.steel, -1.4, 0.6, -1.2), m(box(3, 2, 0.9, 0.1), M.gold, 6.6, 5.6, -0.9), m(box(8, 2.6, 1.3, 0.1), M.white, 0, 7.4, -1.1), m(box(8, 1, 1.4, 0.1), M.black, 0, 8.5, -1.1));
+  else group("brain", 0, BY, s.zg - 12.7, m(plate(17.8, 21, 1.25, 1.8), M.pcb), ...[-1, 1].map((a) => m(box(2.4, 17.8, 2.5, 0.1), M.black, a * 7.62, 0, 1.85)), m(box(9, 7.35, 3.2, 1.4, 4), M.steel, 0, -8.2, -2.25), m(box(12.4, 9.6, 1.8, 0.4), M.steel, 0, 1.4, -1.5), m(box(9, 2, 2.9, 0.2), M.black, 1.8, 8.4, -2),
+    ...[-1, 1].flatMap((a) => [...Array(7).keys()].map((i) => m(disc(0.75, 1.6, 12), M.gold, a * 7.62, -7.62 + i * 2.54, -0.2))), ...[-1, 1].map((a) => m(box(2.6, 1.6, 0.7, 0.2), M.white, a * 5.84, -8.9, -0.9)));
+  group("sense", 0, BY + 3.8, s.zg - 16.8, m(plate(17.8, 13.4, 1.15, 1.4), M.pcb), m(box(14.4, 3, 2, 0.2), M.white, 0, 4.6, -1.6), m(box(2.8, 3.6, 1.1, 0.2), M.gold, 5.6, -3.4, -1.1), m(box(12, 5.6, 1.5, 0.2), M.steel, -1.6, -2.4, -1.3), m(box(14, 0.9, 1.4, 0.1), M.black, 0, 6.5, -1.2));
   group("camera", s.lens[0], s.lens[1], s.h - 7.6, m(box(8.4, 8.4, 3.4, 0.4), M.black), m(disc(3.15, 3.2, 40), M.black, 0, 0, 3), m(new T.TorusGeometry(2.2, 0.35, 12, 40), M.steel, 0, 0, 4.6), m(disc(1.8, 0.5, 32), M.lens, 0, 0, 4.5));
   const ribbon = (pts, w = 7.6) => { const c = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p))), n = 40, pos = [], idx = []; for (let i = 0; i <= n; i++) { const p = c.getPoint(i / n), t = c.getTangent(i / n), nz = [0, -t.z, t.y]; for (const [a, b] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) pos.push(p.x + a * w / 2, p.y + nz[1] * 0.12 * b, p.z + nz[2] * 0.12 * b); if (i < n) for (let q = 0; q < 4; q++) { const u = i * 4 + q, v = i * 4 + (q + 1) % 4; idx.push(u, v, v + 4, u, v + 4, u + 4); } } const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(new Float32Array(pos), 3)); g.setIndex(idx); const h = g.toNonIndexed(); h.computeVertexNormals(); return h; };
-  group("ribbon", 0, 0, 0, m(ribbon([[s.lens[0], s.lens[1] - 4, s.h - 8.6], [s.lens[0] * 0.9, s.lens[1] - 8.6, s.h - 9.8], [s.lens[0] * 0.4, 12.6, s.zg - 11], [0, 10.6, s.zg - 13], [0, 7.6, s.zg - 13.3]]), M.flex));
-  group("battery", 0, 0, -s.h + s.wall + 3.1, ...(s.board === "amoled" ? [m(box(39, 29, 5.6, 1.4, 4), M.batt, 0, -0.6), m(box(39.2, 3.6, 5.7, 1.2, 4), M.tape, 0, 12.6)] : [m(box(34, 24.6, 5.4, 1.4, 4), M.batt, 0, -0.6), m(box(34.2, 3.6, 5.5, 1.2, 4), M.tape, 0, 10.6)]),
+  group("ribbon", 0, 0, 0, m(ribbon([[s.lens[0], s.lens[1] - 4, s.h - 8.6], [s.lens[0] * 0.95, s.lens[1] - 8.4, s.h - 10.4], [s.lens[0] * 0.6, 16.4, s.zg - 13.6], [s.lens[0] * 0.2, 9, s.zg - 17.6], [0, 0.4, s.zg - 18.3]]), M.flex));
+  if (am) group("battery", 0, 0, -s.h + s.wall + 3.1, m(box(39, 29, 5.6, 1.4, 4), M.batt, 0, -0.6), m(box(39.2, 3.6, 5.7, 1.2, 4), M.tape, 0, 12.6),
     m(tube([[4, 12, 0], [7, 14.6, 1.5], [12, 14, 3.6], [15.6, 9, 4.4], [14, 4, 4.6]], 0.55), M.red), m(tube([[1.6, 12, 0], [4, 15.8, 1], [12.6, 16, 3], [17.4, 9.5, 4], [15.8, 4, 4.6]], 0.55), M.black), m(box(5, 5, 2.6, 0.3), M.white, 14.9, 2, 4.6));
+  else { const [cx, cy, w, l, d] = s.cell, z = -s.h + s.wall + d / 2 + 0.15, up = s.zg - 8.2 - z, q = 18.4 - cy;                          // the wires leave at the top, go round the brain and plug in under it
+    group("battery", cx, cy, z, m(box(w - 0.2, l - 0.2, d - 0.2, 1.4, 4), M.batt), m(box(w, 3.6, d - 0.1, 1.2, 4), M.tape, 0, l / 2 - 1.8), ...[-1, 1].map((a) => m(tube([[a * 1.2 + 1, l / 2 - 0.6, 0.6], [a * 1 + 0.6, q + 1, 3], [a * 0.9, q + 1.2, up * 0.6], [a * 0.8, q - 3, up - 0.4], [a * 0.8, 4, up], [a * 0.8, -13.4 - cy, up]], 0.55), a < 0 ? M.red : M.black))); }
   P.screws = [];
   for (const [x, y] of s.screws) { const g = new T.Group(); g.add(m(disc(0.95, 8, 16), M.steel, 0, 0, 0.6), m(disc(1.9, 1.4, 24), M.steel, 0, 0, -3.9), m(new T.CylinderGeometry(1, 1, 0.3, 6).rotateX(Math.PI / 2), M.black, 0, 0, -4.6)); g.position.set(x, y, 0.2); g.home = g.position.clone(); root.add(g); P.screws.push(g); }
   if (s.loop) { const g = group("ring", 0, s.lug + 8.9, 1.2, m(new T.TorusGeometry(8.6, 0.85, 16, 64).rotateY(Math.PI / 2), M.steel)); g.rotation.y = 0.14; }

@@ -26,7 +26,9 @@ flowchart LR
 
 **Seeing.** Espressif's models find the closest face, then a hand, then what the hand is doing. All on the chip.
 
-**The battery.** The AMOLED board has a chip that measures the charge and says when the cable is in. The camera board only gives a voltage, so he works the rest out: a sudden jump means somebody plugged him in, and a flat line at the top means he is full. Either way he fills up like a glass, from red to green, in [`core/src/render.cpp`](../../core/src/render.cpp).
+**The battery.** The AMOLED board has a chip that measures the charge and says when the cable is in. The camera board only gives a voltage, so he works the rest out: a sudden jump means somebody plugged him in, and a flat line at the top means he is full. If he wakes up nearly flat he can't have seen the jump, so he behaves as if he were charging until the voltage says otherwise, and a voltage that climbs for minutes on end can only be a charger: [`power.h`](../../core/include/stargotchi/power.h). Either way he fills up like a glass, from red to green, in [`core/src/render.cpp`](../../core/src/render.cpp).
+
+**Keeping cool.** A lithium battery must not be charged hot, and his brain sits right in front of it. So while he charges, or if the chip passes 75 °C, he turns the camera off, stops looking for other stars and dims the screen. Your phone can still talk to him. He goes back to normal when he is full or you unplug him. The rule is in [`cool.h`](../../core/include/stargotchi/cool.h). That is all a program can do: the charger on the camera star's screen has no way to feel the battery's temperature, so nothing stops the charge if it gets too hot. That's why the manual asks for between 5 and 25 °C, and for somebody nearby.
 
 **Day and night.** The camera picture has an average brightness. When it stays dark his pupils open and he dozes sooner, and he squints when the light comes back.
 

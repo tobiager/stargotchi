@@ -3,7 +3,7 @@
 // Packs the bodies for the website, so the pages don't have to compute them.   node tools/make_web_star.mjs
 import { writeFileSync } from "node:fs";
 import { MeshoptSimplifier as S } from "meshoptimizer";
-import { settings, makeField, mesh, tidy, edges, sketch, SHAPES } from "../web/js/shell.js";
+import { settings, makeField, mesh, tidy, edges, sketch, SHAPES, extent } from "../web/js/shell.js";
 await S.ready;
 /** Every number in as few bytes as it needs: positions in 1/400 mm, 16-bit; normals 16-bit, because a mirror shows everything. */
 function pack(shape, step, triangles, slack, more = {}) {
@@ -25,6 +25,7 @@ save("web/amoled.bin", pack("star", 0.42, 9000, 0.2, { board: "amoled" }));
 save("web/bodies.bin", Buffer.concat(SHAPES.filter((x) => x !== "star").map((x) => pack(x, 0.42, 9000, 0.25))));
 
 if (process.argv[2] === "star") process.exit();
-const lines = SHAPES.map((shape) => `  ${shape}: ${JSON.stringify(sketch({ shape }))},`);
+const size = (shape) => { const s = settings({ shape }), f = makeField(s), [w, h] = extent(...["front", "back"].map((p) => mesh(s, p, 0.25, f).position)); return [w, h, 2 * s.h].map((v) => +v.toFixed(1)); };
+const lines = SHAPES.map((shape) => `  ${shape}: ${JSON.stringify({ ...sketch({ shape }), size: size(shape) })},`);
 writeFileSync("web/js/outlines.js", `// Made by tools/make_web_star.mjs from shell.js and bodies.js. Don't edit by hand.\nexport const OUTLINES = {\n${lines.join("\n")}\n};\n`);
 console.log("web/js/outlines.js", SHAPES.length, "bodies");

@@ -8,6 +8,9 @@ He looks for every sensor when he starts. Add one, restart him, type `status`, a
 
 **Unplug the battery and the USB before you solder.**
 
+> [!WARNING]
+> The closed body has room for one small board, up to 13 × 10 × 3 mm, in the top point, wrapped in polyimide (Kapton) tape. The usual motion and motor boards are bigger: they work with him open on the table, and don't fit inside yet. Never put a board, a bare joint or a wire end between the battery and the boards. A body with room for more would be a welcome pull request.
+
 ## Movement
 
 *For the camera star; the AMOLED one already has it.* He already gets dizzy without this: when you shake him, he sees the whole room move. A **QMI8658** or **MPU6050** module, about $4, adds tilting, counts your steps and makes shaking work in the dark.
@@ -31,7 +34,7 @@ A small vibration motor **module** with three pins, about $2. The module has the
 | GND | GND | pin 2 |
 | IN | D2 | pin 6 (GPIO17) |
 
-Stick it inside the back with foam tape. On the camera star that pin is also the display's memory card, so leave the slot empty. He may buzz for an instant when you switch him on.
+The usual module, about 20 × 15 × 5 mm, doesn't fit in the closed body yet. On the camera star that pin is also the display's memory card, so leave the slot empty. He may buzz for an instant when you switch him on.
 
 ## Cold
 
@@ -41,7 +44,7 @@ Stick it inside the back with foam tape. On the camera star that pin is also the
 | Power | 3V3 and GND | header pins 3 and 2 |
 | Data | SDA to D4, SCL to D5 | data to pin 7 (GPIO18), resistor between data and 3V3 |
 
-Put it by the three holes in the side point, away from the battery. Then compare with a real thermometer and fix the difference with `set tempoffset`.
+Stick it in the top point, away from the battery. Then compare with a real thermometer and fix the difference with `set tempoffset`.
 
 ## Ideas nobody has done yet
 

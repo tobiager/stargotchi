@@ -29,7 +29,7 @@ Poné su nombre en `NAMES`, en [`web/js/maker.js`](../../web/js/maker.js) y en [
 
 ```bash
 npm install                                             # una sola vez
-node tools/make_shell.mjs mia board=camera shape=cat size=1.2 text=LUNA depth=20.5
+node tools/make_shell.mjs mia board=camera shape=cat size=1.2 text=LUNA depth=31
 node tools/make_shell.mjs acero board=camera metal=true    # hueco, para encargar en metal
 ```
 

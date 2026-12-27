@@ -25,6 +25,7 @@ Empezá por `hw` en la [consola](install.md#la-consola), o por el botón *Revisa
 | La app no lo encuentra | Bluetooth prendido, Chrome o Edge, y `phone on` en la consola. En iPhone no se puede |
 | La app pide los números de nuevo | Se olvida del teléfono más viejo cuando llega el quinto, y de todos después de `defaults` |
 | Dice que está cargando y no | En la estrella con cámara es una deducción por el voltaje. Contanos qué dice `status` |
+| No me mira mientras carga | Es a propósito: descansa la cámara para que la batería se caliente menos. Desenchufalo. Si se despertó casi sin batería también lo hace, un minuto, hasta estar seguro de que no hay cable |
 | Se calienta | Algo de calor al cargar o con la cámara prendida es esperable. Si no podés dejar el dedo apoyado, desconectalo y buscá un corto |
 
 ¿Sigue sin andar? Abrí un issue con una foto y todo lo que muestran `status` y `hw`.

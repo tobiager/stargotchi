@@ -69,14 +69,14 @@ Nothing here needs a phone or a network. Everything happens inside the star.
 | Let the battery run low | complains, once a minute | battery |
 | Hang him upside down | sulks | [motion sensor, optional](docs/en/extras.md#movement) |
 | Tilt him, go for a walk | looks where he is falling, counts your steps and throws a party every thousand | [motion sensor, optional](docs/en/extras.md#movement) |
-| Stroke him again, with a motor inside | purrs in your hand | [vibration motor, optional](docs/en/extras.md#purring) |
+| Stroke him again, with a motor connected | purrs | [vibration motor, optional](docs/en/extras.md#purring) |
 | Take him out in the cold | shivers | [temperature sensor, optional](docs/en/extras.md#cold) |
 
 **[See all 28 things he does](https://stargotchi-six.vercel.app/#/studio/all)**, one button each, without having one.
 
 ## He shows you how much he has left
 
-The colour is the level: red is nearly empty, yellow is half, green to the top is full. It tips when you tilt him, it bubbles while he charges, and his eyes float in it.
+The colour is the level: red is nearly empty, yellow is half, green to the top is full. It tips when you tilt him, it bubbles while he charges, and his eyes float in it. Until he is full he rests his camera and dims his screen, so the battery stays cooler.
 
 <p align="center"><img src="media/battery.gif" width="880" alt="Four stars on the charger. A chrome one with a little red liquid at the bottom, a black one half full of orange, a gold one of lime green and a coral one full to the top in green, with bubbles going up"></p>
 
@@ -137,9 +137,9 @@ A balloon has no flat faces, which is what makes chrome look like chrome.
 <p align="center"><img src="media/metal.gif" width="760" alt="The same star going from printed plastic to sanded, primed, gloss black and finally chrome"></p>
 
 - **Paint it.** Print, sand, prime, gloss black, chrome from a can. An afternoon and a day to dry.
-- **Have it made.** A hollow version of the same body, about 170 g in stainless steel or 60 g in aluminium, ready to upload to a metal printing service.
+- **Have it made.** A hollow version of the same body, about 250 g in stainless steel or 85 g in aluminium, ready to upload to a metal printing service.
 
-Both are in [the guide](docs/en/build.md#9-turn-him-into-metal).
+Both are in [the guide](docs/en/build.md#10-turn-him-into-metal).
 
 ## In your pocket and on your phone
 
@@ -177,31 +177,30 @@ Five things to buy. They click into each other.
 
 <sub>US dollars, without shipping or taxes, checked on 25 December 2026. No printer? Send the files to a print shop or a makerspace.</sub>
 
-Then eight steps:
+Then nine steps:
 
 <table>
 <tr>
-<td width="50%"><a href="docs/en/build.md#1-print-the-body"><img src="docs/steps/print.png" alt=""><br><b>1. Print the body</b></a></td>
-<td width="50%"><a href="docs/en/build.md#2-fit-the-eye-and-the-antenna"><img src="docs/steps/eye.png" alt=""><br><b>2. Fit the eye and the antenna</b></a></td>
+<td width="33%"><a href="docs/en/build.md#1-print-the-body"><img src="docs/steps/print.png" alt=""><br><b>1. Print the body</b></a></td>
+<td width="33%"><a href="docs/en/build.md#2-fit-the-eye-and-the-antenna"><img src="docs/steps/eye.png" alt=""><br><b>2. Fit the eye and the antenna</b></a></td>
+<td width="33%"><a href="docs/en/build.md#3-click-the-brain-onto-the-face"><img src="docs/steps/brain.png" alt=""><br><b>3. Click the brain onto the face</b></a></td>
 </tr>
 <tr>
-<td><a href="docs/en/build.md#3-click-the-brain-onto-the-face"><img src="docs/steps/brain.png" alt=""><br><b>3. Click the brain onto the face</b></a></td>
 <td><a href="docs/en/build.md#4-wake-him-up"><img src="docs/steps/wake.png" alt=""><br><b>4. Wake him up</b></a></td>
+<td><a href="docs/en/build.md#5-glue-his-eye-in"><img src="docs/steps/lens.png" alt=""><br><b>5. Glue his eye in</b></a></td>
+<td><a href="docs/en/build.md#6-give-him-a-heart"><img src="docs/steps/heart.png" alt=""><br><b>6. Give him a heart</b></a></td>
 </tr>
 <tr>
-<td><a href="docs/en/build.md#5-give-him-a-heart"><img src="docs/steps/heart.png" alt=""><br><b>5. Give him a heart</b></a></td>
-<td><a href="docs/en/build.md#6-put-him-in-his-body"><img src="docs/steps/body.png" alt=""><br><b>6. Put him in his body</b></a></td>
-</tr>
-<tr>
-<td><a href="docs/en/build.md#7-close-the-star"><img src="docs/steps/close.png" alt=""><br><b>7. Close the star</b></a></td>
-<td><a href="docs/en/build.md#8-say-hello"><img src="docs/steps/meet.png" alt=""><br><b>8. Say hello</b></a></td>
+<td><a href="docs/en/build.md#7-put-him-in-his-body"><img src="docs/steps/body.png" alt=""><br><b>7. Put him in his body</b></a></td>
+<td><a href="docs/en/build.md#8-close-the-star"><img src="docs/steps/close.png" alt=""><br><b>8. Close the star</b></a></td>
+<td><a href="docs/en/build.md#9-say-hello"><img src="docs/steps/meet.png" alt=""><br><b>9. Say hello</b></a></td>
 </tr>
 </table>
 
 **[Open the manual](https://stargotchi-six.vercel.app/#/build)**, where every step is a short film with captions and every drawing turns with your finger, or [read it here](docs/en/build.md).
 
 > [!IMPORTANT]
-> The battery is the one part that asks for care. Before you connect it, check with a multimeter that red goes to plus: the same plug is sold wired both ways round. [How to check](docs/en/build.md#5-give-him-a-heart).
+> The battery is the one part that asks for care. Before you connect it, check with a multimeter that red goes to plus: the same plug is sold wired both ways round. [How to check](docs/en/build.md#6-give-him-a-heart). And charge him where you can see him, between 5 and 25 °C.
 
 ## Camera or AMOLED
 

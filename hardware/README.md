@@ -6,9 +6,9 @@
 
 | File | Size, mm | Plastic |
 |---|---|---|
-| `camera_fit` | 44 × 44 × 5 | 1.6 cm³ |
-| `camera_front` | 73 × 78 × 13.4 | 14.3 cm³ |
-| `camera_back` | 73 × 70 × 14.7 | 13.0 cm³ |
+| `camera_fit` | 48 × 48 × 5 | 1.7 cm³ |
+| `camera_front` | 78 × 82 × 16.9 | 20.7 cm³ |
+| `camera_back` | 77 × 74 × 24.5 | 20.5 cm³ |
 | `amoled_fit` | 56 × 56 × 5 | 2.1 cm³ |
 | `amoled_front` | 84 × 89 × 11.7 | 14.9 cm³ |
 | `amoled_back` | 84 × 81 × 13.2 | 15.2 cm³ |

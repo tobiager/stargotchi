@@ -69,14 +69,14 @@ Nada de esto necesita un teléfono ni una red. Todo pasa adentro de la estrella.
 | Se le acaba la batería | se queja, una vez por minuto | batería |
 | Lo colgás cabeza abajo | se ofende | [sensor de movimiento, opcional](docs/es/extras.md#movimiento) |
 | Lo inclinás, salís a caminar | mira para donde se cae, cuenta tus pasos y hace una fiesta cada mil | [sensor de movimiento, opcional](docs/es/extras.md#movimiento) |
-| Lo volvés a acariciar, con un motor adentro | te ronronea en la mano | [motor de vibración, opcional](docs/es/extras.md#ronroneo) |
+| Lo volvés a acariciar, con un motor conectado | ronronea | [motor de vibración, opcional](docs/es/extras.md#ronroneo) |
 | Lo sacás al frío | tirita | [sensor de temperatura, opcional](docs/es/extras.md#frío) |
 
 **[Mirá las 28 cosas que hace](https://stargotchi-six.vercel.app/?lang=es#/studio/all)**, con un botón para cada una, sin tener una.
 
 ## Te muestra cuánto le queda
 
-El color es el nivel: rojo es casi nada, amarillo la mitad, y verde hasta arriba es lleno. Se inclina cuando lo inclinás, hace burbujas mientras carga y los ojos le flotan adentro.
+El color es el nivel: rojo es casi nada, amarillo la mitad, y verde hasta arriba es lleno. Se inclina cuando lo inclinás, hace burbujas mientras carga y los ojos le flotan adentro. Hasta llenarse descansa la cámara y baja el brillo, así la batería se calienta menos.
 
 <p align="center"><img src="media/battery.gif" width="880" alt="Cuatro estrellas cargando. Una cromada con un poquito de líquido rojo en el fondo, una negra con naranja hasta la mitad, una dorada con verde lima y una coral llena de verde hasta arriba, con burbujas que suben"></p>
 
@@ -137,9 +137,9 @@ Un globo no tiene caras planas, y eso es lo que hace que el cromo parezca cromo.
 <p align="center"><img src="media/metal.gif" width="760" alt="La misma estrella pasando de plástico impreso a lijada, con imprimación, negro brillante y por último cromo"></p>
 
 - **Pintalo.** Imprimir, lijar, imprimación, negro brillante, cromo en aerosol. Una tarde y un día de secado.
-- **Mandalo a hacer.** Una versión hueca del mismo cuerpo, de unos 170 g en acero inoxidable o 60 g en aluminio, lista para subir a un servicio de impresión en metal.
+- **Mandalo a hacer.** Una versión hueca del mismo cuerpo, de unos 250 g en acero inoxidable u 85 g en aluminio, lista para subir a un servicio de impresión en metal.
 
-Las dos están en [la guía](docs/es/build.md#9-pasalo-a-metal).
+Las dos están en [la guía](docs/es/build.md#10-pasalo-a-metal).
 
 ## En la mochila y en el teléfono
 
@@ -177,31 +177,30 @@ Cinco cosas para comprar. Se enchufan una con otra.
 
 <sub>En dólares, sin envío ni impuestos, revisado el 25 de diciembre de 2026. ¿No tenés impresora? Mandá los archivos a una casa de impresión 3D.</sub>
 
-Después, ocho pasos:
+Después, nueve pasos:
 
 <table>
 <tr>
-<td width="50%"><a href="docs/es/build.md#1-imprimí-el-cuerpo"><img src="docs/steps/print.png" alt=""><br><b>1. Imprimí el cuerpo</b></a></td>
-<td width="50%"><a href="docs/es/build.md#2-ponele-el-ojo-y-la-antena"><img src="docs/steps/eye.png" alt=""><br><b>2. Ponele el ojo y la antena</b></a></td>
+<td width="33%"><a href="docs/es/build.md#1-imprimí-el-cuerpo"><img src="docs/steps/print.png" alt=""><br><b>1. Imprimí el cuerpo</b></a></td>
+<td width="33%"><a href="docs/es/build.md#2-ponele-el-ojo-y-la-antena"><img src="docs/steps/eye.png" alt=""><br><b>2. Ponele el ojo y la antena</b></a></td>
+<td width="33%"><a href="docs/es/build.md#3-enchufá-el-cerebro-en-la-cara"><img src="docs/steps/brain.png" alt=""><br><b>3. Enchufá el cerebro en la cara</b></a></td>
 </tr>
 <tr>
-<td><a href="docs/es/build.md#3-enchufá-el-cerebro-en-la-cara"><img src="docs/steps/brain.png" alt=""><br><b>3. Enchufá el cerebro en la cara</b></a></td>
 <td><a href="docs/es/build.md#4-despertalo"><img src="docs/steps/wake.png" alt=""><br><b>4. Despertalo</b></a></td>
+<td><a href="docs/es/build.md#5-pegale-el-ojo"><img src="docs/steps/lens.png" alt=""><br><b>5. Pegale el ojo</b></a></td>
+<td><a href="docs/es/build.md#6-ponele-el-corazón"><img src="docs/steps/heart.png" alt=""><br><b>6. Ponele el corazón</b></a></td>
 </tr>
 <tr>
-<td><a href="docs/es/build.md#5-ponele-el-corazón"><img src="docs/steps/heart.png" alt=""><br><b>5. Ponele el corazón</b></a></td>
-<td><a href="docs/es/build.md#6-metelo-en-el-cuerpo"><img src="docs/steps/body.png" alt=""><br><b>6. Metelo en el cuerpo</b></a></td>
-</tr>
-<tr>
-<td><a href="docs/es/build.md#7-cerrá-la-estrella"><img src="docs/steps/close.png" alt=""><br><b>7. Cerrá la estrella</b></a></td>
-<td><a href="docs/es/build.md#8-saludalo"><img src="docs/steps/meet.png" alt=""><br><b>8. Saludalo</b></a></td>
+<td><a href="docs/es/build.md#7-metelo-en-el-cuerpo"><img src="docs/steps/body.png" alt=""><br><b>7. Metelo en el cuerpo</b></a></td>
+<td><a href="docs/es/build.md#8-cerrá-la-estrella"><img src="docs/steps/close.png" alt=""><br><b>8. Cerrá la estrella</b></a></td>
+<td><a href="docs/es/build.md#9-saludalo"><img src="docs/steps/meet.png" alt=""><br><b>9. Saludalo</b></a></td>
 </tr>
 </table>
 
 **[Abrí el manual](https://stargotchi-six.vercel.app/?lang=es#/build)**, donde cada paso es un video corto con subtítulos y cada dibujo lo girás con el dedo, o [leelo acá](docs/es/build.md).
 
 > [!IMPORTANT]
-> La batería es lo único que pide cuidado. Antes de conectarla, revisá con un multímetro que el rojo vaya con el más: la misma ficha se vende cableada de las dos formas. [Cómo se revisa](docs/es/build.md#5-ponele-el-corazón).
+> La batería es lo único que pide cuidado. Antes de conectarla, revisá con un multímetro que el rojo vaya con el más: la misma ficha se vende cableada de las dos formas. [Cómo se revisa](docs/es/build.md#6-ponele-el-corazón). Y cargalo donde lo veas, entre 5 y 25 °C.
 
 ## Cámara o AMOLED
 

@@ -25,6 +25,7 @@ Start with `hw` in the [console](install.md#the-console), or the *Check the part
 | The app doesn't find him | Bluetooth on, Chrome or Edge, and `phone on` in the console. On iPhone it can't be done |
 | The app asks for the digits again | He forgets the oldest phone when a fifth one arrives, and all of them after `defaults` |
 | He says he is charging and he isn't | On the camera star that is a guess from the voltage. Tell us what `status` says |
+| He ignores my face while he charges | On purpose: he rests the camera so the battery stays cooler. Unplug him. If he woke up nearly flat he does it too, for a minute, until he is sure there's no cable |
 | He warms up | Some warmth while charging or with the camera on is expected. If you can't keep a finger on him, unplug him and look for a short |
 
 Still stuck? Open an issue with a photo and the whole output of `status` and `hw`.
